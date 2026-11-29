@@ -112,8 +112,9 @@ func _apply_theme() -> void:
 
 
 func _apply_safe_area() -> void:
-	for root: Control in [_hud, _tutorial, _toasts]:
+	for root: Control in [_hud, _tutorial]:
 		SafeArea.inset_full_rect(root)
+	_toasts.inset(SafeArea.current(get_viewport()))
 
 
 func _on_setting_changed(key: String) -> void:
