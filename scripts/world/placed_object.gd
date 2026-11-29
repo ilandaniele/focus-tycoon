@@ -16,3 +16,7 @@ func setup(layer: TileMapLayer, entry: Dictionary) -> void:
 
 func place(layer: TileMapLayer, cell: Vector2i) -> void:
 	position = IsoGrid.footprint_center(layer, cell, size)
+
+
+func hits(world_pos: Vector2) -> bool:
+	return is_pixel_opaque(to_local(world_pos))

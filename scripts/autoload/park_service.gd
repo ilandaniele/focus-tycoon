@@ -82,6 +82,8 @@ func add_enclosure_cell(uid: String, cell: Vector2i) -> Dictionary:
 func remove_enclosure_cell(uid: String, cell: Vector2i) -> Dictionary:
 	if not _is_enclosure(uid):
 		return _fail("invalid_uid")
+	if not GameState.park.is_extra_cell(uid, cell):
+		return _fail("base_cell")
 	var remaining := GameState.park.cells_of(uid).size() - 1
 	if EnclosureSizing.capacity(_item_of(uid), remaining) < GameState.park.animals_in(uid).size():
 		return _fail("enclosure_full")
