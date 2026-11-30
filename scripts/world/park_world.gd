@@ -68,13 +68,20 @@ func begin_shape(uid: String) -> void:
 
 
 func placement_hint() -> String:
+	if _placement.mode == PlacementController.Mode.ADOPT:
+		return UIKit.t("build.adopt_hint")
 	if _placement.mode != PlacementController.Mode.SHAPE:
 		return ""
 	return UIKit.fmt("build.shape_hint", [int(ParkService.cell_cost_of(_placement.uid).get("coins", 0))])
 
 
 func placement_confirm_key() -> String:
-	return "build.done" if _placement.mode == PlacementController.Mode.SHAPE else "build.confirm"
+	match _placement.mode:
+		PlacementController.Mode.SHAPE:
+			return "build.done"
+		PlacementController.Mode.ADOPT:
+			return "build.adopt"
+	return "build.confirm"
 
 
 func begin_adopt_target(species_id: String) -> void:

@@ -93,8 +93,8 @@ func _item_detail(item: Dictionary) -> String:
 
 
 func _fill_animals(column: VBoxContainer) -> void:
-	for id: String in Config.species:
-		var species: Dictionary = Config.species[id]
+	for species: Dictionary in Config.species_by_unlock():
+		var id: String = species["id"]
 		var reason := ""
 		if ParkService.enclosures_for(id).is_empty():
 			reason = UIKit.t("error.no_enclosure")
