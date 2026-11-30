@@ -73,6 +73,10 @@ func placement_hint() -> String:
 	return UIKit.fmt("build.shape_hint", [int(ParkService.cell_cost_of(_placement.uid).get("coins", 0))])
 
 
+func placement_confirm_key() -> String:
+	return "build.done" if _placement.mode == PlacementController.Mode.SHAPE else "build.confirm"
+
+
 func begin_adopt_target(species_id: String) -> void:
 	var targets: Array[String] = []
 	targets.assign(ParkService.enclosures_for(species_id))
@@ -240,7 +244,7 @@ func _on_tapped(world_pos: Vector2) -> void:
 	var cell := IsoGrid.cell_at(_ground, world_pos)
 	match _placement.mode:
 		PlacementController.Mode.NONE:
-			_tap_object(cell)
+			_tap_object(world_pos, cell)
 		PlacementController.Mode.ADOPT:
 			_tap_adopt_target(cell)
 		PlacementController.Mode.SHAPE:
@@ -257,10 +261,20 @@ func _move_ghost_to(cell: Vector2i) -> void:
 	_placement.move_to(IsoGrid.origin_for(cell, _placement.size))
 
 
-func _tap_object(cell: Vector2i) -> void:
-	var uid := GameState.park.object_at(cell)
+func _tap_object(world_pos: Vector2, cell: Vector2i) -> void:
+	var uid := _sprite_hit(world_pos)
+	if uid == "":
+		uid = GameState.park.object_at(cell)
 	if uid != "":
 		object_tapped.emit(uid)
+
+
+func _sprite_hit(world_pos: Vector2) -> String:
+	var front: PlacedObject = null
+	for node: Node2D in _objects.values():
+		if node is PlacedObject and node.hits(world_pos) and (front == null or node.position.y > front.position.y):
+			front = node
+	return front.uid if front != null else ""
 
 
 func _tap_adopt_target(cell: Vector2i) -> void:

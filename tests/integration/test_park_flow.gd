@@ -117,6 +117,7 @@ func test_shape_enclosure_spends_per_cell_and_refunds() -> void:
 	assert_eq(ParkService.add_enclosure_cell(enclosure, Vector2i(20, 13))["error"], "no_room")
 	assert_eq(ParkService.add_enclosure_cell("missing", Vector2i(16, 13))["error"], "invalid_uid")
 	assert_eq(ParkService.remove_enclosure_cell(enclosure, Vector2i(16, 13))["error"], "cannot_shrink")
+	assert_eq(ParkService.remove_enclosure_cell(enclosure, Vector2i(13, 13))["error"], "base_cell")
 	assert_true(ParkService.remove_enclosure_cell(enclosure, Vector2i(17, 13))["ok"])
 	assert_eq(Economy.balance("coins"), 11)
 	GameState.save_now()

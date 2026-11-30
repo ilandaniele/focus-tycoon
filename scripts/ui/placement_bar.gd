@@ -15,6 +15,7 @@ func _ready() -> void:
 	add_child(row)
 	_icon = ValidityIcon.new()
 	_icon.custom_minimum_size = Vector2(40, 40)
+	_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_icon)
 	_hint = UIKit.label("", "", true)
 	row.add_child(_hint)
@@ -24,7 +25,8 @@ func _ready() -> void:
 	set_valid(false)
 
 
-func set_valid(valid: bool, hint: String = "") -> void:
+func set_valid(valid: bool, hint: String = "", confirm_key: String = "build.confirm") -> void:
+	_confirm.text = UIKit.t(confirm_key)
 	_icon.valid = valid
 	_hint.text = hint if hint != "" else UIKit.t("build.valid" if valid else "build.invalid")
 	_confirm.disabled = not valid

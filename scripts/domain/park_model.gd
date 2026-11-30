@@ -76,13 +76,15 @@ func add_cell(uid: String, cell: Vector2i) -> bool:
 	return true
 
 
+func is_extra_cell(uid: String, cell: Vector2i) -> bool:
+	return objects.has(uid) and objects[uid]["extra"].has(cell - objects[uid]["cell"])
+
+
 func remove_cell(uid: String, cell: Vector2i) -> bool:
-	if not objects.has(uid):
+	if not is_extra_cell(uid, cell):
 		return false
 	var extra: Array = objects[uid]["extra"]
 	var offset: Vector2i = cell - objects[uid]["cell"]
-	if not extra.has(offset):
-		return false
 	extra.erase(offset)
 	if not _is_connected(cells_of(uid)):
 		extra.append(offset)

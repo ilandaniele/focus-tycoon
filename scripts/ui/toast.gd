@@ -9,10 +9,14 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	alignment = BoxContainer.ALIGNMENT_END
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	offset_top = -360.0
-	offset_bottom = -250.0
-	offset_left = 40.0
-	offset_right = -40.0
+	inset(SafeArea.ZERO)
+
+
+func inset(area: Dictionary) -> void:
+	offset_left = 40.0 + area.left
+	offset_right = -40.0 - area.right
+	offset_top = -360.0 - area.bottom
+	offset_bottom = -250.0 - area.bottom
 
 
 func push(text: String) -> void:
