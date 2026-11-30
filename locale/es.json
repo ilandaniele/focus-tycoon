@@ -23,6 +23,8 @@
 	"hud.stats": "Progreso",
 	"build.choose": "Elegir",
 	"build.confirm": "Colocar",
+	"build.adopt": "Adoptar",
+	"build.adopt_hint": "Toca un hábitat resaltado para elegir dónde vive.",
 	"build.done": "Listo",
 	"build.enclosure_detail": "Hábitat de %s, caben %d",
 	"build.expanded": "¡Tu parque creció!",

@@ -28,6 +28,18 @@ func items_in(category: String) -> Array:
 	return catalog.values().filter(func(definition: Dictionary) -> bool: return definition["category"] == category)
 
 
+func species_by_unlock() -> Array:
+	var ordered: Array = species.values()
+	ordered.sort_custom(_unlocks_before)
+	return ordered
+
+
+func _unlocks_before(a: Dictionary, b: Dictionary) -> bool:
+	if a["unlock_level"] != b["unlock_level"]:
+		return a["unlock_level"] < b["unlock_level"]
+	return a["cost"]["coins"] < b["cost"]["coins"]
+
+
 func _by_id(definitions: Array) -> Dictionary:
 	var result: Dictionary = {}
 	for definition: Dictionary in definitions:

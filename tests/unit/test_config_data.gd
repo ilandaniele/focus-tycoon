@@ -116,3 +116,13 @@ func test_objectives_match_gdd() -> void:
 	var achievement_ids: Array = Config.objectives["achievements"].map(func(def: Dictionary) -> String: return def["id"])
 	assert_eq(achievement_ids, ["first_session", "focus_10_hours", "first_animal", "all_species", "meditate_7_days", "level_5"])
 	assert_eq(Config.objectives["achievements"][1]["target"], 600)
+
+
+func test_species_by_unlock_sorts_by_level_then_cost() -> void:
+	var ordered: Array = Config.species_by_unlock()
+	assert_eq(ordered.size(), Config.species.size())
+	assert_eq(ordered[0]["id"], "rabbit")
+	for index in range(1, ordered.size()):
+		var previous: Dictionary = ordered[index - 1]
+		var current: Dictionary = ordered[index]
+		assert_true(previous["unlock_level"] < current["unlock_level"] or (previous["unlock_level"] == current["unlock_level"] and previous["cost"]["coins"] <= current["cost"]["coins"]))

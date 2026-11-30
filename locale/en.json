@@ -23,6 +23,8 @@
 	"hud.stats": "Stats",
 	"build.choose": "Choose",
 	"build.confirm": "Place",
+	"build.adopt": "Adopt",
+	"build.adopt_hint": "Tap a highlighted habitat to choose its home.",
 	"build.done": "Done",
 	"build.enclosure_detail": "%s habitat, holds %d",
 	"build.expanded": "Your park grew!",
