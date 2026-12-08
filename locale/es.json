@@ -427,5 +427,16 @@
 	"feedback.cancel": "Cancelar",
 	"feedback.empty": "Escribe un comentario primero.",
 	"feedback.sent": "¡Gracias! Comentario enviado.",
-	"feedback.failed": "No se pudo enviar. Revisa la conexión e inténtalo de nuevo."
+	"feedback.failed": "No se pudo enviar. Revisa la conexión e inténtalo de nuevo.",
+	"redeem.open": "Canjear código",
+	"redeem.title": "Canjear código",
+	"redeem.body": "Ingresá el código que recibiste al comprar en la tienda web o como regalo. Cada código sirve para un solo jugador.",
+	"redeem.placeholder": "XXXX-XXXX-XXXX",
+	"redeem.send": "Canjear",
+	"redeem.empty": "Escribí un código primero.",
+	"redeem.done": "¡Listo! Desbloqueaste: %s.",
+	"redeem.error_invalid_code": "Ese código no existe. Revisá que esté bien escrito.",
+	"redeem.error_code_used": "Ese código ya fue usado por otro jugador.",
+	"redeem.error_rate_limited": "Demasiados intentos. Esperá un minuto y probá de nuevo.",
+	"redeem.error_offline": "No se pudo canjear. Revisá la conexión e intentá de nuevo."
 }

@@ -13,6 +13,10 @@ static func available() -> bool:
 	return Engine.has_singleton(SINGLETON)
 
 
+func accepts_codes() -> bool:
+	return false
+
+
 func _init(client: Node) -> void:
 	_client = client
 	_client.connected.connect(_on_connected)

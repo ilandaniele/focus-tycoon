@@ -24,6 +24,14 @@ func restore() -> void:
 	pass
 
 
+func accepts_codes() -> bool:
+	return true
+
+
+func grant_redeemed(product_id: String) -> void:
+	_grant(product_id)
+
+
 func _precheck(product_id: String) -> Dictionary:
 	if product_id not in PRODUCTS:
 		return {"ok": false, "error": "unknown_product"}

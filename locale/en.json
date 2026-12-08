@@ -427,5 +427,16 @@
 	"feedback.cancel": "Cancel",
 	"feedback.empty": "Write a comment first.",
 	"feedback.sent": "Thanks! Feedback sent.",
-	"feedback.failed": "Could not send. Check your connection and try again."
+	"feedback.failed": "Could not send. Check your connection and try again.",
+	"redeem.open": "Redeem code",
+	"redeem.title": "Redeem code",
+	"redeem.body": "Enter the code you got from the web store or as a gift. Each code works for one player only.",
+	"redeem.placeholder": "XXXX-XXXX-XXXX",
+	"redeem.send": "Redeem",
+	"redeem.empty": "Enter a code first.",
+	"redeem.done": "Done! You unlocked: %s.",
+	"redeem.error_invalid_code": "That code does not exist. Check the spelling.",
+	"redeem.error_code_used": "That code was already used by another player.",
+	"redeem.error_rate_limited": "Too many attempts. Wait a minute and try again.",
+	"redeem.error_offline": "Could not redeem. Check your connection and try again."
 }

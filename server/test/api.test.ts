@@ -1,5 +1,6 @@
 import { env, SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
+import { formatCode, generateCode, hashCode, normalizeCode } from "../src/codes";
 import { RETENTION_DAYS } from "../src/retention";
 
 const BASE = "https://api.test";
@@ -148,6 +149,103 @@ describe("POST /v1/feedback", () => {
     }
     expect(statuses.slice(0, 3)).toEqual([204, 204, 204]);
     expect(statuses).toContain(429);
+  });
+});
+
+function redeem(token: string, body: unknown, ip = nextIp()): Promise<Response> {
+  return SELF.fetch(`${BASE}/v1/redeem`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "CF-Connecting-IP": ip },
+    body: JSON.stringify(body),
+  });
+}
+
+async function seedCode(productId: string): Promise<string> {
+  const code = generateCode();
+  await env.DB.prepare("INSERT INTO redeem_codes (code_hash, product_id, created_at) VALUES (?, ?, ?)")
+    .bind(await hashCode(code), productId, Date.now())
+    .run();
+  return code;
+}
+
+describe("redeem codes", () => {
+  it("normalizes typed codes", () => {
+    expect(normalizeCode(" abcd-efgh ijkm ")).toBe("ABCDEFGH1JKM");
+    expect(normalizeCode("o0il")).toBe("0011");
+    expect(formatCode("ABCDEFGHJKMN")).toBe("ABCD-EFGH-JKMN");
+  });
+
+  it("generates unbiased codes from the Crockford alphabet", () => {
+    const code = generateCode();
+    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{12}$/);
+    expect(generateCode()).not.toBe(code);
+  });
+});
+
+describe("POST /v1/redeem", () => {
+  it("grants the product of a valid code to the caller", async () => {
+    const session = await signup();
+    const code = await seedCode("premium");
+    const response = await redeem(session.token, { code: formatCode(code).toLowerCase() });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ product_id: "premium" });
+    const row = await env.DB.prepare("SELECT redeemed_by FROM redeem_codes WHERE code_hash = ?").bind(await hashCode(code)).first();
+    expect(row).toEqual({ redeemed_by: session.player_id });
+  });
+
+  it("lets the same player redeem again after a reinstall of the save", async () => {
+    const session = await signup();
+    const code = await seedCode("cosmetic_pack_garden");
+    expect((await redeem(session.token, { code })).status).toBe(200);
+    const again = await redeem(session.token, { code });
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual({ product_id: "cosmetic_pack_garden" });
+  });
+
+  it("rejects a code already used by another player", async () => {
+    const code = await seedCode("premium");
+    expect((await redeem((await signup()).token, { code })).status).toBe(200);
+    const other = await redeem((await signup()).token, { code });
+    expect(other.status).toBe(409);
+    expect(await other.json()).toMatchObject({ error: "code_used" });
+  });
+
+  it("rejects unknown codes", async () => {
+    const response = await redeem((await signup()).token, { code: generateCode() });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({ error: "invalid_code" });
+  });
+
+  it("rejects missing and unknown tokens", async () => {
+    const missing = await SELF.fetch(`${BASE}/v1/redeem`, { method: "POST", headers: { "CF-Connecting-IP": nextIp() }, body: JSON.stringify({ code: generateCode() }) });
+    expect(missing.status).toBe(401);
+    expect((await redeem("x".repeat(43), { code: generateCode() })).status).toBe(401);
+  });
+
+  it("rejects invalid bodies", async () => {
+    for (const body of [{}, { code: "" }, { code: "ABC" }, { code: "U".repeat(12) }, { code: "a".repeat(40) }, { code: generateCode(), extra: 1 }]) {
+      expect((await redeem((await signup()).token, body)).status).toBe(400);
+    }
+  });
+
+  it("rate limits redeem attempts per player", async () => {
+    const session = await signup();
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 7; attempt += 1) {
+      statuses.push((await redeem(session.token, { code: generateCode() })).status);
+    }
+    expect(statuses.slice(0, 5)).toEqual([404, 404, 404, 404, 404]);
+    expect(statuses).toContain(429);
+  });
+
+  it("frees the code owner link when the player deletes their data", async () => {
+    const session = await signup();
+    const code = await seedCode("premium");
+    expect((await redeem(session.token, { code })).status).toBe(200);
+    expect((await deletePlayer(session.token)).status).toBe(204);
+    const row = await env.DB.prepare("SELECT redeemed_by, redeemed_at FROM redeem_codes WHERE code_hash = ?").bind(await hashCode(code)).first<{ redeemed_by: string | null; redeemed_at: number }>();
+    expect(row?.redeemed_by).toBeNull();
+    expect(row?.redeemed_at).toBeGreaterThan(0);
   });
 });
 

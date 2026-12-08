@@ -117,6 +117,29 @@ func test_feedback_with_rejected_token_clears_session() -> void:
 	assert_true(_client.session.is_empty())
 
 
+func test_redeem_signs_up_and_returns_the_product() -> void:
+	_transport.responses = [_signup_ok("player-1", "token-1"), {"code": 200, "body": {"product_id": "premium"}}]
+	var result: Dictionary = await _client.redeem_code("  abcd-efgh-jkmn ")
+	assert_eq(result, {"ok": true, "product_id": "premium"})
+	assert_eq(_transport.paths(), [PLAYERS_PATH, "/v1/redeem"] as Array[String])
+	assert_true(_transport.requests[1]["headers"].has("Authorization: Bearer token-1"))
+	assert_eq(_transport.requests[1]["body"], {"code": "abcd-efgh-jkmn"})
+
+
+func test_redeem_reports_server_errors_and_offline() -> void:
+	_client.session = {"player_id": "player-1", "token": "live"}
+	_transport.responses = [
+		{"code": 404, "body": {"error": "invalid_code"}},
+		{"code": 409, "body": {"error": "code_used"}},
+		{"code": 400, "body": {"error": "invalid_body"}},
+		{"code": 0, "body": null},
+	]
+	assert_eq(await _client.redeem_code("x"), {"ok": false, "error": "invalid_code"})
+	assert_eq(await _client.redeem_code("x"), {"ok": false, "error": "code_used"})
+	assert_eq(await _client.redeem_code("x"), {"ok": false, "error": "invalid_code"})
+	assert_eq(await _client.redeem_code("x"), {"ok": false, "error": "offline"})
+
+
 func test_signup_failure_uploads_nothing() -> void:
 	_transport.responses = [{"code": 429, "body": {"error": "rate_limited"}}]
 	var result: Dictionary = await _sync.push(_ledger.entries(), _synced, NOW)

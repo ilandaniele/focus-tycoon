@@ -72,3 +72,7 @@ func test_restore_syncs_and_requeries() -> void:
 
 func _transaction(product_id: String, state: int) -> Dictionary:
 	return {"error": "", "product_id": product_id, "transaction_state": state}
+
+
+func test_code_redemption_availability() -> void:
+	assert_false(_store.accepts_codes())

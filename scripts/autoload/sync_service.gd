@@ -58,6 +58,15 @@ func send_feedback(category: String, message: String) -> bool:
 	return sent
 
 
+func redeem_code(code: String) -> Dictionary:
+	if not enabled():
+		return {"ok": false, "error": SyncApiClient.OFFLINE}
+	await _acquire()
+	var result: Dictionary = await _client.redeem_code(code)
+	_release()
+	return result
+
+
 func sync_now() -> void:
 	if not enabled() or _busy:
 		return

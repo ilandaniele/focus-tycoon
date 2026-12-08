@@ -4,5 +4,6 @@ export interface Env {
   SYNC_LIMITER: RateLimit;
   IP_LIMITER: RateLimit;
   FEEDBACK_LIMITER: RateLimit;
+  REDEEM_LIMITER: RateLimit;
   ALLOWED_ORIGINS: string;
 }

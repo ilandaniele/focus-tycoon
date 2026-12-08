@@ -1,3 +1,4 @@
+import { sha256Hex } from "./hash";
 import { HttpError } from "./http";
 
 const TOKEN_BYTES = 32;
@@ -7,9 +8,8 @@ export function generateToken(): string {
   return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
-export async function hashToken(token: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+export function hashToken(token: string): Promise<string> {
+  return sha256Hex(token);
 }
 
 export function bearerToken(request: Request): string {
