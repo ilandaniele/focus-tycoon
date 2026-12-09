@@ -134,3 +134,25 @@ func test_grow_recenters_objects_and_keeps_occupancy() -> void:
 	assert_true(park.is_cell_unlocked(Vector2i(9, 9)))
 	park.grow(20)
 	assert_eq(park.map_size, 30)
+
+
+func test_rename_animal_trims_limits_and_clears() -> void:
+	var park := _park()
+	park.add_animal("a_1", "rabbit", "o_1")
+	assert_eq(park.animal_name("a_1"), "")
+	assert_true(park.rename_animal("a_1", "  Pelusa  "))
+	assert_eq(park.animal_name("a_1"), "Pelusa")
+	assert_true(park.rename_animal("a_1", "x".repeat(ParkModel.MAX_ANIMAL_NAME + 5)))
+	assert_eq(park.animal_name("a_1").length(), ParkModel.MAX_ANIMAL_NAME)
+	assert_true(park.rename_animal("a_1", "   "))
+	assert_eq(park.animal_name("a_1"), "")
+	assert_false(park.animals["a_1"].has("name"))
+	assert_false(park.rename_animal("missing", "Nadie"))
+
+
+func test_animal_name_survives_roundtrip() -> void:
+	var park := _park()
+	park.add_animal("a_1", "rabbit", "o_1")
+	park.rename_animal("a_1", "Pelusa")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(park.to_dict()))
+	assert_eq(ParkModel.from_dict(saved).animal_name("a_1"), "Pelusa")

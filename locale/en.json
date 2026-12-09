@@ -438,5 +438,11 @@
 	"redeem.error_invalid_code": "That code does not exist. Check the spelling.",
 	"redeem.error_code_used": "That code was already used by another player.",
 	"redeem.error_rate_limited": "Too many attempts. Wait a minute and try again.",
-	"redeem.error_offline": "Could not redeem. Check your connection and try again."
+	"redeem.error_offline": "Could not redeem. Check your connection and try again.",
+	"animal_name.open": "Name",
+	"animal_name.title": "Animal name",
+	"animal_name.placeholder": "Type a name",
+	"animal_name.save": "Save",
+	"animal_name.with_species": "%s · %s",
+	"animal_name.premium": "Naming animals is part of Premium."
 }

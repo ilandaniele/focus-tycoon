@@ -5,6 +5,7 @@ signal object_moved(uid: String)
 signal object_removed(uid: String)
 signal object_resized(uid: String)
 signal animal_adopted(uid: String)
+signal animal_renamed(uid: String)
 signal park_expanded(size: int)
 
 
@@ -121,6 +122,16 @@ func adopt(species_id: String, enclosure_uid: String) -> Dictionary:
 	Economy.spend("adopt:" + uid, species["cost"], "adopt:" + species_id)
 	animal_adopted.emit(uid)
 	return {"ok": true, "error": "", "uid": uid}
+
+
+func rename_animal(uid: String, new_name: String) -> Dictionary:
+	if not GameState.has_entitlement("premium"):
+		return _fail("premium_required")
+	if not GameState.park.rename_animal(uid, new_name):
+		return _fail("invalid_uid")
+	GameState.mark_dirty()
+	animal_renamed.emit(uid)
+	return {"ok": true, "error": ""}
 
 
 func buy_expansion(id: String) -> Dictionary:

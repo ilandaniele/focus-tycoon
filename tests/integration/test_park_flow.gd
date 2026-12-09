@@ -178,3 +178,33 @@ func test_first_animal_achievement_is_granted_once() -> void:
 	assert_eq(Economy.balance("nature"), nature_before - 10 + 30)
 	ParkService.adopt("rabbit", enclosure)
 	assert_eq(Economy.balance("nature"), nature_before - 20 + 30)
+
+
+func test_rename_animal_requires_premium_and_persists() -> void:
+	_fund(2000, 200, 250)
+	var enclosure: String = ParkService.buy_and_place("enclosure_meadow", Vector2i(13, 13))["uid"]
+	var animal: String = ParkService.adopt("rabbit", enclosure)["uid"]
+	assert_eq(ParkService.rename_animal(animal, "Pelusa")["error"], "premium_required")
+	assert_eq(GameState.park.animal_name(animal), "")
+	GameState.progress["entitlements"].append("premium")
+	assert_eq(ParkService.rename_animal("missing", "Pelusa")["error"], "invalid_uid")
+	assert_true(ParkService.rename_animal(animal, "Pelusa")["ok"])
+	GameState.save_now()
+	GameState.load_or_new()
+	assert_eq(GameState.park.animal_name(animal), "Pelusa")
+
+
+func test_enclosure_sheet_lists_named_residents() -> void:
+	_fund(2000, 200, 250)
+	GameState.progress["entitlements"].append("premium")
+	var enclosure: String = ParkService.buy_and_place("enclosure_meadow", Vector2i(13, 13))["uid"]
+	var named: String = ParkService.adopt("rabbit", enclosure)["uid"]
+	ParkService.adopt("rabbit", enclosure)
+	ParkService.rename_animal(named, "Pelusa")
+	var host := Control.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(host)
+	var sheet := ObjectSheet.open(host, null, enclosure)
+	var texts: Array = sheet.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	host.free()
+	assert_true(texts.has(UIKit.fmt("animal_name.with_species", ["Pelusa", UIKit.t("species.rabbit")])))
+	assert_true(texts.has(UIKit.t("species.rabbit")))

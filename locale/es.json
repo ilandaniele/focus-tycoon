@@ -438,5 +438,11 @@
 	"redeem.error_invalid_code": "Ese código no existe. Revisá que esté bien escrito.",
 	"redeem.error_code_used": "Ese código ya fue usado por otro jugador.",
 	"redeem.error_rate_limited": "Demasiados intentos. Esperá un minuto y probá de nuevo.",
-	"redeem.error_offline": "No se pudo canjear. Revisá la conexión e intentá de nuevo."
+	"redeem.error_offline": "No se pudo canjear. Revisá la conexión e intentá de nuevo.",
+	"animal_name.open": "Nombrar",
+	"animal_name.title": "Nombre del animal",
+	"animal_name.placeholder": "Escribí un nombre",
+	"animal_name.save": "Guardar",
+	"animal_name.with_species": "%s · %s",
+	"animal_name.premium": "Ponerles nombre a los animales es parte de Premium."
 }
