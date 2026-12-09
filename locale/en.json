@@ -449,5 +449,13 @@
 	"photo.premium": "Park photos are part of Premium.",
 	"photo.downloaded": "Photo downloaded.",
 	"photo.saved": "Photo saved to %s",
-	"error.photo_failed": "Couldn't save the photo."
+	"error.photo_failed": "Couldn't save the photo.",
+	"stats_pro.title": "Stats Pro",
+	"stats_pro.locked": "The last 30 days, your records and your best time of day are part of Premium.",
+	"stats_pro.last_30_days": "Focus minutes, last 30 days",
+	"stats_pro.total": "Total focus: %d min in %d sessions",
+	"stats_pro.best_day": "Best day: %s/%s, %d min",
+	"stats_pro.longest": "Longest session: %d min",
+	"stats_pro.top_hour": "Hour you focus most: %02d:00",
+	"stats_pro.best_streak": "Most days in a row with focus: %d"
 }

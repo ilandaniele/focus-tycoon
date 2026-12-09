@@ -449,5 +449,13 @@
 	"photo.premium": "Sacar fotos del parque es parte de Premium.",
 	"photo.downloaded": "Foto descargada.",
 	"photo.saved": "Foto guardada en %s",
-	"error.photo_failed": "No se pudo guardar la foto."
+	"error.photo_failed": "No se pudo guardar la foto.",
+	"stats_pro.title": "Estadísticas Pro",
+	"stats_pro.locked": "Los últimos 30 días, tus récords y tu mejor horario son parte de Premium.",
+	"stats_pro.last_30_days": "Minutos de foco, últimos 30 días",
+	"stats_pro.total": "Foco total: %d min en %d sesiones",
+	"stats_pro.best_day": "Mejor día: %s/%s, %d min",
+	"stats_pro.longest": "Sesión más larga: %d min",
+	"stats_pro.top_hour": "Horario en el que más te enfocás: %02d:00",
+	"stats_pro.best_streak": "Más días seguidos con foco: %d"
 }

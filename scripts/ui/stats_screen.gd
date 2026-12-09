@@ -19,6 +19,7 @@ func _build(_container: VBoxContainer) -> void:
 	_add_chart(column, today, tz)
 	_add_summary(column, Stats.summary(GameState.focus_sessions, first_day, today, tz))
 	_add_meditation(column, first_day, tz)
+	StatsProCard.add(column, today, tz)
 
 
 func _add_chart(column: VBoxContainer, today: String, tz: int) -> void:

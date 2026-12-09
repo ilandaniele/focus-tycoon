@@ -73,3 +73,41 @@ func test_meditation_helpers() -> void:
 	]
 	assert_near(Stats.meditation_minutes(sessions, DayKey.of(BASE, 0), 0, 60), 2.0)
 	assert_eq(Stats.distinct_meditation_days(sessions, 0, 60), 2)
+
+
+func test_records_empty() -> void:
+	var records := Stats.records([], 0)
+	assert_near(records["total_min"], 0.0)
+	assert_eq(records["best_day"], "")
+	assert_eq(records["top_hour"], -1)
+	assert_eq(records["best_streak"], 0)
+
+
+func test_records_totals_best_day_and_longest() -> void:
+	var sessions: Array = [_session(BASE, 25.0), _session(BASE + 100, 30.0), _session(BASE - DAY, 50.0)]
+	var records := Stats.records(sessions, 0)
+	assert_near(records["total_min"], 105.0)
+	assert_eq(records["sessions"], 3)
+	assert_eq(records["best_day"], DayKey.of(BASE, 0))
+	assert_near(records["best_day_min"], 55.0)
+	assert_near(records["longest_min"], 50.0)
+
+
+func test_records_top_hour_uses_local_start_weighted_by_minutes() -> void:
+	var midnight := BASE - BASE % DAY
+	var sessions: Array = [
+		_session(midnight + 9 * 3600 + 1500, 25.0),
+		_session(midnight + DAY + 9 * 3600 + 1500, 25.0),
+		_session(midnight + 20 * 3600 + 3600, 60.0),
+	]
+	assert_eq(Stats.records(sessions, 0)["top_hour"], 20)
+	assert_eq(Stats.records(sessions, 2 * 3600)["top_hour"], 22)
+
+
+func test_records_best_streak_counts_consecutive_days() -> void:
+	var sessions: Array = [
+		_session(BASE - 9 * DAY, 10.0),
+		_session(BASE - 3 * DAY, 10.0), _session(BASE - 2 * DAY, 10.0), _session(BASE - DAY, 10.0),
+		_session(BASE - DAY + 60, 5.0),
+	]
+	assert_eq(Stats.records(sessions, 0)["best_streak"], 3)
