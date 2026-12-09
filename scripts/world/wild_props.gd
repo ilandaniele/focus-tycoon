@@ -7,7 +7,7 @@ func paint(layer: TileMapLayer, park: ParkModel) -> void:
 		child.queue_free()
 	var entrance := park.entrance_cells()
 	if not entrance.is_empty():
-		_spawn(layer, entrance[0], Scenery.GATE_PROP, Color.WHITE)
+		_spawn(layer, entrance[0], Scenery.GATE_PROP, Color.WHITE).flip_h = true
 	for x in park.map_size:
 		for y in park.map_size:
 			var cell := Vector2i(x, y)
@@ -18,7 +18,7 @@ func paint(layer: TileMapLayer, park: ParkModel) -> void:
 				_spawn(layer, cell, key, Scenery.PROP_TINT)
 
 
-func _spawn(layer: TileMapLayer, cell: Vector2i, key: String, tint: Color) -> void:
+func _spawn(layer: TileMapLayer, cell: Vector2i, key: String, tint: Color) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = ArtRegistry.get_texture(key)
 	sprite.centered = false
@@ -26,6 +26,7 @@ func _spawn(layer: TileMapLayer, cell: Vector2i, key: String, tint: Color) -> vo
 	sprite.position = IsoGrid.footprint_center(layer, cell, Vector2i.ONE)
 	sprite.modulate = tint
 	add_child(sprite)
+	return sprite
 
 
 func _borders_open_ground(park: ParkModel, cell: Vector2i) -> bool:
