@@ -444,5 +444,10 @@
 	"animal_name.placeholder": "Escribí un nombre",
 	"animal_name.save": "Guardar",
 	"animal_name.with_species": "%s · %s",
-	"animal_name.premium": "Ponerles nombre a los animales es parte de Premium."
+	"animal_name.premium": "Ponerles nombre a los animales es parte de Premium.",
+	"photo.take": "Sacar foto del parque",
+	"photo.premium": "Sacar fotos del parque es parte de Premium.",
+	"photo.downloaded": "Foto descargada.",
+	"photo.saved": "Foto guardada en %s",
+	"error.photo_failed": "No se pudo guardar la foto."
 }

@@ -2,6 +2,7 @@ class_name Hud
 extends Control
 
 signal open_requested(screen_name: String)
+signal photo_requested
 
 const NAV_ITEMS: Array[Dictionary] = [
 	{"id": "meditation", "key": "hud.meditate", "icon": "meditate"},
@@ -70,7 +71,7 @@ func _build_top() -> VBoxContainer:
 	_level = UIKit.label("", "HeaderLabel")
 	_level.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	for node: Control in [_coins, _nature, _level]:
+	for node: Control in [_coins, _nature, _level, _photo_button()]:
 		row.add_child(node)
 	_xp = ProgressBar.new()
 	_xp.show_percentage = false
@@ -80,6 +81,15 @@ func _build_top() -> VBoxContainer:
 	bar.add_child(_xp)
 	column.add_child(ObjectivesCard.new())
 	return column
+
+
+func _photo_button() -> Button:
+	var button := UIKit.button("", photo_requested.emit, "SecondaryButton")
+	button.icon = UIKit.icon("camera")
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.tooltip_text = UIKit.t("photo.take")
+	_buttons["photo"] = button
+	return button
 
 
 func _build_bottom() -> VBoxContainer:

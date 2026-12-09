@@ -35,6 +35,7 @@ func _ready() -> void:
 	GameState.settings_changed.connect(_on_setting_changed)
 	_hud.bind_world(_world)
 	_hud.open_requested.connect(open_screen)
+	_hud.photo_requested.connect(func() -> void: ParkSnapshot.take($UI))
 	_tutorial.bind(_hud)
 	_world.object_tapped.connect(_on_object_tapped)
 	_world.tap_resolved.connect(_on_tap_resolved)

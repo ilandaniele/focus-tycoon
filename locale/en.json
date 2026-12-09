@@ -444,5 +444,10 @@
 	"animal_name.placeholder": "Type a name",
 	"animal_name.save": "Save",
 	"animal_name.with_species": "%s · %s",
-	"animal_name.premium": "Naming animals is part of Premium."
+	"animal_name.premium": "Naming animals is part of Premium.",
+	"photo.take": "Take a park photo",
+	"photo.premium": "Park photos are part of Premium.",
+	"photo.downloaded": "Photo downloaded.",
+	"photo.saved": "Photo saved to %s",
+	"error.photo_failed": "Couldn't save the photo."
 }
