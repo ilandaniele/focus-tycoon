@@ -3,7 +3,7 @@ extends Node
 signal locale_changed
 
 const LOCALE_DIR := "res://locale/"
-const SUPPORTED: Array[String] = ["en", "es"]
+const SUPPORTED: Array[String] = ["en", "es", "de", "fr"]
 const FALLBACK := "en"
 
 var _locale: String = FALLBACK

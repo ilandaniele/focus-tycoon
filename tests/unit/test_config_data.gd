@@ -25,7 +25,7 @@ func test_economy_matches_gdd() -> void:
 
 
 func test_catalog_matches_gdd() -> void:
-	assert_eq(Config.catalog.size(), 93)
+	assert_eq(Config.catalog.size(), 111)
 	assert_eq(Config.item("tree_oak")["cost"]["coins"], 25)
 	assert_eq(Config.item("path_wood")["unlock_level"], 4)
 	assert_eq(Ints.of(Config.item("fountain")["size"]), [2, 2])
@@ -49,6 +49,19 @@ func test_only_lantern_is_premium_and_enclosures_have_biome_and_capacity() -> vo
 		assert_eq(item["premium"], id == "lantern_premium", id)
 		if item["category"] == "enclosure":
 			assert_true(item.has("biome") and item.has("capacity"), id)
+
+
+func test_cosmetic_packs_are_free_decor_tied_to_a_store_product() -> void:
+	for pack: String in ["cosmetic_pack_garden", "cosmetic_pack_night", "cosmetic_pack_winter"]:
+		var items: Array = Config.catalog.values().filter(func(item: Dictionary) -> bool: return item.get("entitlement", "") == pack)
+		assert_eq(items.size(), 6, pack)
+		assert_true(StoreService.PRODUCTS.has(pack), pack)
+		for item: Dictionary in items:
+			assert_eq(item["category"], "decor", item["id"])
+			assert_eq(int(item["cost"]["coins"]) + int(item["cost"]["nature"]), 0, item["id"])
+			assert_eq(Config.required_entitlement(item), pack, item["id"])
+	assert_eq(Config.required_entitlement(Config.item("lantern_premium")), "premium")
+	assert_eq(Config.required_entitlement(Config.item("tree_oak")), "")
 
 
 func test_expansions_match_gdd() -> void:

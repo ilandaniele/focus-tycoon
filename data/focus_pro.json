@@ -1,0 +1,12 @@
+{
+	"plan_days": 30,
+	"plan_start_min": 15,
+	"plan_end_min": 60,
+	"plan_step_min": 5,
+	"exam_session_min": 25,
+	"exam_rest_every": 7,
+	"exam_max_sessions_per_day": 8,
+	"exam_hours_options": [5, 10, 20, 40],
+	"exam_default_days": 14,
+	"report_top_hours": 3
+}

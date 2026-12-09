@@ -117,13 +117,6 @@ static func segmented(options: Array, initial: Variant, on_select: Callable) -> 
 	return track
 
 
-static func ambient_options() -> Array:
-	var options: Array = [{"id": "none", "text": t("focus.ambient.none")}]
-	for id in AudioSynth.AMBIENT_IDS:
-		options.append({"id": id, "text": t("focus.ambient." + id)})
-	return options
-
-
 static func screen_header(title: String, on_back: Callable) -> MarginContainer:
 	var header := MarginContainer.new()
 	var title_label := label(title, "TitleLabel")

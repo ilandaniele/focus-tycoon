@@ -1,6 +1,12 @@
 import { sha256Hex } from "./hash.ts";
 
-export const REDEEMABLE_PRODUCTS = ["premium", "cosmetic_pack_garden"] as const;
+export const REDEEMABLE_PRODUCTS = [
+  "premium",
+  "cosmetic_pack_garden",
+  "cosmetic_pack_night",
+  "cosmetic_pack_winter",
+  "focus_pro",
+] as const;
 export const CODE_LENGTH = 12;
 export const MAX_DEVICES_PER_CODE = 3;
 export const CODE_PATTERN = /^[0-9A-HJKMNP-TV-Z]{12}$/;

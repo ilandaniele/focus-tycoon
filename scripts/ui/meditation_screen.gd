@@ -19,7 +19,7 @@ func _build(_container: VBoxContainer) -> void:
 func _add_ambient_card(parent: Node) -> void:
 	var card := UIKit.card(parent)
 	card.add_child(UIKit.section_title(UIKit.t("focus.ambient")))
-	card.add_child(UIKit.chips(UIKit.ambient_options(), GameState.settings.get("meditation_ambient_id", "none"), _set_ambient))
+	card.add_child(AmbientChips.create(GameState.settings.get("meditation_ambient_id", "none"), _set_ambient))
 
 
 func _set_ambient(id: String) -> void:

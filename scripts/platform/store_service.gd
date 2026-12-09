@@ -5,7 +5,8 @@ signal purchased(product_id: String)
 signal purchase_failed(error: String)
 
 const PREMIUM := "premium"
-const PRODUCTS: Array[String] = [PREMIUM, "cosmetic_pack_garden"]
+const FOCUS_PRO := "focus_pro"
+const PRODUCTS: Array[String] = [PREMIUM, "cosmetic_pack_garden", "cosmetic_pack_night", "cosmetic_pack_winter", FOCUS_PRO]
 
 
 func products() -> Array[String]:

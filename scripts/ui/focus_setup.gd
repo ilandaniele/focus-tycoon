@@ -32,7 +32,9 @@ func _ready() -> void:
 	_break_chips = _build_choice(column, "focus.break", _break_options(), _break_min, _set_break)
 	_break_panel = _break_chips.get_parent().get_parent()
 	_break_panel.visible = _cycles > 1
-	_build_choice(column, "focus.ambient", UIKit.ambient_options(), _ambient, _set_ambient)
+	var ambient_card := UIKit.card(column)
+	ambient_card.add_child(UIKit.section_title(UIKit.t("focus.ambient")))
+	ambient_card.add_child(AmbientChips.create(_ambient, _set_ambient))
 	add_child(UIKit.primary_button(UIKit.t("focus.start"), _on_start))
 
 

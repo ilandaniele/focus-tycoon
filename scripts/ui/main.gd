@@ -48,6 +48,9 @@ func _ready() -> void:
 	_resume_ambient()
 	_tutorial.start_if_needed()
 	RedeemLink.redeem_pending(self)
+	if StoreLink.pending():
+		open_screen("build")
+		_screen.call("show_tab", "premium")
 	GameState.state_loaded.connect(_sync_perf_overlay)
 	if OS.is_debug_build() and _benchmark_requested():
 		GameState.start_benchmark()

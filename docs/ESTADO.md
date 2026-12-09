@@ -43,10 +43,15 @@
 - [x] 6.27 Foto del parque (Premium): botón de cámara en la barra superior. Oculta la UI un frame, captura el viewport y guarda un PNG `focus-tycoon-AAAAMMDD-HHMMSS.png`: en web lo descarga, en el resto va a Imágenes/Focus Tycoon (si falla, a `user://photos/`). Sin Premium, avisa que es parte de Premium
 - [x] 6.28 Estadísticas Pro (Premium): en Progreso, gráfico de los últimos 30 días y récords de todo el historial (foco total, mejor día, sesión más larga, horario en el que más te enfocás, más días seguidos con foco). Sin Premium, una tarjeta avisa que es parte de Premium
 - [x] 6.29 Acceso web por código o enlace: "Canjear acceso" en Perfil; el enlace `…/#code=XXXX-XXXX-XXXX` canjea solo al abrir la web (el código va en el fragmento, no llega al servidor de la página). Un código sirve en hasta 3 dispositivos (recuperar acceso en otro teléfono o tras borrar el navegador) y se puede revocar (reembolso): `npm run revoke -- codigos.txt revoke.sql` y `wrangler d1 execute`; la app web quita el acceso al sincronizar. Desplegado (migración 0005, worker y web)
+- [x] 6.30 Alemán y francés: `locale/de.json` y `locale/fr.json` (du/tu), en el selector de idioma. Traducción hecha por IA: falta revisión de un nativo
+- [x] 6.31 Ocho sonidos ambientales Premium generados en el teléfono (olas, arroyo, chimenea, tormenta lejana, viento, noche de verano, tren, ruido blanco); los 5 originales siguen gratis (`AudioSynth.PREMIUM_AMBIENT_IDS`). Sin Premium el chip muestra candado y no se reproduce
+- [x] 6.32 Packs cosméticos Jardín, Bosque nocturno e Invierno: 6 decoraciones cada uno (`entitlement` en `data/catalog.json`, costo 0 monedas). Solo cosméticos. Productos `cosmetic_pack_*` en `StoreService.PRODUCTS` y canjeables por código (`server/src/codes.ts`)
+- [x] 6.33 Pantalla "Más para tu parque" (pestaña de Construir): ofertas en `data/store_offers.json` con precios de prueba sin validar (packs 4,90 a 6,90 €, Focus Pro 34,30 €, guías PDF 9,90 €, pack del mes 4,90 €). En nativo compra con la tienda; en web abre `url` (vacías: "Próximamente"). Ofertas sin producto (guías, pack del mes) solo en web por reglas de las tiendas. Enlace directo `https://focus-tycoon.ilandaniele.workers.dev/#store` para los mails de Brevo a 7, 14 y 30 días. Faltan las URLs de compra
+- [x] 6.34 Focus Pro (producto `focus_pro`), en Progreso, calculado en el teléfono sin IA: plan de 30 días con meta diaria de 15 a 60 min; modo examen o proyecto (fecha y horas, reparte sesiones de 25 min con un descanso cada 7 días y el día anterior libre); reporte semanal (esta semana contra la anterior, mejores horas y mejor día de las últimas 4 semanas). Números en `data/focus_pro.json`
 
 ## Verificación actual
-- `godot --path . --headless -s res://tests/run_tests.gd`: 297 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
-- `cd server && npm run typecheck && npm test`: 49 tests, 0 fallos.
+- `godot --path . --headless -s res://tests/run_tests.gd`: 318 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
+- `cd server && npm run typecheck && npm test`: 53 tests, 0 fallos.
 - `godot --path . --headless --quit-after 120`: 0 `SCRIPT ERROR`.
 
 ## Desvíos respecto de 03-TRD (aditivos)

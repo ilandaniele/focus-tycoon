@@ -1,7 +1,5 @@
 extends TestCase
 
-const LOCALE_FILES: Array[String] = ["res://locale/en.json", "res://locale/es.json"]
-
 
 func before_each() -> void:
 	GameState.reset_for_tests("user://test_i18n/", FakeClock.new())
@@ -12,28 +10,30 @@ func after_each() -> void:
 
 
 func test_locales_have_identical_keys() -> void:
-	var en := _load("res://locale/en.json")
-	var es := _load("res://locale/es.json")
-	for key: String in en:
-		assert_true(es.has(key), "missing in es: %s" % key)
-	for key: String in es:
-		assert_true(en.has(key), "missing in en: %s" % key)
+	var en := _load(_path("en"))
+	for code in I18n.SUPPORTED:
+		var messages := _load(_path(code))
+		for key: String in en:
+			assert_true(messages.has(key), "missing in %s: %s" % [code, key])
+		for key: String in messages:
+			assert_true(en.has(key), "extra in %s: %s" % [code, key])
 
 
 func test_no_empty_values() -> void:
-	for path in LOCALE_FILES:
-		var messages := _load(path)
-		assert_true(messages.size() > 0, "empty file %s" % path)
+	for code in I18n.SUPPORTED:
+		var messages := _load(_path(code))
+		assert_true(messages.size() > 0, "empty file %s" % code)
 		for key: String in messages:
-			assert_true(String(messages[key]).strip_edges() != "", "empty %s in %s" % [key, path])
+			assert_true(String(messages[key]).strip_edges() != "", "empty %s in %s" % [key, code])
 
 
 func test_format_placeholders_match_between_locales() -> void:
-	var en := _load("res://locale/en.json")
-	var es := _load("res://locale/es.json")
-	for key: String in en:
-		if es.has(key):
-			assert_eq(_placeholders(String(es[key])), _placeholders(String(en[key])), "placeholders differ: %s" % key)
+	var en := _load(_path("en"))
+	for code in I18n.SUPPORTED:
+		var messages := _load(_path(code))
+		for key: String in en:
+			if messages.has(key):
+				assert_eq(_placeholders(String(messages[key])), _placeholders(String(en[key])), "placeholders differ in %s: %s" % [code, key])
 
 
 func test_tr_returns_spanish_after_set_locale() -> void:
@@ -45,13 +45,17 @@ func test_tr_returns_spanish_after_set_locale() -> void:
 
 
 func test_unsupported_locale_falls_back_to_english() -> void:
-	I18n.set_locale("fr")
+	I18n.set_locale("ja")
 	assert_eq(I18n.locale(), "en")
 
 
 func test_set_locale_persists_in_settings() -> void:
 	I18n.set_locale("es")
 	assert_eq(GameState.settings.get("locale"), "es")
+
+
+func _path(code: String) -> String:
+	return "%s%s.json" % [I18n.LOCALE_DIR, code]
 
 
 func _load(path: String) -> Dictionary:

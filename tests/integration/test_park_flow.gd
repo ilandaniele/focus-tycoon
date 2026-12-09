@@ -60,6 +60,14 @@ func test_premium_item_with_entitlement() -> void:
 	assert_eq(Economy.balance("coins"), 0)
 
 
+func test_pack_item_needs_its_own_pack() -> void:
+	GameState.progress["entitlements"].append("premium")
+	assert_eq(ParkService.buy_and_place("campfire", Vector2i(15, 15))["error"], "pack_required")
+	GameState.progress["entitlements"].append("cosmetic_pack_night")
+	assert_true(ParkService.buy_and_place("campfire", Vector2i(15, 15))["ok"])
+	assert_eq(ParkService.buy_and_place("sled", Vector2i(16, 16))["error"], "pack_required")
+
+
 func test_failed_purchase_changes_nothing() -> void:
 	_fund(20)
 	var result := ParkService.buy_and_place("tree_oak", Vector2i(15, 15))

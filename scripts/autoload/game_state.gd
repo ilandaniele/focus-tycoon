@@ -10,6 +10,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"vibration": true, "reduce_motion": false, "text_scale": 1.0,
 	"reminders_enabled": false, "reminder_hour": 9, "ambient_id": "none", "meditation_ambient_id": "none",
 	"default_minutes": 25, "default_mode": "study", "break_min": 5, "cycles": 1,
+	"pro_plan_start": "", "exam_day": "", "exam_hours": 10,
 }
 
 var clock: Clock = Clock.new()

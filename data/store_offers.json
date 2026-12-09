@@ -1,0 +1,13 @@
+{
+	"currency_symbol": "€",
+	"prices_validated": false,
+	"offers": [
+		{"id": "premium", "product": "premium", "price": 0, "url": ""},
+		{"id": "focus_pro", "product": "focus_pro", "price": 34.3, "url": ""},
+		{"id": "cosmetic_pack_garden", "product": "cosmetic_pack_garden", "price": 4.9, "url": ""},
+		{"id": "cosmetic_pack_night", "product": "cosmetic_pack_night", "price": 5.9, "url": ""},
+		{"id": "cosmetic_pack_winter", "product": "cosmetic_pack_winter", "price": 6.9, "url": ""},
+		{"id": "monthly_pack", "price": 4.9, "url": ""},
+		{"id": "pdf_guides", "price": 9.9, "url": ""}
+	]
+}

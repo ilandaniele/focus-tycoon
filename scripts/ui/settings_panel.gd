@@ -29,7 +29,7 @@ func _ready() -> void:
 func _build_language() -> void:
 	var card := UIKit.card(self)
 	card.add_child(UIKit.section_title(UIKit.t("profile.language")))
-	var options := [{"id": "en", "text": "English"}, {"id": "es", "text": "Español"}]
+	var options := [{"id": "en", "text": "English"}, {"id": "es", "text": "Español"}, {"id": "de", "text": "Deutsch"}, {"id": "fr", "text": "Français"}]
 	card.add_child(UIKit.chips(options, I18n.locale(), I18n.set_locale))
 
 

@@ -39,8 +39,9 @@ func set_volume(bus: String, linear: float) -> void:
 	AudioServer.set_bus_mute(index, linear <= 0.0)
 
 
-func play_ambient(id: String) -> void:
+func play_ambient(requested_id: String) -> void:
 	stop_ambient()
+	var id := AudioSynth.playable_ambient(requested_id, Platform.store.has_entitlement(StoreService.PREMIUM))
 	if id not in AudioSynth.AMBIENT_IDS or _is_headless():
 		return
 	_sampler = _synth.sampler_for(id)
