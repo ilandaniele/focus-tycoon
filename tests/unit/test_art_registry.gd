@@ -102,3 +102,10 @@ func test_tileset_atlas_holds_exactly_one_tile() -> void:
 	for i in tile_set.get_source_count():
 		var source := tile_set.get_source(i) as TileSetAtlasSource
 		assert_eq(source.texture.get_image().get_size(), IsoGrid.TILE)
+
+
+func test_every_ui_svg_has_rendered_png() -> void:
+	for file_name in DirAccess.get_files_at("res://art/ui"):
+		if file_name.get_extension() == "svg":
+			var png := "res://assets/ui/%s.png" % file_name.get_basename()
+			assert_true(FileAccess.file_exists(png), "run tools/render_art.gd for " + file_name)

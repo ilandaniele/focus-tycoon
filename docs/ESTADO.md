@@ -43,7 +43,7 @@
 - [x] 6.27 Foto del parque (Premium): botón de cámara en la barra superior. Oculta la UI un frame, captura el viewport y guarda un PNG `focus-tycoon-AAAAMMDD-HHMMSS.png`: en web lo descarga, en el resto va a Imágenes/Focus Tycoon (si falla, a `user://photos/`). Sin Premium, avisa que es parte de Premium
 
 ## Verificación actual
-- `godot --path . --headless -s res://tests/run_tests.gd`: 284 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
+- `godot --path . --headless -s res://tests/run_tests.gd`: 285 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
 - `cd server && npm run typecheck && npm test`: 49 tests, 0 fallos.
 - `godot --path . --headless --quit-after 120`: 0 `SCRIPT ERROR`.
 
