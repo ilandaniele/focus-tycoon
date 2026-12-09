@@ -92,3 +92,7 @@ func _purchase(product_id: String, state: int, acknowledged: bool) -> Dictionary
 		"purchase_token": "token_" + product_id,
 		"is_acknowledged": acknowledged,
 	}
+
+
+func test_code_redemption_availability() -> void:
+	assert_false(_store.accepts_codes())

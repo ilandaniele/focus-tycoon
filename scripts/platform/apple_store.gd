@@ -17,6 +17,10 @@ static func native_kit() -> Object:
 	return ClassDB.instantiate(NATIVE_CLASS)
 
 
+func accepts_codes() -> bool:
+	return false
+
+
 func _init(kit: Object) -> void:
 	_kit = kit
 	_kit.connect("transaction_state_changed", _on_transaction)

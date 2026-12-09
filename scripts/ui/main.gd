@@ -35,6 +35,7 @@ func _ready() -> void:
 	GameState.settings_changed.connect(_on_setting_changed)
 	_hud.bind_world(_world)
 	_hud.open_requested.connect(open_screen)
+	_hud.photo_requested.connect(func() -> void: ParkSnapshot.take($UI))
 	_tutorial.bind(_hud)
 	_world.object_tapped.connect(_on_object_tapped)
 	_world.tap_resolved.connect(_on_tap_resolved)
@@ -46,6 +47,10 @@ func _ready() -> void:
 	_collect_pending_summaries()
 	_resume_ambient()
 	_tutorial.start_if_needed()
+	RedeemLink.redeem_pending(self)
+	if StoreLink.pending():
+		open_screen("build")
+		_screen.call("show_tab", "premium")
 	GameState.state_loaded.connect(_sync_perf_overlay)
 	if OS.is_debug_build() and _benchmark_requested():
 		GameState.start_benchmark()

@@ -2,6 +2,7 @@ class_name ParkModel
 extends RefCounted
 
 const STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+const MAX_ANIMAL_NAME := 20
 
 var map_size: int
 var unlocked_size: int
@@ -151,6 +152,21 @@ func animals_in(enclosure_uid: String) -> Array:
 
 func add_animal(uid: String, species_id: String, enclosure_uid: String) -> void:
 	animals[uid] = {"uid": uid, "species_id": species_id, "enclosure_uid": enclosure_uid}
+
+
+func animal_name(uid: String) -> String:
+	return animals.get(uid, {}).get("name", "")
+
+
+func rename_animal(uid: String, new_name: String) -> bool:
+	if not animals.has(uid):
+		return false
+	var clean := new_name.strip_edges().left(MAX_ANIMAL_NAME)
+	if clean == "":
+		animals[uid].erase("name")
+	else:
+		animals[uid]["name"] = clean
+	return true
 
 
 func to_dict() -> Dictionary:

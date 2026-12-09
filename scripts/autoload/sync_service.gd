@@ -58,6 +58,15 @@ func send_feedback(category: String, message: String) -> bool:
 	return sent
 
 
+func redeem_code(code: String) -> Dictionary:
+	if not enabled():
+		return {"ok": false, "error": SyncApiClient.OFFLINE}
+	await _acquire()
+	var result: Dictionary = await _client.redeem_code(code)
+	_release()
+	return result
+
+
 func sync_now() -> void:
 	if not enabled() or _busy:
 		return
@@ -68,7 +77,13 @@ func sync_now() -> void:
 		GameState.progress["synced_keys"] = SyncBatch.prune(synced, GameState.ledger.entries())
 	if result["sent"] > 0 or result.get("reset", false):
 		GameState.mark_dirty()
+	await _drop_revoked_codes()
 	_release()
+
+
+func _drop_revoked_codes() -> void:
+	if Platform.store.accepts_codes() and not GameState.progress.get("entitlements", []).is_empty():
+		Platform.store.revoke(await _client.revoked_products())
 
 
 func _acquire() -> void:

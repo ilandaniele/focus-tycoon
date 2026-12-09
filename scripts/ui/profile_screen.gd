@@ -13,6 +13,8 @@ func _build(_container: VBoxContainer) -> void:
 	_add_overview(column)
 	column.add_child(SettingsPanel.new())
 	column.add_child(UIKit.button(UIKit.t("profile.restore"), _restore))
+	if Platform.store.accepts_codes():
+		column.add_child(UIKit.button(UIKit.t("redeem.open"), RedeemDialog.open.bind(self)))
 	_add_credits(column)
 	if OS.is_debug_build():
 		_add_debug(column)

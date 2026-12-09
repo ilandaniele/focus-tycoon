@@ -8,6 +8,8 @@ var expansions: Array = []
 var species: Dictionary = {}
 var meditations: Dictionary = {}
 var objectives: Dictionary = {}
+var store_offers: Dictionary = {}
+var focus_pro: Dictionary = {}
 
 
 func _ready() -> void:
@@ -18,10 +20,16 @@ func _ready() -> void:
 	species = _by_id(ConfigLoader.load_json(DATA_DIR + "species.json")["species"])
 	meditations = _by_id(ConfigLoader.load_json(DATA_DIR + "meditations.json")["exercises"])
 	objectives = ConfigLoader.load_json(DATA_DIR + "objectives.json")
+	store_offers = ConfigLoader.load_json(DATA_DIR + "store_offers.json")
+	focus_pro = ConfigLoader.load_json(DATA_DIR + "focus_pro.json")
 
 
 func item(id: String) -> Dictionary:
 	return catalog.get(id, {})
+
+
+func required_entitlement(definition: Dictionary) -> String:
+	return "premium" if definition["premium"] else definition.get("entitlement", "")
 
 
 func items_in(category: String) -> Array:

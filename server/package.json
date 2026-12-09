@@ -6,7 +6,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "deploy": "wrangler deploy",
-    "db:migrate": "wrangler d1 migrations apply focus-tycoon --remote"
+    "db:migrate": "wrangler d1 migrations apply focus-tycoon --remote",
+    "codes": "node scripts/generate-codes.ts",
+    "revoke": "node scripts/revoke-codes.ts"
   },
   "license": "UNLICENSED",
   "type": "module",

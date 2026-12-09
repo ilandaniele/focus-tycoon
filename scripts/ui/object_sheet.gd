@@ -39,6 +39,18 @@ func _add_growth(column: VBoxContainer) -> void:
 	var residents := GameState.park.animals_in(_uid).size()
 	column.add_child(UIKit.label(UIKit.fmt("sheet.enclosure_info", [GameState.park.cells_of(_uid).size(), residents, ParkService.capacity_of(_uid)])))
 	column.add_child(UIKit.secondary_button(UIKit.t("sheet.shape"), _shape))
+	for animal: Dictionary in GameState.park.animals_in(_uid):
+		column.add_child(_animal_row(animal["uid"]))
+
+
+func _animal_row(animal_uid: String) -> HBoxContainer:
+	var row := UIKit.hbox(10)
+	var name_label := UIKit.label(AnimalNameDialog.label_for(animal_uid))
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	var refresh := func() -> void: name_label.text = AnimalNameDialog.label_for(animal_uid)
+	row.add_child(UIKit.secondary_button(UIKit.t("animal_name.open"), func() -> void: AnimalNameDialog.open(self, animal_uid, refresh)))
+	return row
 
 
 func _move() -> void:

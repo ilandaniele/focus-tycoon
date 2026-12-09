@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CODE_PATTERN, normalizeCode } from "./codes";
 
 export const MAX_BATCH = 100;
 const MAX_DELTA = 1_000_000;
@@ -28,4 +29,10 @@ export const feedbackSchema = z.strictObject({
   message: z.string().trim().min(1).max(MAX_FEEDBACK_CHARS),
   app_version: z.string().min(1).max(32),
   platform: z.string().min(1).max(16),
+});
+
+const MAX_RAW_CODE_CHARS = 32;
+
+export const redeemSchema = z.strictObject({
+  code: z.string().max(MAX_RAW_CODE_CHARS).transform(normalizeCode).pipe(z.string().regex(CODE_PATTERN)),
 });

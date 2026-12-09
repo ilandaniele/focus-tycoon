@@ -12,6 +12,18 @@ static func add_days(day: String, n: int) -> String:
 	return _from_ordinal(_to_ordinal(day) + n)
 
 
+static func to_unix(day: String) -> int:
+	return _to_ordinal(day) * SECONDS_PER_DAY
+
+
+static func days_between(from_day: String, to_day: String) -> int:
+	return _to_ordinal(to_day) - _to_ordinal(from_day)
+
+
+static func weekday(day: String) -> int:
+	return posmod(_to_ordinal(day) + 3, 7)
+
+
 static func seed_of(day: String) -> int:
 	return day.replace("-", "").to_int()
 

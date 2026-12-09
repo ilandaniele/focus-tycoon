@@ -38,6 +38,15 @@ func test_restore_keeps_owned_products_without_duplicates() -> void:
 	assert_eq(_purchased, [] as Array[String])
 
 
+func test_redeemed_code_grants_once_and_ignores_unknown_products() -> void:
+	var store := _store()
+	store.grant_redeemed("cosmetic_pack_garden")
+	store.grant_redeemed("cosmetic_pack_garden")
+	store.grant_redeemed("gems_9999")
+	assert_eq(_purchased, ["cosmetic_pack_garden"] as Array[String])
+	assert_false(store.has_entitlement("gems_9999"))
+
+
 func test_fresh_store_has_no_entitlements() -> void:
 	assert_false(_store().has_entitlement(StoreService.PREMIUM))
 
@@ -50,3 +59,15 @@ func _store() -> MockStore:
 
 func _on_purchased(product_id: String) -> void:
 	_purchased.append(product_id)
+
+
+func test_code_redemption_availability() -> void:
+	assert_true(_store().accepts_codes())
+
+
+func test_revoke_removes_a_redeemed_entitlement() -> void:
+	var store := _store()
+	store.grant_redeemed(StoreService.PREMIUM)
+	store.revoke([StoreService.PREMIUM, "unknown"])
+	assert_false(store.has_entitlement(StoreService.PREMIUM))
+	assert_eq(GameState.progress["entitlements"], [])

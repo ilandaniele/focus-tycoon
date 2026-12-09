@@ -45,6 +45,11 @@ func _options(prefix: String, ids: Array[String]) -> Array:
 	return options
 
 
+func show_tab(tab: String) -> void:
+	_tab = tab
+	_rebuild()
+
+
 func _set_tab(tab: String) -> void:
 	_tab = tab
 	_rebuild_animated()
@@ -79,8 +84,9 @@ func _fill_build(column: VBoxContainer) -> void:
 	for item: Dictionary in Config.items_in(_category):
 		var id: String = item["id"]
 		var reason := ""
-		if item["premium"] and not Platform.store.has_entitlement(StoreService.PREMIUM):
-			reason = UIKit.t("error.premium_required")
+		var entitlement := Config.required_entitlement(item)
+		if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
+			reason = UIKit.t("error.premium_required" if item["premium"] else "error.pack_required")
 		CatalogCard.add(column, UIKit.t("item." + id), _item_detail(item), item["cost"], int(item["unlock_level"]), _choose_item.bind(id), reason, ArtRegistry.get_texture(ArtRegistry.item_key(id)))
 
 
@@ -120,14 +126,7 @@ func _buy_expansion(id: String) -> void:
 
 
 func _fill_premium(column: VBoxContainer) -> void:
-	for id in Platform.store.products():
-		var card := UIKit.card(column)
-		card.add_child(UIKit.label(UIKit.t("store." + id), "HeaderLabel", true))
-		card.add_child(UIKit.label(UIKit.t("store.%s.desc" % id), "MutedLabel", true))
-		if Platform.store.has_entitlement(id):
-			card.add_child(UIKit.label(UIKit.t("build.owned"), "MutedLabel"))
-		else:
-			card.add_child(UIKit.primary_button(UIKit.t("store.buy"), _buy_product.bind(id)))
+	StoreOfferCards.fill(column, _buy_product)
 	column.add_child(UIKit.button(UIKit.t("profile.restore"), _restore))
 
 

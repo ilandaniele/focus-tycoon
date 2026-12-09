@@ -2,11 +2,13 @@ class_name BarChart
 extends Control
 
 const LABEL_ROOM := 40.0
+const COMPACT_LABEL_EVERY := 5
 
 var days: Array = []:
 	set(value):
 		days = value
 		queue_redraw()
+var compact := false
 
 
 func _draw() -> void:
@@ -26,8 +28,20 @@ func _draw() -> void:
 		var left := slot * index
 		var top := LABEL_ROOM + plot_height - bar_height
 		draw_rect(Rect2(left + slot * 0.2, top, slot * 0.6, maxf(bar_height, 4.0)), ThemeFactory.CORAL)
+		if compact:
+			_draw_compact_label(font, font_size, index, left, slot, entry["day"])
+			continue
 		draw_string(font, Vector2(left, top - 8.0), str(roundi(minutes)), HORIZONTAL_ALIGNMENT_CENTER, slot, font_size, ThemeFactory.INK)
 		draw_string(font, Vector2(left, size.y - 8.0), _weekday(entry["day"]), HORIZONTAL_ALIGNMENT_CENTER, slot, font_size, ThemeFactory.INK)
+
+
+func _draw_compact_label(font: Font, font_size: int, index: int, left: float, slot: float, day: String) -> void:
+	if (days.size() - 1 - index) % COMPACT_LABEL_EVERY != 0:
+		return
+	var text := day.substr(8, 2)
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var x := clampf(left + slot / 2.0 - width / 2.0, 0.0, size.x - width)
+	draw_string(font, Vector2(x, size.y - 8.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ThemeFactory.INK)
 
 
 func _weekday(day: String) -> String:

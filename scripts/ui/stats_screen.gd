@@ -7,18 +7,21 @@ const CHART_HEIGHT := 340.0
 
 func _build(_container: VBoxContainer) -> void:
 	_add_header(UIKit.t("hud.stats"))
+	var tz: int = GameState.clock.tz_offset_seconds()
+	var today: String = GameState.today()
 	if GameState.focus_sessions.is_empty() and GameState.meditation_sessions.is_empty():
 		var empty := UIKit.label(UIKit.t("stats.empty"), "HeaderLabel", true)
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_root.add_child(empty)
+		FocusProCard.add(_add_scroll_body(), today, tz, _rebuild)
 		return
-	var tz: int = GameState.clock.tz_offset_seconds()
-	var today: String = GameState.today()
 	var first_day := DayKey.add_days(today, 1 - DAYS)
 	var column := _add_scroll_body()
 	_add_chart(column, today, tz)
 	_add_summary(column, Stats.summary(GameState.focus_sessions, first_day, today, tz))
 	_add_meditation(column, first_day, tz)
+	StatsProCard.add(column, today, tz)
+	FocusProCard.add(column, today, tz, _rebuild)
 
 
 func _add_chart(column: VBoxContainer, today: String, tz: int) -> void:
