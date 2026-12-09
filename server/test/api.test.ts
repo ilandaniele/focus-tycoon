@@ -168,6 +168,41 @@ async function seedCode(productId: string): Promise<string> {
   return code;
 }
 
+async function revoke(code: string): Promise<void> {
+  await env.DB.prepare("UPDATE redeem_codes SET revoked_at = ? WHERE code_hash = ?").bind(Date.now(), await hashCode(code)).run();
+}
+
+function redeemStatus(token: string, ip = nextIp()): Promise<Response> {
+  return SELF.fetch(`${BASE}/v1/redeem`, { headers: { Authorization: `Bearer ${token}`, "CF-Connecting-IP": ip } });
+}
+
+describe("GET /v1/redeem", () => {
+  it("lists products whose only redeemed codes were revoked", async () => {
+    const session = await signup();
+    const premium = await seedCode("premium");
+    const garden = await seedCode("cosmetic_pack_garden");
+    expect((await redeem(session.token, { code: premium })).status).toBe(200);
+    expect((await redeem(session.token, { code: garden })).status).toBe(200);
+    expect(await (await redeemStatus(session.token)).json()).toEqual({ revoked: [] });
+    await revoke(premium);
+    expect(await (await redeemStatus(session.token)).json()).toEqual({ revoked: ["premium"] });
+    expect((await redeem(session.token, { code: await seedCode("premium") })).status).toBe(200);
+    expect(await (await redeemStatus(session.token)).json()).toEqual({ revoked: [] });
+  });
+
+  it("does not show other players' revocations", async () => {
+    const code = await seedCode("premium");
+    expect((await redeem((await signup()).token, { code })).status).toBe(200);
+    await revoke(code);
+    expect(await (await redeemStatus((await signup()).token)).json()).toEqual({ revoked: [] });
+  });
+
+  it("rejects missing tokens", async () => {
+    const response = await SELF.fetch(`${BASE}/v1/redeem`, { headers: { "CF-Connecting-IP": nextIp() } });
+    expect(response.status).toBe(401);
+  });
+});
+
 describe("redeem codes", () => {
   it("normalizes typed codes", () => {
     expect(normalizeCode(" abcd-efgh ijkm ")).toBe("ABCDEFGH1JKM");
@@ -202,12 +237,22 @@ describe("POST /v1/redeem", () => {
     expect(await again.json()).toEqual({ product_id: "cosmetic_pack_garden" });
   });
 
-  it("rejects a code already used by another player", async () => {
+  it("lets the buyer recover access on up to three devices", async () => {
     const code = await seedCode("premium");
-    expect((await redeem((await signup()).token, { code })).status).toBe(200);
-    const other = await redeem((await signup()).token, { code });
-    expect(other.status).toBe(409);
-    expect(await other.json()).toMatchObject({ error: "code_used" });
+    for (let device = 0; device < 3; device += 1) {
+      expect((await redeem((await signup()).token, { code })).status).toBe(200);
+    }
+    const fourth = await redeem((await signup()).token, { code });
+    expect(fourth.status).toBe(409);
+    expect(await fourth.json()).toMatchObject({ error: "code_used" });
+  });
+
+  it("rejects a revoked code", async () => {
+    const code = await seedCode("premium");
+    await revoke(code);
+    const response = await redeem((await signup()).token, { code });
+    expect(response.status).toBe(410);
+    expect(await response.json()).toMatchObject({ error: "code_revoked" });
   });
 
   it("rejects unknown codes", async () => {

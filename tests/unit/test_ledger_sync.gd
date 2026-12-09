@@ -140,6 +140,20 @@ func test_redeem_reports_server_errors_and_offline() -> void:
 	assert_eq(await _client.redeem_code("x"), {"ok": false, "error": "offline"})
 
 
+func test_revoked_products_lists_server_revocations() -> void:
+	_client.session = {"player_id": "player-1", "token": "live"}
+	_transport.responses = [{"code": 200, "body": {"revoked": ["premium"]}}, {"code": 0, "body": null}]
+	assert_eq(await _client.revoked_products(), ["premium"])
+	assert_eq(_transport.requests[0]["method"], HTTPClient.METHOD_GET)
+	assert_true(_transport.requests[0]["headers"].has("Authorization: Bearer live"))
+	assert_eq(await _client.revoked_products(), [])
+
+
+func test_revoked_products_without_session_asks_nothing() -> void:
+	assert_eq(await _client.revoked_products(), [])
+	assert_true(_transport.requests.is_empty())
+
+
 func test_signup_failure_uploads_nothing() -> void:
 	_transport.responses = [{"code": 429, "body": {"error": "rate_limited"}}]
 	var result: Dictionary = await _sync.push(_ledger.entries(), _synced, NOW)

@@ -42,9 +42,10 @@
 - [x] 6.26 Nombrar animales (Premium): el panel de un recinto lista sus animales con un botón "Nombrar". El nombre se recorta a 20 caracteres, vacío lo borra y se guarda en `park.animals[uid].name`. Sin Premium, el botón avisa que es parte de Premium (`ParkService.rename_animal` devuelve `premium_required`)
 - [x] 6.27 Foto del parque (Premium): botón de cámara en la barra superior. Oculta la UI un frame, captura el viewport y guarda un PNG `focus-tycoon-AAAAMMDD-HHMMSS.png`: en web lo descarga, en el resto va a Imágenes/Focus Tycoon (si falla, a `user://photos/`). Sin Premium, avisa que es parte de Premium
 - [x] 6.28 Estadísticas Pro (Premium): en Progreso, gráfico de los últimos 30 días y récords de todo el historial (foco total, mejor día, sesión más larga, horario en el que más te enfocás, más días seguidos con foco). Sin Premium, una tarjeta avisa que es parte de Premium
+- [ ] 6.29 Acceso web por código o enlace: "Canjear acceso" en Perfil; el enlace `…/#code=XXXX-XXXX-XXXX` canjea solo al abrir la web (el código va en el fragmento, no llega al servidor de la página). Un código sirve en hasta 3 dispositivos (recuperar acceso en otro teléfono o tras borrar el navegador) y se puede revocar (reembolso): `npm run revoke -- codigos.txt revoke.sql` y `wrangler d1 execute`; la app web quita el acceso al sincronizar. Falta: aplicar migración 0005 y desplegar el worker
 
 ## Verificación actual
-- `godot --path . --headless -s res://tests/run_tests.gd`: 291 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
+- `godot --path . --headless -s res://tests/run_tests.gd`: 297 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
 - `cd server && npm run typecheck && npm test`: 49 tests, 0 fallos.
 - `godot --path . --headless --quit-after 120`: 0 `SCRIPT ERROR`.
 

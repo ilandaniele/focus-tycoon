@@ -77,7 +77,13 @@ func sync_now() -> void:
 		GameState.progress["synced_keys"] = SyncBatch.prune(synced, GameState.ledger.entries())
 	if result["sent"] > 0 or result.get("reset", false):
 		GameState.mark_dirty()
+	await _drop_revoked_codes()
 	_release()
+
+
+func _drop_revoked_codes() -> void:
+	if Platform.store.accepts_codes() and not GameState.progress.get("entitlements", []).is_empty():
+		Platform.store.revoke(await _client.revoked_products())
 
 
 func _acquire() -> void:

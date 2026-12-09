@@ -1,7 +1,7 @@
 class_name RedeemDialog
 extends RefCounted
 
-const KNOWN_ERRORS: Array[String] = ["invalid_code", "code_used", "rate_limited"]
+const KNOWN_ERRORS: Array[String] = ["invalid_code", "code_used", "code_revoked", "rate_limited"]
 const MAX_CHARS := 32
 
 
@@ -12,11 +12,11 @@ static func open(from: Node) -> void:
 	input.placeholder_text = UIKit.t("redeem.placeholder")
 	input.max_length = MAX_CHARS
 	dialog.body.add_child(input)
-	dialog.add_button(UIKit.t("redeem.send"), true, func() -> void: _redeem(from, input.text))
+	dialog.add_button(UIKit.t("redeem.send"), true, func() -> void: redeem(from, input.text))
 	dialog.add_button(UIKit.t("feedback.cancel"), false)
 
 
-static func _redeem(from: Node, code: String) -> void:
+static func redeem(from: Node, code: String) -> void:
 	if code.strip_edges() == "":
 		UIKit.toast(from, UIKit.t("redeem.empty"))
 		return

@@ -2,7 +2,7 @@ import type { Env } from "./env";
 import { allowedOrigin, preflight, withCors } from "./cors";
 import { clientIp, errorResponse, HttpError } from "./http";
 import { postFeedback } from "./routes/feedback";
-import { redeemCode } from "./routes/redeem";
+import { redeemCode, revokedProducts } from "./routes/redeem";
 import { createPlayer, deletePlayer } from "./routes/players";
 import { getResources } from "./routes/resources";
 import { pushTransactions } from "./routes/transactions";
@@ -14,7 +14,7 @@ const ROUTES: Record<string, Record<string, Handler>> = {
   "/v1/transactions": { POST: pushTransactions },
   "/v1/resources": { GET: getResources },
   "/v1/feedback": { POST: postFeedback },
-  "/v1/redeem": { POST: redeemCode },
+  "/v1/redeem": { POST: redeemCode, GET: revokedProducts },
 };
 
 export default {

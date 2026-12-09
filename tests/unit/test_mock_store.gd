@@ -63,3 +63,11 @@ func _on_purchased(product_id: String) -> void:
 
 func test_code_redemption_availability() -> void:
 	assert_true(_store().accepts_codes())
+
+
+func test_revoke_removes_a_redeemed_entitlement() -> void:
+	var store := _store()
+	store.grant_redeemed(StoreService.PREMIUM)
+	store.revoke([StoreService.PREMIUM, "unknown"])
+	assert_false(store.has_entitlement(StoreService.PREMIUM))
+	assert_eq(GameState.progress["entitlements"], [])

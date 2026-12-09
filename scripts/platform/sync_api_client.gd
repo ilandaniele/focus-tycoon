@@ -53,6 +53,16 @@ func redeem_code(code: String) -> Dictionary:
 	return {"ok": false, "error": MALFORMED_CODE.get(error, error)}
 
 
+func revoked_products() -> Array:
+	if not session.has("token"):
+		return []
+	var response: Dictionary = await _transport.send(HTTPClient.METHOD_GET, _url + REDEEM_PATH, _auth_headers(), "")
+	var body: Variant = response["body"]
+	if not is_success(response["code"]) or not body is Dictionary or not body.get("revoked") is Array:
+		return []
+	return body["revoked"]
+
+
 func _post_authenticated(path: String, body: Dictionary) -> Dictionary:
 	var response: Dictionary = await _transport.send(HTTPClient.METHOD_POST, _url + path, _auth_headers(), JSON.stringify(body))
 	if response["code"] == UNAUTHORIZED:

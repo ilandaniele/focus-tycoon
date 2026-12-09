@@ -32,6 +32,12 @@ func grant_redeemed(product_id: String) -> void:
 	_grant(product_id)
 
 
+func revoke(product_ids: Array) -> void:
+	for product_id in product_ids:
+		_entitlements().erase(product_id)
+	GameState.mark_dirty()
+
+
 func _precheck(product_id: String) -> Dictionary:
 	if product_id not in PRODUCTS:
 		return {"ok": false, "error": "unknown_product"}
