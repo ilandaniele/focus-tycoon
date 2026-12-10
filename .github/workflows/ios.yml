@@ -82,6 +82,8 @@ jobs:
           xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
           sleep 30
           xcrun simctl io "$DEVICE" screenshot ios-simulator.png
+          xcrun simctl spawn "$DEVICE" log show --last 5m --info --debug             --predicate 'process == "focus-tycoon"' > app-full.log || true
+          mkdir -p crashes && cp ~/Library/Logs/DiagnosticReports/*focus* crashes/ 2>/dev/null || true
           xcrun simctl spawn "$DEVICE" launchctl list | grep "$BUNDLE_ID"
           xcrun simctl spawn "$DEVICE" log show --last 5m --info --debug \
             --predicate 'eventMessage CONTAINS "Platform backends"' > app.log
@@ -96,3 +98,5 @@ jobs:
             ios-simulator.png
             export.log
             app.log
+            app-full.log
+            crashes/
