@@ -30,13 +30,19 @@ func accepts_codes() -> bool:
 
 
 func grant_redeemed(product_id: String) -> void:
-	_grant(product_id)
+	for granted in _unbundled(product_id):
+		_grant(granted)
 
 
 func revoke(product_ids: Array) -> void:
 	for product_id in product_ids:
-		_entitlements().erase(product_id)
+		for revoked in _unbundled(product_id):
+			_entitlements().erase(revoked)
 	GameState.mark_dirty()
+
+
+func _unbundled(product_id: String) -> Array:
+	return Config.store_offers["bundles"].get(product_id, [product_id])
 
 
 func _precheck(product_id: String) -> Dictionary:

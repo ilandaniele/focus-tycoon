@@ -47,6 +47,28 @@ func test_redeemed_code_grants_once_and_ignores_unknown_products() -> void:
 	assert_false(store.has_entitlement("gems_9999"))
 
 
+func test_redeemed_bundle_grants_each_of_its_products() -> void:
+	var store := _store()
+	store.grant_redeemed("acceso_total")
+	assert_true(store.has_entitlement(StoreService.PREMIUM))
+	assert_true(store.has_entitlement("cosmetic_pack_garden"))
+	assert_false(store.has_entitlement("acceso_total"))
+
+
+func test_revoked_bundle_removes_its_products() -> void:
+	var store := _store()
+	store.grant_redeemed("coleccion_estaciones")
+	store.revoke(["coleccion_estaciones"])
+	assert_false(store.has_entitlement("cosmetic_pack_night"))
+	assert_false(store.has_entitlement("cosmetic_pack_winter"))
+
+
+func test_bundles_only_contain_known_products() -> void:
+	for products: Array in Config.store_offers["bundles"].values():
+		for product_id: String in products:
+			assert_true(product_id in StoreService.PRODUCTS, product_id)
+
+
 func test_fresh_store_has_no_entitlements() -> void:
 	assert_false(_store().has_entitlement(StoreService.PREMIUM))
 

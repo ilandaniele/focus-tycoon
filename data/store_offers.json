@@ -1,6 +1,10 @@
 {
 	"currency_symbol": "€",
 	"prices_validated": false,
+	"bundles": {
+		"acceso_total": ["premium", "cosmetic_pack_garden"],
+		"coleccion_estaciones": ["cosmetic_pack_night", "cosmetic_pack_winter"]
+	},
 	"offers": [
 		{"id": "premium", "product": "premium", "price": 0, "url": ""},
 		{"id": "focus_pro", "product": "focus_pro", "price": 34.3, "url": ""},
