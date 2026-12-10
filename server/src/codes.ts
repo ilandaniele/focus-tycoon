@@ -6,6 +6,8 @@ export const REDEEMABLE_PRODUCTS = [
   "cosmetic_pack_night",
   "cosmetic_pack_winter",
   "focus_pro",
+  "acceso_total",
+  "coleccion_estaciones",
 ] as const;
 export const CODE_LENGTH = 12;
 export const MAX_DEVICES_PER_CODE = 3;
