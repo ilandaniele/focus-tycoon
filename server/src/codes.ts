@@ -17,8 +17,11 @@ const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const GROUP_SIZE = 4;
 
 export function generateCode(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
-  return [...bytes].map((byte) => ALPHABET[byte % ALPHABET.length]).join("");
+  return codeFromBytes(crypto.getRandomValues(new Uint8Array(CODE_LENGTH)));
+}
+
+export function codeFromBytes(bytes: Uint8Array): string {
+  return [...bytes.subarray(0, CODE_LENGTH)].map((byte) => ALPHABET[byte % ALPHABET.length]).join("");
 }
 
 export function normalizeCode(raw: string): string {

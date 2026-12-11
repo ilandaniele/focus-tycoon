@@ -5,5 +5,8 @@ export interface Env {
   IP_LIMITER: RateLimit;
   FEEDBACK_LIMITER: RateLimit;
   REDEEM_LIMITER: RateLimit;
+  CLAIM_LIMITER: RateLimit;
   ALLOWED_ORIGINS: string;
+  IMPULTIENDA_WEBHOOK_SECRET: string;
+  ORDER_CODE_SECRET: string;
 }

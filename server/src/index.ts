@@ -5,6 +5,7 @@ import { postFeedback } from "./routes/feedback";
 import { redeemCode, revokedProducts } from "./routes/redeem";
 import { createPlayer, deletePlayer } from "./routes/players";
 import { getResources } from "./routes/resources";
+import { claimCodes, claimForm, impultiendaWebhook } from "./routes/store";
 import { pushTransactions } from "./routes/transactions";
 
 type Handler = (request: Request, env: Env) => Promise<Response>;
@@ -15,6 +16,8 @@ const ROUTES: Record<string, Record<string, Handler>> = {
   "/v1/resources": { GET: getResources },
   "/v1/feedback": { POST: postFeedback },
   "/v1/redeem": { POST: redeemCode, GET: revokedProducts },
+  "/v1/webhooks/impultienda": { POST: impultiendaWebhook },
+  "/claim": { GET: claimForm, POST: claimCodes },
 };
 
 export default {
