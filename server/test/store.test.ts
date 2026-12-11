@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const BASE = "https://api.test";
 const ACCESS = "420c03d3-ef38-4a24-8623-16ac05e40dc4";
-const GARDEN = "4ccb0ecf-942d-4ec4-a4b0-845816dcdead";
+const FOCUS_PRO = "4ccb0ecf-942d-4ec4-a4b0-845816dcdead";
 const PDF_GUIDES = "674a0ab7-462b-4347-b95b-680bde61f3fd";
 
 let counter = 0;
@@ -92,13 +92,13 @@ describe("POST /v1/webhooks/impultienda", () => {
 
   it("issues one redeemable code per mapped product and skips unmapped ones", async () => {
     const order = nextOrder();
-    expect((await webhook(payload("order.approved", order, [ACCESS, GARDEN, PDF_GUIDES]))).status).toBe(200);
+    expect((await webhook(payload("order.approved", order, [ACCESS, FOCUS_PRO, PDF_GUIDES]))).status).toBe(200);
     const html = await (await claim(" buyer@example.com ", `#${order.order_number}`)).text();
     const codes = codesIn(html);
     expect(codes).toHaveLength(2);
     const token = await signup();
     const products = await Promise.all(codes.map(async (code) => ((await (await redeem(token, code)).json()) as { product_id: string }).product_id));
-    expect(products.sort()).toEqual(["cosmetic_pack_garden", "premium"]);
+    expect(products.sort()).toEqual(["focus_pro", "premium"]);
   });
 
   it("is idempotent on retries", async () => {
