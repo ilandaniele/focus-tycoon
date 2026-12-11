@@ -30,16 +30,23 @@ export function errorResponse(status: number, code: string, requestId: string): 
   return json({ error: code, request_id: requestId }, status);
 }
 
-export async function readJson(request: Request): Promise<unknown> {
+export async function readText(request: Request): Promise<string> {
   if (Number(request.headers.get("Content-Length") ?? 0) > MAX_BODY_BYTES) throw new HttpError(413, "payload_too_large");
   const bytes = await request.arrayBuffer();
   if (bytes.byteLength > MAX_BODY_BYTES) throw new HttpError(413, "payload_too_large");
-  const text = new TextDecoder().decode(bytes);
+  return new TextDecoder().decode(bytes);
+}
+
+export function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
     throw new HttpError(400, "invalid_json");
   }
+}
+
+export async function readJson(request: Request): Promise<unknown> {
+  return parseJson(await readText(request));
 }
 
 const IPV6_NETWORK_GROUPS = 4;

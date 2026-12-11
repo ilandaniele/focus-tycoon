@@ -36,3 +36,23 @@ const MAX_RAW_CODE_CHARS = 32;
 export const redeemSchema = z.strictObject({
   code: z.string().max(MAX_RAW_CODE_CHARS).transform(normalizeCode).pipe(z.string().regex(CODE_PATTERN)),
 });
+
+export const MAX_EMAIL_CHARS = 254;
+
+const email = z.string().trim().toLowerCase().max(MAX_EMAIL_CHARS).pipe(z.email());
+
+export const claimSchema = z.strictObject({
+  email,
+  order_number: z.string().trim().transform((raw) => raw.replace(/^#/, "")).pipe(z.string().regex(/^\d{1,12}$/)).transform(Number),
+});
+
+export const impultiendaEventSchema = z.object({
+  event: z.string().max(64),
+  test: z.boolean().optional(),
+  data: z.object({
+    order_id: z.string().min(1).max(128),
+    order_number: z.number().int().nonnegative(),
+    customer: z.object({ email }),
+    items: z.array(z.object({ product_id: z.string().max(128) })).max(50),
+  }),
+});
