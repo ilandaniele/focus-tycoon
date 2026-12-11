@@ -1,5 +1,5 @@
 {
-	"currency_symbol": "€",
+	"currency_symbol": "US$",
 	"prices_validated": false,
 	"bundles": {
 		"acceso_total": ["premium", "cosmetic_pack_garden"],
@@ -12,6 +12,6 @@
 		{"id": "cosmetic_pack_night", "product": "cosmetic_pack_night", "price": 5.9, "url": ""},
 		{"id": "cosmetic_pack_winter", "product": "cosmetic_pack_winter", "price": 6.9, "url": ""},
 		{"id": "monthly_pack", "price": 4.9, "url": ""},
-		{"id": "pdf_guides", "price": 9.9, "url": ""}
+		{"id": "pdf_guides", "price": 9.9, "url": "https://focus-tycoon.impultienda.ar/checkout?p=674a0ab7-462b-4347-b95b-680bde61f3fd"}
 	]
 }
