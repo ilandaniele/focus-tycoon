@@ -2,7 +2,7 @@ import { env, SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 
 const BASE = "https://api.test";
-const FOCUS_PRO = "420c03d3-ef38-4a24-8623-16ac05e40dc4";
+const ACCESS = "420c03d3-ef38-4a24-8623-16ac05e40dc4";
 const GARDEN = "4ccb0ecf-942d-4ec4-a4b0-845816dcdead";
 const PDF_GUIDES = "674a0ab7-462b-4347-b95b-680bde61f3fd";
 
@@ -81,29 +81,29 @@ function redeem(token: string, code: string): Promise<Response> {
 
 describe("POST /v1/webhooks/impultienda", () => {
   it("rejects a bad signature", async () => {
-    const response = await webhook(payload("order.approved", nextOrder(), [FOCUS_PRO]), { secret: "wrong" });
+    const response = await webhook(payload("order.approved", nextOrder(), [ACCESS]), { secret: "wrong" });
     expect(response.status).toBe(401);
   });
 
   it("rejects a stale timestamp", async () => {
-    const response = await webhook(payload("order.approved", nextOrder(), [FOCUS_PRO]), { age: 600 });
+    const response = await webhook(payload("order.approved", nextOrder(), [ACCESS]), { age: 600 });
     expect(response.status).toBe(401);
   });
 
   it("issues one redeemable code per mapped product and skips unmapped ones", async () => {
     const order = nextOrder();
-    expect((await webhook(payload("order.approved", order, [FOCUS_PRO, GARDEN, PDF_GUIDES]))).status).toBe(200);
+    expect((await webhook(payload("order.approved", order, [ACCESS, GARDEN, PDF_GUIDES]))).status).toBe(200);
     const html = await (await claim(" buyer@example.com ", `#${order.order_number}`)).text();
     const codes = codesIn(html);
     expect(codes).toHaveLength(2);
     const token = await signup();
     const products = await Promise.all(codes.map(async (code) => ((await (await redeem(token, code)).json()) as { product_id: string }).product_id));
-    expect(products.sort()).toEqual(["cosmetic_pack_garden", "focus_pro"]);
+    expect(products.sort()).toEqual(["cosmetic_pack_garden", "premium"]);
   });
 
   it("is idempotent on retries", async () => {
     const order = nextOrder();
-    const body = payload("order.approved", order, [FOCUS_PRO]);
+    const body = payload("order.approved", order, [ACCESS]);
     expect((await webhook(body)).status).toBe(200);
     expect((await webhook(body)).status).toBe(200);
     expect(codesIn(await (await claim("buyer@example.com", String(order.order_number))).text())).toHaveLength(1);
@@ -111,16 +111,16 @@ describe("POST /v1/webhooks/impultienda", () => {
 
   it("stores nothing for test deliveries", async () => {
     const order = { order_id: `TEST-${crypto.randomUUID()}`, order_number: 1 };
-    expect((await webhook({ ...payload("order.approved", order, [FOCUS_PRO]), test: true })).status).toBe(200);
+    expect((await webhook({ ...payload("order.approved", order, [ACCESS]), test: true })).status).toBe(200);
     const row = await env.DB.prepare("SELECT count(*) AS n FROM store_orders WHERE order_id = ?").bind(order.order_id).first();
     expect(row).toEqual({ n: 0 });
   });
 
   it("revokes the codes of a refunded order", async () => {
     const order = nextOrder();
-    await webhook(payload("order.approved", order, [FOCUS_PRO]));
+    await webhook(payload("order.approved", order, [ACCESS]));
     const [code] = codesIn(await (await claim("buyer@example.com", String(order.order_number))).text());
-    expect((await webhook(payload("order.refunded", order, [FOCUS_PRO]))).status).toBe(200);
+    expect((await webhook(payload("order.refunded", order, [ACCESS]))).status).toBe(200);
     expect((await redeem(await signup(), code)).status).toBe(410);
     expect(codesIn(await (await claim("buyer@example.com", String(order.order_number))).text())).toHaveLength(0);
   });
@@ -136,7 +136,7 @@ describe("/claim", () => {
 
   it("shows no code when the email does not match the order", async () => {
     const order = nextOrder();
-    await webhook(payload("order.approved", order, [FOCUS_PRO]));
+    await webhook(payload("order.approved", order, [ACCESS]));
     const response = await claim("someone@else.com", String(order.order_number));
     expect(response.status).toBe(404);
     expect(codesIn(await response.text())).toHaveLength(0);

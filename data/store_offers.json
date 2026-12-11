@@ -6,8 +6,8 @@
 		"coleccion_estaciones": ["cosmetic_pack_night", "cosmetic_pack_winter"]
 	},
 	"offers": [
-		{"id": "premium", "product": "premium", "price": 0, "url": ""},
-		{"id": "focus_pro", "product": "focus_pro", "price": 52.9, "url": "https://focus-tycoon.impultienda.ar/checkout?p=420c03d3-ef38-4a24-8623-16ac05e40dc4"},
+		{"id": "premium", "product": "premium", "price": 26.99, "url": "https://focus-tycoon.impultienda.ar/checkout?p=420c03d3-ef38-4a24-8623-16ac05e40dc4"},
+		{"id": "focus_pro", "product": "focus_pro", "price": 52.9, "url": ""},
 		{"id": "cosmetic_pack_garden", "product": "cosmetic_pack_garden", "price": 7.5, "url": "https://focus-tycoon.impultienda.ar/checkout?p=4ccb0ecf-942d-4ec4-a4b0-845816dcdead"},
 		{"id": "cosmetic_pack_night", "product": "cosmetic_pack_night", "price": 7.5, "url": "https://focus-tycoon.impultienda.ar/checkout?p=36b63bf6-12ec-4e38-81e1-5b3ae53fbeb4"},
 		{"id": "cosmetic_pack_winter", "product": "cosmetic_pack_winter", "price": 7.5, "url": ""},

@@ -2,12 +2,13 @@ import { codeFromBytes } from "./codes";
 import { sha256Hex } from "./hash";
 
 export const PRODUCTS_BY_IMPULTIENDA_ID: Record<string, string> = {
-  "420c03d3-ef38-4a24-8623-16ac05e40dc4": "focus_pro",
+  "420c03d3-ef38-4a24-8623-16ac05e40dc4": "premium",
   "4ccb0ecf-942d-4ec4-a4b0-845816dcdead": "cosmetic_pack_garden",
   "36b63bf6-12ec-4e38-81e1-5b3ae53fbeb4": "cosmetic_pack_night",
 };
 
 export const PRODUCT_LABELS: Record<string, string> = {
+  premium: "Focus Tycoon Zugang",
   focus_pro: "Focus Pro",
   cosmetic_pack_garden: "Pack Jardín",
   cosmetic_pack_night: "Pack Noche",
