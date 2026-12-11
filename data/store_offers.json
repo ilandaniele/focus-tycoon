@@ -7,9 +7,9 @@
 	},
 	"offers": [
 		{"id": "premium", "product": "premium", "price": 0, "url": ""},
-		{"id": "focus_pro", "product": "focus_pro", "price": 34.3, "url": ""},
-		{"id": "cosmetic_pack_garden", "product": "cosmetic_pack_garden", "price": 4.9, "url": ""},
-		{"id": "cosmetic_pack_night", "product": "cosmetic_pack_night", "price": 5.9, "url": ""},
+		{"id": "focus_pro", "product": "focus_pro", "price": 34.3, "url": "https://focus-tycoon.impultienda.ar/checkout?p=420c03d3-ef38-4a24-8623-16ac05e40dc4"},
+		{"id": "cosmetic_pack_garden", "product": "cosmetic_pack_garden", "price": 4.9, "url": "https://focus-tycoon.impultienda.ar/checkout?p=4ccb0ecf-942d-4ec4-a4b0-845816dcdead"},
+		{"id": "cosmetic_pack_night", "product": "cosmetic_pack_night", "price": 5.9, "url": "https://focus-tycoon.impultienda.ar/checkout?p=36b63bf6-12ec-4e38-81e1-5b3ae53fbeb4"},
 		{"id": "cosmetic_pack_winter", "product": "cosmetic_pack_winter", "price": 6.9, "url": ""},
 		{"id": "monthly_pack", "price": 4.9, "url": ""},
 		{"id": "pdf_guides", "price": 9.9, "url": "https://focus-tycoon.impultienda.ar/checkout?p=674a0ab7-462b-4347-b95b-680bde61f3fd"}
