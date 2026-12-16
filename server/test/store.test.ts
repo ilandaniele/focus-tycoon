@@ -145,6 +145,12 @@ describe("abandoned carts", () => {
     });
   });
 
+  it("accepts the signature of the separate cart endpoint", async () => {
+    mockBrevo(204);
+    const body = payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country: "UY" });
+    expect((await webhook(body, { secret: "test-cart-webhook-secret" })).status).toBe(200);
+  });
+
   it("ignores carts from other stores and carts without a country", async () => {
     const brevo = mockBrevo(204);
     await webhook(payload("order.abandoned", nextOrder(), [crypto.randomUUID()], { buyer_country: "UY" }));

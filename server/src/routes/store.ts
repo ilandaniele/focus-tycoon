@@ -31,14 +31,7 @@ const CLAIM_SQL = `SELECT o.order_id, o.product_id FROM store_orders o JOIN rede
 
 export async function impultiendaWebhook(request: Request, env: Env): Promise<Response> {
   const body = await readText(request);
-  const signed = await validSignature(
-    env.IMPULTIENDA_WEBHOOK_SECRET,
-    request.headers.get("X-Impultienda-Timestamp") ?? "",
-    body,
-    request.headers.get("X-Impultienda-Signature") ?? "",
-    Math.floor(Date.now() / 1000),
-  );
-  if (!signed) throw new HttpError(401, "invalid_signature");
+  if (!(await isSignedByImpultienda(request, env, body))) throw new HttpError(401, "invalid_signature");
   const parsed = impultiendaEventSchema.safeParse(parseJson(body));
   if (!parsed.success) throw new HttpError(400, "invalid_body");
   const event = parsed.data;
@@ -50,6 +43,15 @@ export async function impultiendaWebhook(request: Request, env: Env): Promise<Re
   }
   if (event.event === ABANDONED_EVENT) return json({ ok: true, language_saved: await saveCartLanguage(env, event) });
   return json({ ok: true, ignored: event.event });
+}
+
+async function isSignedByImpultienda(request: Request, env: Env, body: string): Promise<boolean> {
+  const timestamp = request.headers.get("X-Impultienda-Timestamp") ?? "";
+  const signature = request.headers.get("X-Impultienda-Signature") ?? "";
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const secrets = [env.IMPULTIENDA_WEBHOOK_SECRET, env.IMPULTIENDA_CART_WEBHOOK_SECRET].filter((secret) => secret !== undefined);
+  const checks = await Promise.all(secrets.map((secret) => validSignature(secret, timestamp, body, signature, nowSeconds)));
+  return checks.includes(true);
 }
 
 async function saveCartLanguage(env: Env, event: ImpultiendaEvent): Promise<boolean> {
