@@ -134,6 +134,20 @@ describe("/claim", () => {
     expect(await response.text()).toContain('name="order_number"');
   });
 
+  it.each([
+    ["de-DE,de;q=0.9,en;q=0.8", "de", "Bestellnummer"],
+    ["es-AR", "es", "Número de orden"],
+    ["fr", "fr", "Numéro de commande"],
+    ["ja,pt;q=0.5", "en", "Order number"],
+  ])("serves the form for Accept-Language %s in %s", async (acceptLanguage, language, label) => {
+    const response = await SELF.fetch(`${BASE}/claim`, {
+      headers: { "CF-Connecting-IP": nextIp(), "Accept-Language": acceptLanguage },
+    });
+    const html = await response.text();
+    expect(html).toContain(`<html lang="${language}">`);
+    expect(html).toContain(label);
+  });
+
   it("shows no code when the email does not match the order", async () => {
     const order = nextOrder();
     await webhook(payload("order.approved", order, [ACCESS]));

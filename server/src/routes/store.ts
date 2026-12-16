@@ -68,8 +68,8 @@ async function issueCodes(env: Env, event: ImpultiendaEvent): Promise<number> {
   return products.length;
 }
 
-export async function claimForm(): Promise<Response> {
-  return formPage();
+export async function claimForm(request: Request): Promise<Response> {
+  return formPage(request);
 }
 
 export async function claimCodes(request: Request, env: Env): Promise<Response> {
@@ -77,16 +77,16 @@ export async function claimCodes(request: Request, env: Env): Promise<Response> 
   if (!success) throw new HttpError(429, "rate_limited");
   const form = new URLSearchParams(await readText(request));
   const parsed = claimSchema.safeParse({ email: form.get("email") ?? "", order_number: form.get("order_number") ?? "" });
-  if (!parsed.success) return invalidPage();
+  if (!parsed.success) return invalidPage(request);
   const { results } = await env.DB.prepare(CLAIM_SQL)
     .bind(parsed.data.order_number, await emailHash(parsed.data.email))
     .all<{ order_id: string; product_id: string }>();
-  if (results.length === 0) return notFoundPage();
+  if (results.length === 0) return notFoundPage(request);
   const codes = await Promise.all(
     results.map(async (row) => ({
       label: PRODUCT_LABELS[row.product_id] ?? row.product_id,
       code: formatCode(await orderCode(env.ORDER_CODE_SECRET, row.order_id, row.product_id)),
     })),
   );
-  return codesPage(codes);
+  return codesPage(request, codes);
 }
