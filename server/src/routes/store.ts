@@ -1,8 +1,10 @@
+import { mailLanguage, saveContactLanguage } from "../brevo";
 import { codesPage, formPage, invalidPage, notFoundPage } from "../claim-page";
 import { formatCode, hashCode } from "../codes";
 import type { Env } from "../env";
 import { clientIp, HttpError, json, parseJson, readText } from "../http";
 import {
+  ABANDONED_EVENT,
   APPROVED_EVENT,
   emailHash,
   orderCode,
@@ -46,7 +48,16 @@ export async function impultiendaWebhook(request: Request, env: Env): Promise<Re
     await env.DB.prepare(REVOKE_SQL).bind(event.data.order_id, Date.now()).run();
     return json({ ok: true });
   }
+  if (event.event === ABANDONED_EVENT) return json({ ok: true, language_saved: await saveCartLanguage(env, event) });
   return json({ ok: true, ignored: event.event });
+}
+
+async function saveCartLanguage(env: Env, event: ImpultiendaEvent): Promise<boolean> {
+  const { buyer_country, customer, items } = event.data;
+  const isOurStore = items.some((item) => item.product_id in PRODUCTS_BY_IMPULTIENDA_ID);
+  if (!env.BREVO_API_KEY || !buyer_country || !isOurStore) return false;
+  await saveContactLanguage(env.BREVO_API_KEY, customer.email, mailLanguage(buyer_country));
+  return true;
 }
 
 async function issueCodes(env: Env, event: ImpultiendaEvent): Promise<number> {

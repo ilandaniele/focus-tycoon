@@ -11,6 +11,7 @@ export default defineConfig(async () => {
           TEST_MIGRATIONS: migrations,
           IMPULTIENDA_WEBHOOK_SECRET: "test-webhook-secret",
           ORDER_CODE_SECRET: "test-order-code-secret",
+          BREVO_API_KEY: "test-brevo-key",
         } },
       }),
     ],

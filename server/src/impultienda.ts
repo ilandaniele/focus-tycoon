@@ -15,6 +15,7 @@ export const PRODUCT_LABELS: Record<string, string> = {
 };
 
 export const APPROVED_EVENT = "order.approved";
+export const ABANDONED_EVENT = "order.abandoned";
 export const REVOKING_EVENTS = ["order.refunded", "order.chargeback"];
 export const TEST_ORDER_PREFIX = "TEST-";
 

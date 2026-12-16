@@ -1,5 +1,5 @@
 import { env, SELF } from "cloudflare:test";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const BASE = "https://api.test";
 const ACCESS = "420c03d3-ef38-4a24-8623-16ac05e40dc4";
@@ -123,6 +123,38 @@ describe("POST /v1/webhooks/impultienda", () => {
     expect((await webhook(payload("order.refunded", order, [ACCESS]))).status).toBe(200);
     expect((await redeem(await signup(), code)).status).toBe(410);
     expect(codesIn(await (await claim("buyer@example.com", String(order.order_number))).text())).toHaveLength(0);
+  });
+});
+
+describe("abandoned carts", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  function mockBrevo(status: number) {
+    return vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status }));
+  }
+
+  it.each([["UY", "es"], ["DE", "de"], ["US", "de"]])("saves the mail language of a buyer from %s as %s", async (buyer_country, language) => {
+    const brevo = mockBrevo(204);
+    const response = await webhook(payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country }));
+    expect(await response.json()).toEqual({ ok: true, language_saved: true });
+    expect(brevo).toHaveBeenCalledOnce();
+    expect(JSON.parse(brevo.mock.calls[0][1]?.body as string)).toEqual({
+      email: "buyer@example.com",
+      attributes: { CHECKOUT_LANGUAGE: language },
+      updateEnabled: true,
+    });
+  });
+
+  it("ignores carts from other stores and carts without a country", async () => {
+    const brevo = mockBrevo(204);
+    await webhook(payload("order.abandoned", nextOrder(), [crypto.randomUUID()], { buyer_country: "UY" }));
+    await webhook(payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country: null }));
+    expect(brevo).not.toHaveBeenCalled();
+  });
+
+  it("answers 502 when Brevo fails so Impultienda retries", async () => {
+    mockBrevo(500);
+    expect((await webhook(payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country: "UY" }))).status).toBe(502);
   });
 });
 
