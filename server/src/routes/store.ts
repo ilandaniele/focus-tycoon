@@ -1,4 +1,4 @@
-import { mailLanguage, saveContactLanguage } from "../brevo";
+import { mailLanguageByCountry, mailLanguageByLinkTag, saveContactLanguage, type MailLanguage } from "../brevo";
 import { codesPage, formPage, invalidPage, notFoundPage } from "../claim-page";
 import { formatCode, hashCode } from "../codes";
 import type { Env } from "../env";
@@ -55,11 +55,18 @@ async function isSignedByImpultienda(request: Request, env: Env, body: string): 
 }
 
 async function saveCartLanguage(env: Env, event: ImpultiendaEvent): Promise<boolean> {
-  const { buyer_country, customer, items } = event.data;
+  const { customer, items } = event.data;
   const isOurStore = items.some((item) => item.product_id in PRODUCTS_BY_IMPULTIENDA_ID);
-  if (!env.BREVO_API_KEY || !buyer_country || !isOurStore) return false;
-  await saveContactLanguage(env.BREVO_API_KEY, customer.email, mailLanguage(buyer_country));
+  const language = cartLanguage(event);
+  if (!env.BREVO_API_KEY || !language || !isOurStore) return false;
+  await saveContactLanguage(env.BREVO_API_KEY, customer.email, language);
   return true;
+}
+
+function cartLanguage(event: ImpultiendaEvent): MailLanguage | null {
+  const { buyer_country, tracking } = event.data;
+  if (buyer_country) return mailLanguageByCountry(buyer_country);
+  return mailLanguageByLinkTag(tracking?.utm_term ?? "");
 }
 
 async function issueCodes(env: Env, event: ImpultiendaEvent): Promise<number> {

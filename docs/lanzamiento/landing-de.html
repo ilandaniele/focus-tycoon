@@ -40,3 +40,10 @@
     <a href="/widerruf">Widerruf</a>
   </footer>
 </main>
+<script>
+document.querySelectorAll("a.buy").forEach(function (buyLink) {
+  var checkoutUrl = new URL(buyLink.getAttribute("href"), location.origin);
+  checkoutUrl.searchParams.set("utm_term", "lang-" + navigator.language.slice(0, 2).toLowerCase());
+  buyLink.setAttribute("href", checkoutUrl.pathname + checkoutUrl.search);
+});
+</script>

@@ -145,6 +145,20 @@ describe("abandoned carts", () => {
     });
   });
 
+  it.each([["lang-es", "es"], ["lang-de", "de"], ["lang-fr", "de"]])("uses the link tag %s when the country is missing", async (utm_term, language) => {
+    const brevo = mockBrevo(204);
+    await webhook(payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country: null, tracking: { utm_term } }));
+    expect(JSON.parse(brevo.mock.calls[0][1]?.body as string).attributes).toEqual({ CHECKOUT_LANGUAGE: language });
+  });
+
+  it("prefers the country over the link tag and ignores campaign terms", async () => {
+    const brevo = mockBrevo(204);
+    await webhook(payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country: "DE", tracking: { utm_term: "lang-es" } }));
+    await webhook(payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country: null, tracking: { utm_term: "focus app" } }));
+    expect(brevo).toHaveBeenCalledOnce();
+    expect(JSON.parse(brevo.mock.calls[0][1]?.body as string).attributes).toEqual({ CHECKOUT_LANGUAGE: "de" });
+  });
+
   it("accepts the signature of the separate cart endpoint", async () => {
     mockBrevo(204);
     const body = payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country: "UY" });
