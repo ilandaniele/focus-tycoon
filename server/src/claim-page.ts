@@ -1,3 +1,5 @@
+import { claimLanguage, claimTexts, type ClaimLanguage, type ClaimTexts } from "./claim-texts";
+
 const HTML_HEADERS: Record<string, string> = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": "no-store",
@@ -17,30 +19,40 @@ button{margin-top:16px;width:100%;padding:12px;font-size:1rem;border:0;border-ra
 .code{font-family:ui-monospace,monospace;font-size:1.3rem;letter-spacing:2px;background:#eef5ef;padding:12px;border-radius:8px;text-align:center}
 .note{color:#666;font-size:.9rem}`;
 
-const FORM = `<form method="POST" action="/claim">
-<label for="email">Email de la compra</label><input id="email" name="email" type="email" required autocomplete="email">
-<label for="order_number">Número de orden</label><input id="order_number" name="order_number" required inputmode="numeric" placeholder="#1042">
-<button type="submit">Ver mi código</button></form>`;
+function form(texts: ClaimTexts): string {
+  return `<form method="POST" action="/claim">
+<label for="email">${texts.email}</label><input id="email" name="email" type="email" required autocomplete="email">
+<label for="order_number">${texts.orderNumber}</label><input id="order_number" name="order_number" required inputmode="numeric" placeholder="#1042">
+<button type="submit">${texts.submit}</button></form>`;
+}
 
-function page(body: string, status: number): Response {
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tu código de Focus Tycoon</title><style>${STYLE}</style></head><body><main><h1>Tu código de Focus Tycoon</h1>${body}</main></body></html>`;
+function page(language: ClaimLanguage, body: string, status: number): Response {
+  const { title } = claimTexts(language);
+  const html = `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title><style>${STYLE}</style></head><body><main><h1>${title}</h1>${body}</main></body></html>`;
   return new Response(html, { status, headers: HTML_HEADERS });
 }
 
-export function formPage(): Response {
-  return page(`<p>Poné el email con el que compraste y el número de orden que figura en el mail de compra.</p>${FORM}`, 200);
+export function formPage(request: Request): Response {
+  const language = claimLanguage(request);
+  const texts = claimTexts(language);
+  return page(language, `<p>${texts.intro}</p>${form(texts)}`, 200);
 }
 
-export function codesPage(codes: ClaimedCode[]): Response {
+export function codesPage(request: Request, codes: ClaimedCode[]): Response {
+  const language = claimLanguage(request);
   const items = codes.map(({ label, code }) => `<h2>${label}</h2><p class="code">${code}</p>`).join("");
-  return page(`${items}<p>En el juego, abrí Tienda y tocá «Canjear código». Cada código sirve en hasta 3 dispositivos.</p>`, 200);
+  return page(language, `${items}<p>${claimTexts(language).howTo}</p>`, 200);
 }
 
-export function notFoundPage(): Response {
-  return page(`<p class="note">No encontramos códigos para ese email y número de orden. Si el pago se acaba de confirmar, esperá un minuto y probá de nuevo.</p>${FORM}`, 404);
+export function notFoundPage(request: Request): Response {
+  const language = claimLanguage(request);
+  const texts = claimTexts(language);
+  return page(language, `<p class="note">${texts.notFound}</p>${form(texts)}`, 404);
 }
 
-export function invalidPage(): Response {
-  return page(`<p class="note">Revisá el email y el número de orden.</p>${FORM}`, 400);
+export function invalidPage(request: Request): Response {
+  const language = claimLanguage(request);
+  const texts = claimTexts(language);
+  return page(language, `<p class="note">${texts.invalid}</p>${form(texts)}`, 400);
 }

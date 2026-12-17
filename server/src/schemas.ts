@@ -53,6 +53,8 @@ export const impultiendaEventSchema = z.object({
     order_id: z.string().min(1).max(128),
     order_number: z.number().int().nonnegative(),
     customer: z.object({ email }),
+    buyer_country: z.string().max(8).nullish(),
+    tracking: z.object({ utm_term: z.string().max(2000).nullish() }).nullish(),
     items: z.array(z.object({ product_id: z.string().max(128) })).max(50),
   }),
 });

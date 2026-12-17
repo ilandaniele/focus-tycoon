@@ -10,7 +10,9 @@ export default defineConfig(async () => {
         miniflare: { bindings: {
           TEST_MIGRATIONS: migrations,
           IMPULTIENDA_WEBHOOK_SECRET: "test-webhook-secret",
+          IMPULTIENDA_CART_WEBHOOK_SECRET: "test-cart-webhook-secret",
           ORDER_CODE_SECRET: "test-order-code-secret",
+          BREVO_API_KEY: "test-brevo-key",
         } },
       }),
     ],

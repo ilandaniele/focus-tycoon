@@ -1,8 +1,10 @@
+import { mailLanguageByCountry, mailLanguageByLinkTag, saveContactLanguage, type MailLanguage } from "../brevo";
 import { codesPage, formPage, invalidPage, notFoundPage } from "../claim-page";
 import { formatCode, hashCode } from "../codes";
 import type { Env } from "../env";
 import { clientIp, HttpError, json, parseJson, readText } from "../http";
 import {
+  ABANDONED_EVENT,
   APPROVED_EVENT,
   emailHash,
   orderCode,
@@ -29,14 +31,7 @@ const CLAIM_SQL = `SELECT o.order_id, o.product_id FROM store_orders o JOIN rede
 
 export async function impultiendaWebhook(request: Request, env: Env): Promise<Response> {
   const body = await readText(request);
-  const signed = await validSignature(
-    env.IMPULTIENDA_WEBHOOK_SECRET,
-    request.headers.get("X-Impultienda-Timestamp") ?? "",
-    body,
-    request.headers.get("X-Impultienda-Signature") ?? "",
-    Math.floor(Date.now() / 1000),
-  );
-  if (!signed) throw new HttpError(401, "invalid_signature");
+  if (!(await isSignedByImpultienda(request, env, body))) throw new HttpError(401, "invalid_signature");
   const parsed = impultiendaEventSchema.safeParse(parseJson(body));
   if (!parsed.success) throw new HttpError(400, "invalid_body");
   const event = parsed.data;
@@ -46,7 +41,32 @@ export async function impultiendaWebhook(request: Request, env: Env): Promise<Re
     await env.DB.prepare(REVOKE_SQL).bind(event.data.order_id, Date.now()).run();
     return json({ ok: true });
   }
+  if (event.event === ABANDONED_EVENT) return json({ ok: true, language_saved: await saveCartLanguage(env, event) });
   return json({ ok: true, ignored: event.event });
+}
+
+async function isSignedByImpultienda(request: Request, env: Env, body: string): Promise<boolean> {
+  const timestamp = request.headers.get("X-Impultienda-Timestamp") ?? "";
+  const signature = request.headers.get("X-Impultienda-Signature") ?? "";
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const secrets = [env.IMPULTIENDA_WEBHOOK_SECRET, env.IMPULTIENDA_CART_WEBHOOK_SECRET].filter((secret) => secret !== undefined);
+  const checks = await Promise.all(secrets.map((secret) => validSignature(secret, timestamp, body, signature, nowSeconds)));
+  return checks.includes(true);
+}
+
+async function saveCartLanguage(env: Env, event: ImpultiendaEvent): Promise<boolean> {
+  const { customer, items } = event.data;
+  const isOurStore = items.some((item) => item.product_id in PRODUCTS_BY_IMPULTIENDA_ID);
+  const language = cartLanguage(event);
+  if (!env.BREVO_API_KEY || !language || !isOurStore) return false;
+  await saveContactLanguage(env.BREVO_API_KEY, customer.email, language);
+  return true;
+}
+
+function cartLanguage(event: ImpultiendaEvent): MailLanguage | null {
+  const { buyer_country, tracking } = event.data;
+  if (buyer_country) return mailLanguageByCountry(buyer_country);
+  return mailLanguageByLinkTag(tracking?.utm_term ?? "");
 }
 
 async function issueCodes(env: Env, event: ImpultiendaEvent): Promise<number> {
@@ -68,8 +88,8 @@ async function issueCodes(env: Env, event: ImpultiendaEvent): Promise<number> {
   return products.length;
 }
 
-export async function claimForm(): Promise<Response> {
-  return formPage();
+export async function claimForm(request: Request): Promise<Response> {
+  return formPage(request);
 }
 
 export async function claimCodes(request: Request, env: Env): Promise<Response> {
@@ -77,16 +97,16 @@ export async function claimCodes(request: Request, env: Env): Promise<Response> 
   if (!success) throw new HttpError(429, "rate_limited");
   const form = new URLSearchParams(await readText(request));
   const parsed = claimSchema.safeParse({ email: form.get("email") ?? "", order_number: form.get("order_number") ?? "" });
-  if (!parsed.success) return invalidPage();
+  if (!parsed.success) return invalidPage(request);
   const { results } = await env.DB.prepare(CLAIM_SQL)
     .bind(parsed.data.order_number, await emailHash(parsed.data.email))
     .all<{ order_id: string; product_id: string }>();
-  if (results.length === 0) return notFoundPage();
+  if (results.length === 0) return notFoundPage(request);
   const codes = await Promise.all(
     results.map(async (row) => ({
       label: PRODUCT_LABELS[row.product_id] ?? row.product_id,
       code: formatCode(await orderCode(env.ORDER_CODE_SECRET, row.order_id, row.product_id)),
     })),
   );
-  return codesPage(codes);
+  return codesPage(request, codes);
 }

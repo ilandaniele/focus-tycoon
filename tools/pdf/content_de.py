@@ -5,7 +5,7 @@ GUIDE = {
     "sections": [
         ("So nutzt du diesen Leitfaden", [
             "Dieser Leitfaden ist kurz, damit du ihn heute noch umsetzen kannst. Lies ihn einmal ganz, dann nimm dir die Kapitel vor, die dir gerade am meisten helfen.",
-            "Am Ende findest du einen 7-Tage-Start. Dazu gehören zwei Vorlagen zum Ausdrucken: der Wochenplaner und das Tageszielblatt.",
+            "Am Ende findest du einen 7-Tage-Start. Der Wochenplaner und das Tageszielblatt sind Vorlagen aus dem Paket PDF-Guides; ein Blatt Papier reicht genauso.",
             "Alles hier funktioniert mit Papier und einem Timer. Focus Tycoon macht deine Fokuszeit sichtbar: Dein Park wächst mit jeder Minute, die du im Fokus-Timer verbringst.",
         ]),
         ("Was ein Fokusblock ist", [
