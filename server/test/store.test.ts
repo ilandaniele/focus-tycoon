@@ -133,7 +133,7 @@ describe("abandoned carts", () => {
     return vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status }));
   }
 
-  it.each([["UY", "es"], ["DE", "de"], ["US", "de"]])("saves the mail language of a buyer from %s as %s", async (buyer_country, language) => {
+  it.each([["UY", "es"], ["DE", "de"], ["AT", "de"], ["US", "en"]])("saves the mail language of a buyer from %s as %s", async (buyer_country, language) => {
     const brevo = mockBrevo(204);
     const response = await webhook(payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country }));
     expect(await response.json()).toEqual({ ok: true, language_saved: true });
@@ -145,7 +145,7 @@ describe("abandoned carts", () => {
     });
   });
 
-  it.each([["lang-es", "es"], ["lang-de", "de"], ["lang-fr", "de"]])("uses the link tag %s when the country is missing", async (utm_term, language) => {
+  it.each([["lang-es", "es"], ["lang-de", "de"], ["lang-fr", "en"], ["lang-en", "en"]])("uses the link tag %s when the country is missing", async (utm_term, language) => {
     const brevo = mockBrevo(204);
     await webhook(payload("order.abandoned", nextOrder(), [ACCESS], { buyer_country: null, tracking: { utm_term } }));
     expect(JSON.parse(brevo.mock.calls[0][1]?.body as string).attributes).toEqual({ CHECKOUT_LANGUAGE: language });
