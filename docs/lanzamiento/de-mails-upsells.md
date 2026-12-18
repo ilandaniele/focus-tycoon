@@ -23,14 +23,14 @@ Mit **{{code}}** sparst du jetzt 20 %.
 ### 3. Tag 1 (20 %)
 **Betreff:** Fokuszeit, die man sieht
 Hallo {{name}},
-mit Focus Tycoon wird deine Lernzeit oder Arbeitszeit sichtbar. Pomodoro, Hintergrundklänge, tägliche Ziele, und du bekommst den Fokus-Leitfaden als PDF dazu.
+mit Focus Tycoon wird deine Lern- oder Arbeitszeit sichtbar. Pomodoro, Hintergrundklänge, tägliche Ziele, und du bekommst den Fokus-Leitfaden als PDF dazu.
 Dein Code **{{code}}** gilt weiter: 20 % Rabatt.
 [Jetzt holen]({{checkout_link}})
 
 ### 4. Tag 2 (20 %)
 **Betreff:** Ohne Streaks, ohne schlechtes Gewissen
 Hallo {{name}},
-eine Pause verlierst du hier nicht. Kein Streak bricht, nichts wird bestraft. Du machst weiter, wann du willst.
+hier verlierst du nichts, wenn du eine Pause machst. Kein Streak bricht, nichts wird bestraft. Du machst weiter, wann du willst.
 20 % mit **{{code}}**.
 [Focus Tycoon holen]({{checkout_link}})
 
@@ -72,5 +72,5 @@ Gleicher Plan, gleicher Prüfungsmodus, gleicher Wochenbericht, für **34,30 €
 **Titel:** Geschafft. Dein Park wartet.
 1. Öffne deinen persönlichen Link: {{access_link}}. Funktioniert auf bis zu 3 Geräten.
 2. Lade deinen Fokus-Leitfaden und die Vorlagen herunter: {{pdf_link}}.
-3. Installieren aufs Handy: Link im Browser öffnen, dann „Zum Startbildschirm hinzufügen“.
+3. Aufs Handy installieren: Link im Browser öffnen, dann „Zum Startbildschirm hinzufügen“.
 Link verloren? Auf {{claim_link}} mit E-Mail und Bestellnummer wieder abrufen.
