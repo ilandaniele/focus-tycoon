@@ -8,7 +8,7 @@ export const PRODUCTS_BY_IMPULTIENDA_ID: Record<string, string> = {
 };
 
 export const PRODUCT_LABELS: Record<string, string> = {
-  premium: "Focus Tycoon Zugang",
+  premium: "Focus Tycoon Premium",
   focus_pro: "Focus Pro",
   cosmetic_pack_garden: "Pack Jardín",
   cosmetic_pack_night: "Pack Noche",
