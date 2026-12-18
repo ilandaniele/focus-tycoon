@@ -1,0 +1,106 @@
+<!-- Landing for Impultienda "Diseño de tienda > Contenido". German is the base text; the script swaps to en/es/fr by browser language, anything else gets English. -->
+<style>
+.ft{max-width:760px;margin:0 auto;padding:48px 20px;font-family:system-ui,sans-serif;color:#1f2933;line-height:1.6;text-align:center}
+.ft h1{font-size:2.2rem;line-height:1.2;margin:0 0 1rem}
+.ft h2{font-size:1.4rem;margin:2.5rem 0 1rem}
+.ft p{margin:0 0 1rem}
+.ft ul{list-style:none;padding:0;margin:0 auto 1.5rem;max-width:520px;text-align:left}
+.ft li{padding:.5rem 0;border-bottom:1px solid #e4e7eb}
+.ft .price{font-size:1.6rem;font-weight:700;margin:1.5rem 0 .5rem}
+.ft .price s{color:#7b8794;font-weight:400;font-size:1.1rem;margin-right:.5rem}
+.ft .buy{display:inline-block;background:#2f6f4e;color:#fff;padding:14px 32px;border-radius:12px;text-decoration:none;font-weight:700}
+.ft .note{font-size:.9rem;color:#52606d}
+.ft footer{margin-top:3rem;font-size:.85rem}
+.ft footer a{color:#52606d;margin:0 .5rem}
+</style>
+<main class="ft">
+  <h1 data-i18n="title">Deine Fokuszeit lässt einen Park wachsen</h1>
+  <p data-i18n="intro">Focus Tycoon verwandelt Lern- und Arbeitssessions in einen gemütlichen Tierpark. Jede Session bringt Ressourcen, mit denen du baust, pflanzt und neue Tiere einziehen lässt.</p>
+  <a class="buy" data-i18n="cta1" href="/checkout">Jetzt Zugang holen</a>
+
+  <h2 data-i18n="get">Was du bekommst</h2>
+  <ul>
+    <li data-i18n="f1">Pomodoro-Timer und freie Fokus-Sessions</li>
+    <li data-i18n="f2">Kurze Meditationen mit Hintergrundklängen</li>
+    <li data-i18n="f3">Sieben Biome, Tiere und Dekorationen zum Freischalten</li>
+    <li data-i18n="f4">Tägliche Ziele ohne Streak-Druck: Pausen werden nie bestraft</li>
+    <li data-i18n="f5">Bonus: Fokus-Leitfaden als PDF</li>
+    <li data-i18n="f6">Für bis zu 3 Geräte, ohne Abo</li>
+  </ul>
+
+  <h2 data-i18n="once">Einmal zahlen, für immer spielen</h2>
+  <p class="price"><s>{{original_price}}</s> {{price}}</p>
+  <a class="buy" data-i18n="cta2" href="/checkout">Focus Tycoon holen</a>
+  <p class="note" data-i18n="note">14 Tage Zufriedenheitsgarantie. Den Link zur App bekommst du direkt nach dem Kauf per E-Mail.</p>
+
+  <footer>
+    <a href="/impressum" data-i18n="l1">Impressum</a>
+    <a href="/datenschutz" data-i18n="l2">Datenschutz</a>
+    <a href="/agb" data-i18n="l3">AGB</a>
+    <a href="/widerruf" data-i18n="l4">Widerruf</a>
+  </footer>
+</main>
+<script>
+var landingTexts = {
+  en: {
+    title: "Your focus time grows a park",
+    intro: "Focus Tycoon turns study and work sessions into a cozy animal park. Every session earns resources to build, plant and welcome new animals.",
+    cta1: "Get access now",
+    get: "What you get",
+    f1: "Pomodoro timer and free focus sessions",
+    f2: "Short meditations with background sounds",
+    f3: "Seven biomes, animals and decorations to unlock",
+    f4: "Daily goals without streak pressure: breaks are never punished",
+    f5: "Bonus: focus guide as a PDF (in German)",
+    f6: "For up to 3 devices, no subscription",
+    once: "Pay once, play forever",
+    cta2: "Get Focus Tycoon",
+    note: "14-day satisfaction guarantee. You get the app link by email right after your purchase.",
+    l1: "Legal notice", l2: "Privacy", l3: "Terms", l4: "Withdrawal"
+  },
+  es: {
+    title: "Tu tiempo de foco hace crecer un parque",
+    intro: "Focus Tycoon convierte tus sesiones de estudio y trabajo en un parque de animales acogedor. Cada sesión te da recursos para construir, plantar y recibir animales nuevos.",
+    cta1: "Quiero el acceso",
+    get: "Qué incluye",
+    f1: "Temporizador Pomodoro y sesiones de foco libres",
+    f2: "Meditaciones cortas con sonidos de fondo",
+    f3: "Siete biomas, animales y decoraciones para desbloquear",
+    f4: "Metas diarias sin presión de rachas: las pausas nunca se castigan",
+    f5: "Bonus: guía de foco en PDF (en alemán)",
+    f6: "Para hasta 3 dispositivos, sin suscripción",
+    once: "Pagás una vez, jugás para siempre",
+    cta2: "Quiero Focus Tycoon",
+    note: "Garantía de satisfacción de 14 días. Recibís el link a la app por mail apenas comprás.",
+    l1: "Aviso legal", l2: "Privacidad", l3: "Términos", l4: "Desistimiento"
+  },
+  fr: {
+    title: "Ton temps de focus fait grandir un parc",
+    intro: "Focus Tycoon transforme tes sessions d'étude et de travail en un parc animalier douillet. Chaque session te rapporte des ressources pour construire, planter et accueillir de nouveaux animaux.",
+    cta1: "Obtenir l'accès",
+    get: "Ce que tu obtiens",
+    f1: "Minuteur Pomodoro et sessions de focus libres",
+    f2: "Méditations courtes avec sons d'ambiance",
+    f3: "Sept biomes, des animaux et des décorations à débloquer",
+    f4: "Objectifs quotidiens sans pression de série : les pauses ne sont jamais punies",
+    f5: "Bonus : guide du focus en PDF (en allemand)",
+    f6: "Pour 3 appareils maximum, sans abonnement",
+    once: "Un seul paiement, à vie",
+    cta2: "Obtenir Focus Tycoon",
+    note: "Garantie satisfait ou remboursé de 14 jours. Tu reçois le lien de l'app par e-mail juste après l'achat.",
+    l1: "Mentions légales", l2: "Confidentialité", l3: "CGV", l4: "Rétractation"
+  }
+};
+var browserLanguage = navigator.language.slice(0, 2).toLowerCase();
+var shownLanguage = browserLanguage === "de" ? "de" : (landingTexts[browserLanguage] ? browserLanguage : "en");
+if (shownLanguage !== "de") {
+  document.querySelectorAll("[data-i18n]").forEach(function (element) {
+    element.textContent = landingTexts[shownLanguage][element.getAttribute("data-i18n")];
+  });
+}
+document.querySelectorAll("a.buy").forEach(function (buyLink) {
+  var checkoutUrl = new URL(buyLink.getAttribute("href"), location.origin);
+  checkoutUrl.searchParams.set("utm_term", "lang-" + navigator.language.slice(0, 2).toLowerCase());
+  buyLink.setAttribute("href", checkoutUrl.pathname + checkoutUrl.search);
+});
+</script>

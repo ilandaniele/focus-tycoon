@@ -27,7 +27,7 @@ Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor e
 
 **Hosting:** Web-App und Server laufen bei Cloudflare. Dabei werden technisch nötige Verbindungsdaten (z. B. IP-Adresse) kurzzeitig verarbeitet. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.
 
-**Übermittlung in Drittländer:** Verantwortlicher sitzt in Uruguay (Angemessenheitsbeschluss der EU-Kommission). Dienstleister können Daten in den USA verarbeiten.
+**Übermittlung in Drittländer:** Der Verantwortliche sitzt in Uruguay (Angemessenheitsbeschluss der EU-Kommission). Dienstleister können Daten in den USA verarbeiten.
 
 **Speicherdauer:** Bestelldaten so lange, wie gesetzliche Aufbewahrungspflichten es verlangen. Code-Daten, solange der Zugang besteht.
 

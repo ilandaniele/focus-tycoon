@@ -9,16 +9,21 @@ const SPANISH_SPEAKING_COUNTRIES = new Set([
   "AR", "BO", "CL", "CO", "CR", "CU", "DO", "EC", "ES", "GQ", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE",
 ]);
 
-export type MailLanguage = "de" | "es";
+const GERMAN_SPEAKING_COUNTRIES = new Set(["AT", "CH", "DE", "LI", "LU"]);
+
+export type MailLanguage = "de" | "en" | "es";
 
 export function mailLanguageByCountry(buyerCountry: string): MailLanguage {
-  return SPANISH_SPEAKING_COUNTRIES.has(buyerCountry.toUpperCase()) ? "es" : "de";
+  const country = buyerCountry.toUpperCase();
+  if (SPANISH_SPEAKING_COUNTRIES.has(country)) return "es";
+  return GERMAN_SPEAKING_COUNTRIES.has(country) ? "de" : "en";
 }
 
 export function mailLanguageByLinkTag(linkTag: string): MailLanguage | null {
   const browserLanguage = BROWSER_LANGUAGE_TAG.exec(linkTag)?.[1];
   if (!browserLanguage) return null;
-  return browserLanguage === "es" ? "es" : "de";
+  if (browserLanguage === "es" || browserLanguage === "de") return browserLanguage;
+  return "en";
 }
 
 export async function saveContactLanguage(apiKey: string, email: string, language: MailLanguage): Promise<void> {
