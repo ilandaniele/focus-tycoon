@@ -13,6 +13,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont as PdfFont
 from reportlab.pdfgen.canvas import Canvas
@@ -199,7 +200,8 @@ def build_weekly_planner(content: dict, out_dir: Path, footer_text: str) -> None
     y = grid_top - header
     for row_name, weight in zip(content["rows"], row_weights):
         row_height = unit * weight
-        label(canvas, margin, y - 6 * mm, row_name, LEAF, 9)
+        for line_index, line in enumerate(simpleSplit(row_name, "Nunito-Bold", 9, label_width - 3 * mm)):
+            label(canvas, margin, y - 6 * mm - line_index * 4 * mm, line, LEAF, 9)
         for index in range(len(content["days"])):
             x = margin + label_width + index * column
             if row_name == content["rows"][2]:
