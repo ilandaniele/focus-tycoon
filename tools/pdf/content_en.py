@@ -27,7 +27,7 @@ GUIDE = {
         ("Preparing the block", [
             "<b>1. One task, stated concretely.</b> Not “math”, but “problems 3 to 8 from chapter 4”. The clearer the first step, the easier it is to start.",
             "<b>2. Have everything ready.</b> Notes, water, charger. Anything you have to fetch during the block interrupts you.",
-            "<b>3. Distractions out of reach.</b> Notifications off, phone face down or in another room, unneeded tabs closed.",
+            "<b>3. Put distractions out of reach.</b> Notifications off, phone face down or in another room, unneeded tabs closed.",
             "<b>4. Start the timer.</b> Only then begin. Starting it is your signal to yourself: right now, only this task counts.",
         ]),
         ("During the block", [
@@ -37,7 +37,7 @@ GUIDE = {
         ]),
         ("Breaks that are real breaks", [
             "A break is part of the system, not a sign of weakness. Stand up, drink something, look out of the window, move a little.",
-            "Scrolling feels like a break, but it often keeps you longer than planned. If you scroll, set a timer.",
+            "Scrolling feels like a break, but it often hooks you for longer than planned. If you scroll, set a timer.",
             "During breaks, Focus Tycoon suggests short breathing and mindfulness exercises. A break is also the right moment to build something in your park.",
         ]),
         ("Planning the day: three goals", [
@@ -58,7 +58,7 @@ GUIDE = {
         ("Using Focus Tycoon without distraction", [
             "Start the timer, put the phone away and work. The park will wait. Building, naming animals and placing decorations belong in the break or at the end of the day.",
             "Your park grows with the time you spend in the focus timer. It is your visible focus diary: every tree and every enclosure stands for time you took for yourself.",
-            "There are no streaks to lose and no penalties. If you skip a day, you simply carry on the next. Nothing you can buy speeds up your progress.",
+            "There are no streaks to lose and no penalties. If you skip a day, just pick up again the next one. Nothing you can buy speeds up your progress.",
         ]),
         ("When a day doesn't work out", [
             "Some days go differently than planned. That is part of it. A single 15-minute block is a success on a day like that.",
@@ -88,7 +88,7 @@ EXAM_GUIDE = {
             "You need: the list of topics, your notes, old exams or practice questions, a timer (Focus Tycoon, for example) and the daily goals sheet.",
         ]),
         ("Step 1: Topic list and traffic light", [
-            "Write all exam topics one below the other. Mark each with a color: <b>green</b> = solid, <b>yellow</b> = unsure, <b>red</b> = barely or not studied.",
+            "List all exam topics, one per line. Mark each with a color: <b>green</b> = solid, <b>yellow</b> = unsure, <b>red</b> = barely or not studied.",
             "Red and yellow topics get most of your blocks. Review green ones briefly so they stay green.",
         ]),
         ("Step 2: Set the blocks per day", [
@@ -109,7 +109,7 @@ EXAM_GUIDE = {
     "tips": [
         "Test yourself instead of just reading: flashcards, practice questions, explaining the material out loud.",
         "Mix topics: after two blocks on one topic, switch to another.",
-        "Keep your breaks: stand up, drink, move. You start the next block fresher.",
+        "Take your breaks: stand up, have a drink, move. You start the next block fresher.",
         "With Focus Pro, the app works out the sessions per day up to your exam date.",
     ],
     "closing": "Good luck with your exam!",
@@ -133,7 +133,7 @@ DAILY_SHEET = {
     "goals": ["Goal 1: the most important", "Goal 2", "Goal 3"],
     "blocks_label": "Blocks",
     "distractions_title": "Do later",
-    "distractions_hint": "Note thoughts that come up during a block here and keep working.",
+    "distractions_hint": "Jot down thoughts that come up during a block, then keep working.",
     "closing_title": "Closing the day",
     "closing": ["What went well today:", "Focus minutes today:", "Tomorrow I will start with:"],
 }

@@ -5,7 +5,7 @@ GUIDE = {
     "sections": [
         ("So nutzt du diesen Leitfaden", [
             "Dieser Leitfaden ist kurz, damit du ihn heute noch umsetzen kannst. Lies ihn einmal ganz, dann nimm dir die Kapitel vor, die dir gerade am meisten helfen.",
-            "Am Ende findest du einen 7-Tage-Start. Der Wochenplaner und das Tageszielblatt sind Vorlagen aus dem Paket „PDF-Guides“; ein einfaches Blatt Papier reicht aber genauso.",
+            "Am Ende findest du einen 7-Tage-Start. Der Wochenplaner und das Tageszielblatt sind Vorlagen aus dem Paket „PDF-Fokusleitfäden“. Ein einfaches Blatt Papier reicht aber genauso.",
             "Alles hier funktioniert mit Papier und einem Timer. Focus Tycoon macht deine Fokuszeit sichtbar: Dein Park wächst mit jeder Minute, die du im Fokus-Timer verbringst.",
         ]),
         ("Was ein Fokusblock ist", [
@@ -31,13 +31,13 @@ GUIDE = {
             "<b>4. Timer starten.</b> Erst dann anfangen. Der Start ist das Signal an dich selbst: Jetzt zählt nur diese Aufgabe.",
         ]),
         ("Während des Blocks", [
-            "Trotzdem tauchen Gedanken auf: eine Nachricht, die du schreiben willst, etwas, das du nachschauen musst. Notiere sie kurz auf einem Zettel und mach weiter. Nach dem Block kümmerst du dich darum.",
+            "Gedanken tauchen trotzdem auf: eine Nachricht, die du schreiben willst, etwas, das du nachschauen musst. Notiere sie kurz auf einem Zettel und mach weiter. Nach dem Block kümmerst du dich darum.",
             "Wenn du merkst, dass du abgeschweift bist: kein Vorwurf, einfach zurück zur Aufgabe. Das Zurückkommen ist die eigentliche Übung.",
             "Wenn du nicht weiterkommst, mach den nächsten Schritt kleiner. Schreib eine Gliederung statt eines Kapitels, löse ein Teilproblem statt der ganzen Aufgabe.",
         ]),
         ("Pausen, die wirklich Pausen sind", [
             "Eine Pause ist Teil des Systems, kein Zeichen von Schwäche. Steh auf, trink etwas, schau aus dem Fenster, beweg dich ein wenig.",
-            "Scrollen fühlt sich wie eine Pause an, hält dich aber oft länger fest als geplant. Wenn du scrollst, stell dir einen Timer.",
+            "Scrollen fühlt sich wie eine Pause an, hält dich aber oft länger fest als geplant. Wenn du scrollen willst, stell dir vorher einen Timer.",
             "Focus Tycoon schlägt dir in Pausen kurze Atem- und Achtsamkeitsübungen vor. Die Pause ist auch der richtige Moment, um in deinem Park etwas zu bauen.",
         ]),
         ("Den Tag planen: drei Ziele", [
@@ -100,10 +100,10 @@ EXAM_GUIDE = {
         ("Tag 1", "Themenliste mit Ampel. Erste Blöcke für die roten Themen: Überblick verschaffen, Kernbegriffe aufschreiben."),
         ("Tag 2", "Rote Themen vertiefen. Nach jedem Block drei Fragen zum Gelernten notieren."),
         ("Tag 3", "Gelbe Themen. Mit Übungsaufgaben statt mit Lesen starten; nachschlagen, wo es hakt."),
-        ("Tag 4", "Erste Probe: alte Aufgaben unter Zeitdruck lösen. Fehler sammeln: Das ist deine Liste für Tag 5."),
+        ("Tag 4", "Erste Probeprüfung: alte Aufgaben unter Zeitdruck lösen. Fehler sammeln: Das ist deine Liste für Tag 5."),
         ("Tag 5", "Fehlerliste abarbeiten. Die Fragen von Tag 2 beantworten, ohne in die Unterlagen zu schauen."),
-        ("Tag 6", "Zweite Probe mit allen Themen. Danach nur noch kurze Wiederholungen der wackeligen Stellen."),
-        ("Tag 7", "Leichter Tag: Zusammenfassung durchgehen, Material für morgen bereitlegen, früh schlafen."),
+        ("Tag 6", "Zweite Probeprüfung mit allen Themen. Danach nur noch kurze Wiederholungen der wackeligen Stellen."),
+        ("Tag 7", "Leichter Tag: Zusammenfassung durchgehen, Material für morgen bereitlegen, früh schlafen gehen."),
     ],
     "tips_title": "Was beim Wiederholen hilft",
     "tips": [
@@ -130,7 +130,7 @@ DAILY_SHEET = {
     "file": "tagesziele.pdf",
     "title": "Meine Ziele für heute",
     "date_label": "Datum",
-    "goals": ["Ziel 1: das wichtigste", "Ziel 2", "Ziel 3"],
+    "goals": ["Ziel 1 (das wichtigste)", "Ziel 2", "Ziel 3"],
     "blocks_label": "Blöcke",
     "distractions_title": "Später erledigen",
     "distractions_hint": "Gedanken, die während eines Blocks kommen, hier notieren und weiterarbeiten.",
