@@ -39,7 +39,9 @@ func _add_credits(column: VBoxContainer) -> void:
 func _add_debug(column: VBoxContainer) -> void:
 	for step in DEBUG_STEPS:
 		column.add_child(UIKit.button(UIKit.t(step["label"]), _advance_clock.bind(int(step["seconds"]))))
-	column.add_child(UIKit.button(UIKit.t("profile.debug_benchmark"), GameState.start_benchmark))
+	var benchmark := UIKit.button(UIKit.t("profile.debug_benchmark"), GameState.start_benchmark)
+	benchmark.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(benchmark)
 
 
 func _restore() -> void:

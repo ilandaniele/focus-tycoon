@@ -1,9 +1,12 @@
 class_name SpeciesCollection
-extends HBoxContainer
+extends HFlowContainer
+
+const BADGE_SIZE := Vector2(72, 80)
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("h_separation", 8)
+	add_theme_constant_override("v_separation", 8)
 	var owned := _owned_species()
 	for id: String in Config.species:
 		add_child(_badge(id, id in owned))
@@ -18,10 +21,10 @@ func _owned_species() -> Array[String]:
 
 func _badge(id: String, owned: bool) -> VBoxContainer:
 	var column := UIKit.vbox(4)
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.custom_minimum_size.x = BADGE_SIZE.x
 	var silhouette := Silhouette.new()
 	silhouette.color = Color(Config.species[id]["color"]) if owned else Color(ThemeFactory.INK, 0.25)
-	silhouette.custom_minimum_size = Vector2(0, 80)
+	silhouette.custom_minimum_size = BADGE_SIZE
 	column.add_child(silhouette)
 	var name_label := UIKit.label(UIKit.t("species." + id) if owned else "?", "MutedLabel")
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
