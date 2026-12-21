@@ -10,7 +10,7 @@ GUIDE = {
         ]),
         ("Qué es un bloque de foco", [
             "Un bloque de foco es un tiempo fijo en el que trabajas en una sola tarea. Antes de empezar decides qué vas a hacer. Después haces una pausa a propósito.",
-            "El bloque decide dos cosas por ti: <b>en qué</b> trabajas y <b>durante cuánto tiempo</b>. No tienes que estar concentrado todo el día, solo los próximos minutos.",
+            "El bloque decide dos cosas por ti: <b>en qué</b> trabajas y <b>durante cuánto tiempo</b>. No tienes que concentrarte todo el día, solo los próximos minutos.",
             "Así, las tareas grandes se convierten en una serie de pasos pequeños que puedes contar.",
         ]),
         ("El método Pomodoro", [
@@ -25,19 +25,19 @@ GUIDE = {
             "Prueba una duración durante una semana y anota en el planificador semanal cómo te fue. Después ajústala. No hay una duración equivocada, solo la que te sirve ahora.",
         ]),
         ("Preparar el bloque", [
-            "<b>1. Una tarea, bien concreta.</b> No “matemática”, sino “ejercicios 3 a 8 del capítulo 4”. Cuanto más claro el primer paso, más fácil empezar.",
+            "<b>1. Una tarea, bien concreta.</b> No “matemáticas”, sino “ejercicios 3 a 8 del capítulo 4”. Cuanto más claro el primer paso, más fácil empezar.",
             "<b>2. Ten todo a mano.</b> Apuntes, agua, cargador. Todo lo que tengas que ir a buscar durante el bloque te interrumpe.",
-            "<b>3. Distracciones fuera de alcance.</b> Notificaciones apagadas, el móvil boca abajo o en otra habitación, pestañas innecesarias cerradas.",
+            "<b>3. Distracciones fuera de alcance.</b> Notificaciones apagadas, el teléfono boca abajo o en otra habitación, pestañas innecesarias cerradas.",
             "<b>4. Inicia el temporizador.</b> Solo entonces empiezas. Iniciarlo es la señal para ti: ahora solo cuenta esta tarea.",
         ]),
         ("Durante el bloque", [
-            "Igual aparecerán pensamientos: un mensaje que quieres enviar, algo que tienes que buscar. Anótalos rápido en un papel y sigue. Te ocupas de ellos después del bloque.",
+            "Aun así aparecerán pensamientos: un mensaje que quieres enviar, algo que tienes que buscar. Anótalos rápido en un papel y sigue. Te ocupas de ellos después del bloque.",
             "Si notas que te distrajiste: sin reproches, simplemente vuelve a la tarea. Volver es el verdadero ejercicio.",
-            "Si te trabas, haz más pequeño el siguiente paso. Escribe un esquema en vez de un capítulo, resuelve una parte en vez del ejercicio entero.",
+            "Si te atascas, haz más pequeño el siguiente paso. Escribe un esquema en vez de un capítulo, resuelve una parte en vez del ejercicio entero.",
         ]),
         ("Pausas que son pausas de verdad", [
             "La pausa es parte del sistema, no una señal de debilidad. Levántate, toma algo, mira por la ventana, muévete un poco.",
-            "Mirar el móvil parece una pausa, pero muchas veces te atrapa más de lo planeado. Si lo haces, pon un temporizador.",
+            "Mirar el teléfono parece una pausa, pero muchas veces te atrapa más de lo planeado. Si lo haces, pon un temporizador.",
             "En las pausas, Focus Tycoon te sugiere ejercicios cortos de respiración y atención plena. La pausa también es el momento ideal para construir algo en tu parque.",
         ]),
         ("Planificar el día: tres metas", [
@@ -48,16 +48,16 @@ GUIDE = {
         ("Planificar la semana", [
             "Una vez por semana, tómate 15 minutos, por ejemplo el domingo por la noche o el lunes temprano. Escribe una meta semanal en el planificador y reparte las tareas más importantes entre los días.",
             "No llenes todos los días. Deja espacio para lo inesperado: un plan realista motiva más que uno que parece perfecto.",
-            "Al final de la semana, mira hacia atrás: ¿Cuántos bloques hiciste? ¿Qué ayudó y qué molestó? Esa es tu base para la semana siguiente.",
+            "Al final de la semana, mira hacia atrás: ¿Cuántos bloques hiciste? ¿Qué ayudó y qué te frenó? Esa es tu base para la semana siguiente.",
         ]),
         ("Estudio y proyectos con fecha", [
             "Cuenta hacia atrás desde la fecha: ¿Cuántos días quedan y cuántos bloques por día son realistas? Divide el material en partes de uno o dos bloques cada una.",
-            "Deja los últimos días libres para repasar. Al estudiar ayuda más ponerte a prueba que solo leer: tarjetas, ejercicios viejos, explicarle el tema a alguien.",
+            "Deja los últimos días libres para repasar. Al estudiar ayuda más ponerte a prueba que solo leer: tarjetas, ejercicios anteriores, explicarle el tema a alguien.",
             "Con Focus Pro, la app calcula ese reparto por ti: ingresas la fecha y recibes un plan con sesiones por día.",
         ]),
         ("Usar Focus Tycoon sin distraerte", [
-            "Inicia el temporizador, deja el móvil y trabaja. El parque te espera. Construir, ponerles nombre a los animales y colocar decoraciones es para la pausa o para el final del día.",
-            "Tu parque crece con el tiempo que pasas en el temporizador de foco. Es tu diario de foco visible: cada árbol y cada recinto representa tiempo que te diste.",
+            "Inicia el temporizador, deja el teléfono y trabaja. El parque te espera. Construir, ponerles nombre a los animales y colocar decoraciones es para la pausa o para el final del día.",
+            "Tu parque crece con el tiempo que pasas en el temporizador de foco. Es tu diario de foco visible: cada árbol y cada recinto representa tiempo que te dedicaste.",
             "No hay rachas que perder ni castigos. Si un día no lo usas, al siguiente sigues como si nada. Nada que puedas comprar acelera tu progreso.",
         ]),
         ("Cuando un día no sale", [
@@ -85,7 +85,7 @@ EXAM_GUIDE = {
     "sections": [
         ("Antes de empezar", [
             "Siete días no alcanzan para aprender todo desde cero, pero sí para repasar con un objetivo y cerrar huecos. Este plan te ayuda a repartir el tiempo con claridad.",
-            "Necesitas: la lista de temas, tus apuntes, exámenes viejos o preguntas de práctica, un temporizador (Focus Tycoon, por ejemplo) y la hoja de metas diarias.",
+            "Necesitas: la lista de temas, tus apuntes, exámenes anteriores o preguntas de práctica, un temporizador (Focus Tycoon, por ejemplo) y la hoja de metas diarias.",
         ]),
         ("Paso 1: Lista de temas y semáforo", [
             "Escribe todos los temas del examen uno debajo del otro. Marca cada uno con un color: <b>verde</b> = lo sé, <b>amarillo</b> = dudoso, <b>rojo</b> = poco o nada estudiado.",
@@ -100,10 +100,10 @@ EXAM_GUIDE = {
         ("Día 1", "Lista de temas con semáforo. Primeros bloques para los temas rojos: hacerte una idea general, anotar los conceptos clave."),
         ("Día 2", "Profundizar en los temas rojos. Después de cada bloque, anota tres preguntas sobre lo aprendido."),
         ("Día 3", "Temas amarillos. Empieza con ejercicios en vez de leer; busca lo que no te sale."),
-        ("Día 4", "Primer simulacro: resuelve exámenes viejos con tiempo. Junta tus errores: esa es tu lista para el día 5."),
+        ("Día 4", "Primer simulacro: resuelve exámenes anteriores con tiempo. Reúne tus errores: esa es tu lista para el día 5."),
         ("Día 5", "Trabaja la lista de errores. Responde las preguntas del día 2 sin mirar los apuntes."),
         ("Día 6", "Segundo simulacro con todos los temas. Después, solo repasos cortos de los puntos flojos."),
-        ("Día 7", "Día liviano: repasa tu resumen, prepara lo que necesitas para mañana, acuéstate temprano."),
+        ("Día 7", "Día tranquilo: repasa tu resumen, prepara lo que necesitas para mañana, acuéstate temprano."),
     ],
     "tips_title": "Qué ayuda al repasar",
     "tips": [
@@ -123,7 +123,7 @@ WEEKLY_PLANNER = {
     "days": ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
     "rows": ["Tarea más importante", "Otras tareas", "Bloques de foco", "Notas"],
     "review_title": "Repaso de la semana",
-    "review": ["Bloques hechos:", "Esto me ayudó:", "Esto me molestó:", "Próxima semana cambio:"],
+    "review": ["Bloques hechos:", "Esto me ayudó:", "Esto me frenó:", "La próxima semana cambiaré:"],
 }
 
 DAILY_SHEET = {
