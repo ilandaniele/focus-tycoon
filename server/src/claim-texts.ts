@@ -22,13 +22,13 @@ const TEXTS = {
   },
   es: {
     title: "Tu código de Focus Tycoon",
-    intro: "Poné el email con el que compraste y el número de orden que figura en el mail de compra.",
+    intro: "Escribe el email con el que compraste y el número de orden que figura en el mail de compra.",
     email: "Email de la compra",
     orderNumber: "Número de orden",
     submit: "Ver mi código",
-    howTo: "En el juego, abrí Perfil y tocá «Canjear acceso». Cada código sirve en hasta 3 dispositivos.",
-    notFound: "No encontramos códigos para ese email y número de orden. Si el pago se acaba de confirmar, esperá un minuto y probá de nuevo.",
-    invalid: "Revisá el email y el número de orden.",
+    howTo: "En el juego, abre Perfil y toca «Canjear acceso». Cada código sirve en hasta 3 dispositivos.",
+    notFound: "No encontramos códigos para ese email y número de orden. Si el pago se acaba de confirmar, espera un minuto y vuelve a intentarlo.",
+    invalid: "Revisa el email y el número de orden.",
   },
   de: {
     title: "Dein Focus-Tycoon-Code",
