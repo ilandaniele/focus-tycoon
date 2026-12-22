@@ -92,8 +92,11 @@ class BlockerService : Service() {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        }
         return builder
-            .setSmallIcon(applicationInfo.icon)
+            .setSmallIcon(R.drawable.app_blocker_notification)
             .setContentTitle(store.texts.optString("notification"))
             .setContentIntent(content)
             .setOngoing(true)
