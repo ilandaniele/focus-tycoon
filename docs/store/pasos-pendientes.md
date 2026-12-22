@@ -19,11 +19,11 @@ Copiar `~/.focus-tycoon/release.keystore` y `~/.focus-tycoon/release.env` a un l
 
 ## 3. Google Play (6.6 Android, USD 25 una vez)
 1. Cuenta creada el 21/12/2026 (personal, "Ilan Daniele"). Prueba cerrada: 12 testers durante 14 días antes de producción; grupo y mensaje en `docs/store/testers.md`.
-2. Crear app "Focus Tycoon", paquete `com.focustycoon.game`.
-3. Ficha: copiar `docs/store/listing.{es,en,de,fr}.md` (de y fr solo traen los textos visibles). Gráficos: correr `godot --path . -s res://tools/store_shots.gd -- --benchmark` (con ventana) y subir de `build/store/` el ícono `icon_512.png`, el gráfico destacado `feature_graphic.png` y las capturas `play_*.png` (mínimo 2; la de progreso usa sesiones demo de la última semana).
+2. App creada el 22/12/2026 (id de Play Console 4975243610455852899, paquete `com.focustycoon.game`). Ya cargados: ficha en en-US, es-419, es-ES, de-DE y fr-FR, contenido de la app, contacto, 178 países y el grupo de testers en Pruebas cerradas › Alpha.
+3. Ficha: copiar `docs/store/listing.{es,en,de,fr}.md` (de y fr solo traen los textos visibles). Gráficos: correr `godot --path . -s res://tools/store_shots.gd -- --benchmark --locale=en` (o `es`, `de`, `fr`; sale en `build/store/<idioma>/`) (con ventana) y subir de `build/store/` el ícono `icon_512.png`, el gráfico destacado `feature_graphic.png` y las capturas `play_*.png` (mínimo 2; la de progreso usa sesiones demo de la última semana).
 4. Política de privacidad: https://github.com/ilandaniele/focus-tycoon/blob/main/docs/store/privacy.es.md
 5. Clasificación de contenido y seguridad de datos: respuestas en `docs/store/listing.*.md`. Bloqueo de apps: declaración `specialUse` y video en `docs/store/declaraciones-bloqueador.md`.
-6. Subir `build/android/focus-tycoon-release.aab` a Pruebas internas. Aceptar Play App Signing.
+6. Subir `build/android/focus-tycoon-release.aab` al borrador "3 (0.2.1)" de Pruebas cerradas › Alpha, completar la declaración `specialUse` que aparece después y enviar a revisión desde Publishing overview.
 7. Monetizar › Productos integrados: crear `premium` y `cosmetic_pack_garden` (no consumibles), con precio.
 8. Agregar tu cuenta como tester de licencias y probar compra y restaurar desde el track interno.
 9. **Antes de producción:** el preset "Android AAB" lleva `custom_features="closed_test"`, que abre todo lo premium a los testers sin guardarlo como compra. Vaciar ese campo, volver a exportar y actualizar la declaración "Sign in details" (hoy dice que nada requiere pago).
