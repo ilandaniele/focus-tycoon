@@ -1,0 +1,27 @@
+@tool
+extends EditorPlugin
+
+var _export_plugin: AndroidExportPlugin
+
+
+func _enter_tree() -> void:
+	_export_plugin = AndroidExportPlugin.new()
+	add_export_plugin(_export_plugin)
+
+
+func _exit_tree() -> void:
+	remove_export_plugin(_export_plugin)
+	_export_plugin = null
+
+
+class AndroidExportPlugin extends EditorExportPlugin:
+	func _get_name() -> String:
+		return "AppBlocker"
+
+
+	func _supports_platform(platform: EditorExportPlatform) -> bool:
+		return platform is EditorExportPlatformAndroid
+
+
+	func _get_android_libraries(_platform: EditorExportPlatform, debug: bool) -> PackedStringArray:
+		return PackedStringArray(["AppBlocker/bin/AppBlocker-%s.aar" % ("debug" if debug else "release")])

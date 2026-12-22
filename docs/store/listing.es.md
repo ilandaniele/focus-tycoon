@@ -60,6 +60,7 @@ Modelos de animales de Poly by Google, Хмара Сергей, jeremy, madtroll
 Ver `privacy.es.md` (URL pública: https://github.com/ilandaniele/focus-tycoon/blob/main/docs/store/privacy.es.md). Resumen para el formulario:
 - Datos recopilados: identificador anónimo de la app y actividad en la app (movimientos de monedas, naturaleza y XP). Uso: funcionalidad de la app y prevención de fraude.
 - Comentarios opcionales: el texto que la persona escribe en "Enviar comentario", su tipo, la versión de la app y la plataforma (contenido generado por el usuario / información de la app). Uso: mejorar la app. Se borran junto con los datos del jugador.
+- Bloqueo de apps (opcional, apagado por defecto): el acceso al uso y las apps elegidas se procesan solo en el dispositivo y no se recopilan. En Play Console hace falta además la declaración del servicio en primer plano `specialUse` (video de la persona activando el bloqueo e iniciando una sesión) y el aviso dentro de la app que se muestra antes de pedir los permisos.
 - Datos compartidos con terceros: ninguno.
 - Cifrado en tránsito: sí (HTTPS).
 - Solicitud de eliminación: botón "Borrar mis datos del servidor" en Perfil › Ajustes, o por correo de contacto.

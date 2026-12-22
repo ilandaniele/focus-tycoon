@@ -95,6 +95,23 @@ func remaining_s(now: int) -> int:
 	return 0
 
 
+func focus_windows(now: int) -> Array:
+	var windows: Array = []
+	var next_start: int
+	match state:
+		State.FOCUS:
+			windows.append([now, _focus_end()])
+			next_start = _focus_end() + _break_min * 60
+		State.BREAK:
+			next_start = _phase_started_at + _break_min * 60
+		_:
+			return windows
+	for _cycle_index in range(_cycle + 1, _cycles + 1):
+		windows.append([next_start, next_start + _planned_min * 60])
+		next_start += (_planned_min + _break_min) * 60
+	return windows
+
+
 func elapsed_focus_s(now: int) -> int:
 	match state:
 		State.FOCUS:

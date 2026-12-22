@@ -1,0 +1,25 @@
+name: app-blocker
+options:
+  deploymentTarget:
+    iOS: "15.6"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CLANG_CXX_LANGUAGE_STANDARD: gnu++17
+    HEADER_SEARCH_PATHS: ["$(PROJECT_DIR)/godot", "$(PROJECT_DIR)/godot/platform/ios"]
+    SKIP_INSTALL: NO
+    DEFINES_MODULE: YES
+    PRODUCT_MODULE_NAME: app_blocker
+  configs:
+    Debug:
+      OTHER_CFLAGS: ["-fcxx-modules", "-fmodules", "-DDEBUG_MEMORY_ALLOC", "-DDEBUG=1", "-DDEBUG_ENABLED", "-D_DEBUG", "-DDISABLE_FORCED_INLINE"]
+    Release:
+      OTHER_CFLAGS: ["-fcxx-modules", "-fmodules", "-DNDEBUG", "-DNS_BLOCK_ASSERTIONS=1"]
+targets:
+  app-blocker:
+    type: library.static
+    platform: iOS
+    scheme: {}
+    sources:
+      - Sources
+      - Shared

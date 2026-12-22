@@ -1,6 +1,6 @@
 # Política de privacidad de Focus Tycoon
 
-Última actualización: 17 de noviembre de 2026
+Última actualización: 21 de diciembre de 2026
 
 Responsable: Ilan Daniele · Contacto: idaniele@blueboot.com
 
@@ -31,6 +31,13 @@ Las compras dentro de la app las procesa Google Play. No recibimos ni guardamos 
 
 ## Notificaciones
 Los recordatorios están desactivados por defecto. Si los activás, se programan en tu dispositivo. No usamos notificaciones push desde un servidor.
+
+## Bloqueo de apps
+El bloqueo de apps durante el foco está desactivado por defecto. Si lo activas:
+- En Android, la app usa los permisos «Acceso al uso» (para saber qué app está abierta y mostrar tu uso del día) y «Mostrar sobre otras apps» (para tapar las apps que elegiste mientras dura una sesión de foco que iniciaste).
+- En iOS, la app usa Tiempo de uso de Apple (Screen Time). El juego no ve qué apps eliges ni cuánto las usas.
+
+La lista de apps elegidas y los datos de uso se quedan en tu dispositivo: no se envían a nuestro servidor, no se comparten y no se usan para publicidad. Puedes desactivarlo cuando quieras en Perfil y quitar los permisos en los ajustes del teléfono.
 
 ## Para qué usamos los datos
 - Hacer funcionar el juego y guardar tu progreso.

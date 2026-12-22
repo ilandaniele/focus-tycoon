@@ -60,6 +60,7 @@ Animal models by Poly by Google, Хмара Сергей, jeremy, madtrollstudio
 See `privacy.en.md` (public URL: https://github.com/ilandaniele/focus-tycoon/blob/main/docs/store/privacy.en.md). Form summary:
 - Data collected: anonymous app identifier and in-app activity (coin, nature and XP changes). Purpose: app functionality and fraud prevention.
 - Optional feedback: text the user writes in "Send feedback", its type, app version and platform (user-generated content / app info). Purpose: app improvement. Deleted with the player data.
+- App blocking (optional, off by default): usage access and the chosen apps are processed only on the device and never collected. Play Console also needs the `specialUse` foreground service declaration (video of the user turning on blocking and starting a session) and the in-app disclosure shown before asking for permissions.
 - Data shared with third parties: none.
 - Encrypted in transit: yes (HTTPS).
 - Deletion request: "Delete my server data" button under Profile › Settings, or by contact email.
