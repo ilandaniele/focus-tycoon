@@ -22,7 +22,7 @@ Copiar `~/.focus-tycoon/release.keystore` y `~/.focus-tycoon/release.env` a un l
 2. Crear app "Focus Tycoon", paquete `com.focustycoon.game`.
 3. Ficha: copiar `docs/store/listing.{es,en,de,fr}.md` (de y fr solo traen los textos visibles). Gráficos: correr `godot --path . -s res://tools/store_shots.gd -- --benchmark` (con ventana) y subir de `build/store/` el ícono `icon_512.png`, el gráfico destacado `feature_graphic.png` y las capturas `play_*.png` (mínimo 2; la de progreso usa sesiones demo de la última semana).
 4. Política de privacidad: https://github.com/ilandaniele/focus-tycoon/blob/main/docs/store/privacy.es.md
-5. Clasificación de contenido y seguridad de datos: respuestas en `docs/store/listing.*.md`.
+5. Clasificación de contenido y seguridad de datos: respuestas en `docs/store/listing.*.md`. Bloqueo de apps: declaración `specialUse` y video en `docs/store/declaraciones-bloqueador.md`.
 6. Subir `build/android/focus-tycoon-release.aab` a Pruebas internas. Aceptar Play App Signing.
 7. Monetizar › Productos integrados: crear `premium` y `cosmetic_pack_garden` (no consumibles), con precio.
 8. Agregar tu cuenta como tester de licencias y probar compra y restaurar desde el track interno.
@@ -31,7 +31,7 @@ Copiar `~/.focus-tycoon/release.keystore` y `~/.focus-tycoon/release.env` a un l
 ## 4. iOS (6.5, USD 99 por año para publicar)
 1. Sin Mac: el workflow "iOS simulator" de GitHub Actions compila y corre el juego en el simulador en cada push a `dev` o `main`. La captura queda en el artifact `ios-simulator` de cada corrida.
 2. Capturas de App Store Connect (6,9"): `build/store/appstore_*.png`, mismo comando que arriba.
-3. Para publicar: cuenta Apple Developer, poner el Team ID real en el preset "iOS" de `export_presets.cfg` y firmar. Se puede firmar en CI con certificados guardados como secrets de GitHub, sin Mac propia.
+3. Para publicar: cuenta Apple Developer, poner el Team ID real en el preset "iOS" de `export_presets.cfg` y firmar. Se puede firmar en CI con certificados guardados como secrets de GitHub, sin Mac propia. Pedir también el entitlement Family Controls: texto y bundle IDs en `docs/store/declaraciones-bloqueador.md`.
 4. Plugins iOS: el workflow compila godot-storekit2 y godot-notification-scheduler v6.0 contra Godot 4.7.2 (`.github/scripts/build-ios-plugins.sh`, con caché) y los incluye en el export. En el simulador el juego arranca con los backends `AppleStore` y `PluginNotificationBackend`. Falta probar compras reales en TestFlight con productos creados en App Store Connect.
 
 ## 5. Opcional
