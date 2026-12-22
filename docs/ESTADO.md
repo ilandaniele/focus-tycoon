@@ -54,7 +54,7 @@
 - [ ] 6.38 Bloqueo de apps durante el foco (opcional, Perfil › Ajustes), diseño en `docs/07-diseno-bloqueador.md`. Android hecho y probado en el emulador `focus_test`: plugin Kotlin `native/android/app-blocker` (AAR en `addons/AppBlocker/bin`), aviso antes de pedir permisos, selector de apps, servicio `specialUse` con pantalla superpuesta, desbloqueo en pausa, descanso y al terminar, y reporte de uso del día. iOS: plugin Swift y extensiones (monitor, pantalla de bloqueo, reporte) compilados en el workflow `iOS simulator` (run 50932867934, verde): la app arranca en el simulador con `NativeAppBlocker` y las tres extensiones van embebidas. Textos y video de la declaración `specialUse` listos en `docs/store/declaraciones-bloqueador.md`. Falta: enviarla en Play Console; en iOS, cuenta de Apple paga, entitlement Family Controls (Distribution) y prueba en un iPhone real
 
 ## Verificación actual
-- `godot --path . --headless -s res://tests/run_tests.gd`: 330 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
+- `godot --path . --headless -s res://tests/run_tests.gd`: 334 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
 - `cd server && npm run typecheck && npm test`: 53 tests, 0 fallos.
 - `godot --path . --headless --quit-after 120`: 0 `SCRIPT ERROR`.
 

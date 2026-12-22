@@ -16,7 +16,7 @@ func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
 	if Economy.level() < int(item["unlock_level"]):
 		return _fail("locked_level")
 	var entitlement := Config.required_entitlement(item)
-	if not entitlement.is_empty() and not GameState.has_entitlement(entitlement):
+	if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
 		return _fail("premium_required" if item["premium"] else "pack_required")
 	var size := _size_of(item)
 	if not GameState.park.can_place(size, cell):
@@ -126,7 +126,7 @@ func adopt(species_id: String, enclosure_uid: String) -> Dictionary:
 
 
 func rename_animal(uid: String, new_name: String) -> Dictionary:
-	if not GameState.has_entitlement("premium"):
+	if not Platform.store.has_entitlement("premium"):
 		return _fail("premium_required")
 	if not GameState.park.rename_animal(uid, new_name):
 		return _fail("invalid_uid")

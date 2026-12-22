@@ -26,7 +26,8 @@ Copiar `~/.focus-tycoon/release.keystore` y `~/.focus-tycoon/release.env` a un l
 6. Subir `build/android/focus-tycoon-release.aab` a Pruebas internas. Aceptar Play App Signing.
 7. Monetizar › Productos integrados: crear `premium` y `cosmetic_pack_garden` (no consumibles), con precio.
 8. Agregar tu cuenta como tester de licencias y probar compra y restaurar desde el track interno.
-9. Para cada versión nueva: subir `version/code` en `export_presets.cfg` (preset "Android AAB") y volver a exportar.
+9. **Antes de producción:** el preset "Android AAB" lleva `custom_features="closed_test"`, que abre todo lo premium a los testers sin guardarlo como compra. Vaciar ese campo, volver a exportar y actualizar la declaración "Sign in details" (hoy dice que nada requiere pago).
+10. Para cada versión nueva: subir `version/code` en `export_presets.cfg` (preset "Android AAB") y volver a exportar.
 
 ## 4. iOS (6.5, USD 99 por año para publicar)
 1. Sin Mac: el workflow "iOS simulator" de GitHub Actions compila y corre el juego en el simulador en cada push a `dev` o `main`. La captura queda en el artifact `ios-simulator` de cada corrida.

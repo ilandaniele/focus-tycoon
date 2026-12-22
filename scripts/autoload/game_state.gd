@@ -106,10 +106,6 @@ func add_meditation_session(record: Dictionary) -> void:
 	_append_capped(meditation_sessions, record)
 
 
-func has_entitlement(id: String) -> bool:
-	return progress["entitlements"].has(id)
-
-
 func _append_capped(sessions: Array, record: Dictionary) -> void:
 	sessions.append(record)
 	if sessions.size() > MAX_SESSIONS:
