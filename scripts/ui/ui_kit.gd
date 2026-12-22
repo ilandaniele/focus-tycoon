@@ -186,7 +186,7 @@ static func flash(item: CanvasItem) -> void:
 static func labeled_slider(text: String, value: float, on_change: Callable) -> VBoxContainer:
 	var column := vbox(4)
 	column.add_child(label(text))
-	var slider := HSlider.new()
+	var slider := ScrollSafeSlider.new()
 	slider.min_value = 0.0
 	slider.max_value = 1.0
 	slider.step = 0.05
