@@ -91,6 +91,7 @@ func _build_server_data() -> void:
 	_player_id_label = UIKit.label("", "", true)
 	card.add_child(_player_id_label)
 	card.add_child(UIKit.button(UIKit.t("profile.copy_player_id"), _copy_player_id))
+	card.add_child(UIKit.button(UIKit.t("profile.privacy"), OS.shell_open.bind(UIKit.t("profile.privacy_url"))))
 	card.add_child(UIKit.secondary_button(UIKit.t("profile.delete_server_data"), _confirm_delete_server_data))
 	_refresh_player_id()
 

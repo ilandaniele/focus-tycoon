@@ -19,6 +19,7 @@ Choisis une session de focus, pose ton téléphone et reviens quand elle est ter
 - Modes Études, Travail, Lecture et Projet.
 - Cycles avec pauses programmées.
 - Sons d'ambiance facultatifs : pluie, forêt ou bruit doux.
+- Blocage facultatif des applis de ton choix pendant une session.
 - Statistiques quotidiennes et hebdomadaires par mode.
 
 **Pauses respiration**

@@ -165,6 +165,8 @@
 	"profile.player_id": "Player ID: %s",
 	"profile.copy_player_id": "Copy ID",
 	"profile.player_id_copied": "ID copied.",
+	"profile.privacy": "Privacy policy",
+	"profile.privacy_url": "https://github.com/ilandaniele/focus-tycoon/blob/main/docs/store/privacy.en.md",
 	"profile.delete_server_data": "Delete my server data",
 	"profile.delete_title": "Delete server data?",
 	"profile.delete_body": "This deletes the backup of your resources from the server. Your park on this device stays the same. The next sync creates a new ID.",

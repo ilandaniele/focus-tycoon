@@ -17,6 +17,7 @@ Pick a focus session, put your phone aside and come back when it ends. Every com
 - Study, work, reading and project modes.
 - Cycles with scheduled breaks.
 - Optional background sounds: rain, forest or soft noise.
+- Optional blocking of the apps you choose while a session runs.
 - Daily and weekly stats by mode.
 
 **Breathing breaks**

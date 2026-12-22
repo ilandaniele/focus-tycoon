@@ -19,6 +19,7 @@ Wähle eine Fokus-Session, leg das Handy weg und komm zurück, wenn sie vorbei i
 - Modi Lernen, Arbeiten, Lesen und Projekt.
 - Zyklen mit geplanten Pausen.
 - Optionale Hintergrundklänge: Regen, Wald oder sanftes Rauschen.
+- Optionales Sperren der Apps, die du auswählst, solange eine Session läuft.
 - Tages- und Wochenstatistiken nach Modus.
 
 **Atempausen**

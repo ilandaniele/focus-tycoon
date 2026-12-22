@@ -165,6 +165,8 @@
 	"profile.player_id": "Spieler-ID: %s",
 	"profile.copy_player_id": "ID kopieren",
 	"profile.player_id_copied": "ID kopiert.",
+	"profile.privacy": "Datenschutzerklärung (Englisch)",
+	"profile.privacy_url": "https://github.com/ilandaniele/focus-tycoon/blob/main/docs/store/privacy.en.md",
 	"profile.delete_server_data": "Meine Serverdaten löschen",
 	"profile.delete_title": "Serverdaten löschen?",
 	"profile.delete_body": "Damit wird das Backup deiner Ressourcen vom Server gelöscht. Dein Park auf diesem Gerät bleibt, wie er ist. Beim nächsten Abgleich bekommst du eine neue ID.",
