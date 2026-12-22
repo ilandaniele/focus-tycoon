@@ -1,6 +1,7 @@
 extends SceneTree
 
 const OUT_DIR := "res://build/store/"
+const LOCALE_FLAG := "--locale="
 const PHONE_SIZES := {"play": Vector2i(1080, 1920), "appstore": Vector2i(1290, 2796)}
 const SCREENS: Array[String] = ["focus", "meditation", "build", "stats"]
 const FEATURE_SIZE := Vector2i(1024, 500)
@@ -18,6 +19,7 @@ const CLEAR_VIEW_TIMEOUT := 20.0
 const BLANK_RETRIES := 120
 
 var _main: Node
+var _out_dir := OUT_DIR
 var _stage: SubViewport
 
 
@@ -32,14 +34,23 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	await create_timer(SETTLE_SECONDS).timeout
+	_apply_requested_locale()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir))
 	_hide_debug_layers()
 	for store: String in PHONE_SIZES:
 		await _phone_set(store, PHONE_SIZES[store])
 	await _feature_graphic()
 	_icon()
 	quit()
+
+
+func _apply_requested_locale() -> void:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with(LOCALE_FLAG):
+			var code := argument.trim_prefix(LOCALE_FLAG)
+			root.get_node("I18n").set_locale(code)
+			_out_dir = OUT_DIR + code + "/"
 
 
 func _hide_debug_layers() -> void:
@@ -151,7 +162,7 @@ func _feature_graphic() -> void:
 func _icon() -> void:
 	var image := Image.new()
 	image.load_svg_from_string(FileAccess.get_file_as_string(ICON_SOURCE), float(ICON_SIZE) / 512.0)
-	image.save_png(OUT_DIR + "icon_512.png")
+	image.save_png(_out_dir + "icon_512.png")
 
 
 func _is_a(node: Node, global_name: String) -> bool:
@@ -177,5 +188,6 @@ func _capture(file_name: String) -> Image:
 
 
 func _write(image: Image, file_name: String) -> void:
-	image.save_png(OUT_DIR + file_name + ".png")
+	image.convert(Image.FORMAT_RGB8)
+	image.save_png(_out_dir + file_name + ".png")
 	print("%s %dx%d" % [file_name, image.get_width(), image.get_height()])
