@@ -139,3 +139,37 @@ func test_roundtrip_while_paused() -> void:
 	var restored := _roundtrip(timer)
 	assert_eq(restored.state, FocusTimer.State.PAUSED)
 	assert_eq(restored.elapsed_focus_s(T0 + 9999), 300)
+
+
+func test_focus_windows_single_session_from_now() -> void:
+	var timer := _started()
+	assert_eq(timer.focus_windows(T0 + 100), [[T0 + 100, T0 + 1500]])
+
+
+func test_focus_windows_cover_remaining_cycles_and_skip_breaks() -> void:
+	var timer := _started(25, 3, 5)
+	assert_eq(timer.focus_windows(T0), [[T0, T0 + 1500], [T0 + 1800, T0 + 3300], [T0 + 3600, T0 + 5100]])
+
+
+func test_focus_windows_during_break_start_at_next_focus() -> void:
+	var timer := _started(25, 2, 5)
+	timer.tick(T0 + 1600)
+	assert_eq(timer.state, FocusTimer.State.BREAK)
+	assert_eq(timer.focus_windows(T0 + 1600), [[T0 + 1800, T0 + 3300]])
+
+
+func test_focus_windows_empty_when_paused_idle_or_finished() -> void:
+	var timer := _started()
+	timer.pause(T0 + 60)
+	assert_true(timer.focus_windows(T0 + 60).is_empty())
+	assert_true(FocusTimer.new().focus_windows(T0).is_empty())
+	timer.resume(T0 + 120)
+	timer.tick(T0 + 5000)
+	assert_true(timer.focus_windows(T0 + 5000).is_empty())
+
+
+func test_focus_windows_include_paused_time_after_resume() -> void:
+	var timer := _started()
+	timer.pause(T0 + 600)
+	timer.resume(T0 + 900)
+	assert_eq(timer.focus_windows(T0 + 900), [[T0 + 900, T0 + 1800]])

@@ -29,11 +29,27 @@ build_notification_scheduler() {
   cp -R "$(dirname "$gdip")"/. "$OUT"/
 }
 
-archive_storekit() {
-  local src="$1" config="$2" platform="$3" archive="$4"
-  xcodebuild archive -project "$src/godot-storekit2.xcodeproj" -scheme godot-storekit2 \
+archive_library() {
+  local project="$1" scheme="$2" config="$3" platform="$4" archive="$5"
+  xcodebuild archive -project "$project" -scheme "$scheme" \
     -configuration "$config" -destination "generic/platform=$platform" \
     -archivePath "$archive" SKIP_INSTALL=NO | tail -n 20
+}
+
+build_xcframeworks() {
+  local project="$1" scheme="$2" name="$3"
+  for config in Debug Release; do
+    local device="$WORK/$name-$config-device.xcarchive"
+    local simulator="$WORK/$name-$config-simulator.xcarchive"
+    local variant
+    archive_library "$project" "$scheme" "$config" "iOS" "$device"
+    archive_library "$project" "$scheme" "$config" "iOS Simulator" "$simulator"
+    variant=$(echo "$config" | tr '[:upper:]' '[:lower:]')
+    xcodebuild -create-xcframework \
+      -library "$(find "$device" -name "*.a" | head -n 1)" \
+      -library "$(find "$simulator" -name "*.a" | head -n 1)" \
+      -output "$OUT/$name.$variant.xcframework"
+  done
 }
 
 build_storekit() {
@@ -48,23 +64,23 @@ build_storekit() {
   local header="$src/godot-storekit2/godot-storekit2.h"
   perl -pi -e 's|^(#include "core/object/ref_counted.h")$|$1\n#include "core/variant/type_info.h"|' "$header"
   grep -qF '#include "core/variant/type_info.h"' "$header"
-  for config in Debug Release; do
-    local device="$WORK/storekit-$config-device.xcarchive"
-    local simulator="$WORK/storekit-$config-simulator.xcarchive"
-    local variant
-    archive_storekit "$src" "$config" "iOS" "$device"
-    archive_storekit "$src" "$config" "iOS Simulator" "$simulator"
-    variant=$(echo "$config" | tr '[:upper:]' '[:lower:]')
-    xcodebuild -create-xcframework \
-      -library "$(find "$device" -name "*.a" | head -n 1)" \
-      -library "$(find "$simulator" -name "*.a" | head -n 1)" \
-      -output "$OUT/godot-storekit2.$variant.xcframework"
-  done
+  build_xcframeworks "$src/godot-storekit2.xcodeproj" godot-storekit2 godot-storekit2
   cp "$src/godot-storekit2/godot-storekit2.gdip" "$OUT/"
+}
+
+build_app_blocker() {
+  local src="$WORK/app-blocker"
+  cp -R native/ios/app-blocker "$src"
+  mkdir -p "$src/godot"
+  unzip -q "$HEADERS" -d "$src/godot"
+  (cd "$src" && xcodegen generate)
+  build_xcframeworks "$src/app-blocker.xcodeproj" app-blocker app-blocker
+  cp "$src/app-blocker.gdip" "$OUT/"
 }
 
 download_headers
 build_notification_scheduler
 build_storekit
+build_app_blocker
 find "$OUT" -maxdepth 3 -name "*.a" -exec lipo -info {} \;
 ls "$OUT"

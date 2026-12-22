@@ -1,6 +1,7 @@
 extends Node
 
 var store: StoreService = MockStore.new()
+var app_blocker: AppBlockerBackend = AppBlockerBackend.new()
 var _notifications: NotificationBackend = NullNotificationBackend.new()
 
 
@@ -11,7 +12,9 @@ func _ready() -> void:
 		store = AppleStore.new(AppleStore.native_kit())
 	if PluginNotificationBackend.available():
 		_notifications = PluginNotificationBackend.new(_attach(NotificationScheduler.new()))
-	print("Platform backends: %s, %s" % [_name(store), _name(_notifications)])
+	if NativeAppBlocker.available():
+		app_blocker = NativeAppBlocker.new(Engine.get_singleton(NativeAppBlocker.SINGLETON))
+	print("Platform backends: %s, %s, %s" % [_name(store), _name(_notifications), _name(app_blocker)])
 
 
 func haptic(ms: int) -> void:
@@ -32,6 +35,18 @@ func cancel_notification(id: String) -> void:
 
 func request_notification_permission() -> void:
 	_notifications.request_permission()
+
+
+func sync_app_block(windows: Array) -> void:
+	if app_block_ready() and not windows.is_empty():
+		app_blocker.start_blocking(windows, AppBlockTexts.shield())
+	else:
+		app_blocker.stop_blocking()
+
+
+func app_block_ready() -> bool:
+	return GameState.settings.get("app_block", false) and app_blocker.is_supported() \
+		and app_blocker.has_permissions() and app_blocker.selected_count() > 0
 
 
 func _attach(child: Node) -> Node:

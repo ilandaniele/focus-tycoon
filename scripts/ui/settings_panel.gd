@@ -13,6 +13,7 @@ const DAY_S := 86400
 
 var _hour_label: Label
 var _player_id_label: Label
+var _app_block: AppBlockCard
 
 
 func _ready() -> void:
@@ -21,9 +22,17 @@ func _ready() -> void:
 	_build_audio()
 	_build_comfort()
 	_build_reminders()
+	if Platform.app_blocker.is_supported():
+		_app_block = AppBlockCard.new()
+		_app_block.build(self)
 	if SyncService.enabled():
 		_build_feedback()
 		_build_server_data()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and _app_block != null:
+		_app_block.refresh()
 
 
 func _build_language() -> void:

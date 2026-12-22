@@ -1,6 +1,6 @@
 # Focus Tycoon Privacy Policy
 
-Last updated: November 17, 2026
+Last updated: December 21, 2026
 
 Controller: Ilan Daniele · Contact: idaniele@blueboot.com
 
@@ -31,6 +31,13 @@ In-app purchases are processed by Google Play. We do not receive or store your p
 
 ## Notifications
 Reminders are off by default. If you turn them on, they are scheduled on your device. We do not send server push notifications.
+
+## App blocking
+Blocking apps during focus is off by default. If you turn it on:
+- On Android, the app uses the "Usage access" permission (to know which app is open and to show your usage for the day) and "Display over other apps" (to cover the apps you chose while a focus session you started is running).
+- On iOS, the app uses Apple Screen Time. The game cannot see which apps you choose or how much you use them.
+
+Your chosen apps and usage data stay on your device: they are never sent to our server, shared, or used for advertising. You can turn it off anytime in Profile and remove the permissions in your phone's settings.
 
 ## How we use data
 - To run the game and keep your progress.

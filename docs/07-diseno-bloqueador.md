@@ -1,6 +1,11 @@
 # Diseño: límites y bloqueo de apps durante el foco
 
-Estado: diseño, sin implementar. Investigación de diciembre de 2026 (políticas de Play, documentación de Godot 4.7 y foros de Apple).
+Estado (21/12/2026): implementado.
+- Android: plugin en `native/android/app-blocker` (Kotlin, AAR en `addons/AppBlocker/bin`, se recompila con `./gradlew copyAars`). Probado en el emulador: permisos, selector, bloqueo, pausa, reanudar y terminar.
+- iOS: plugin en `native/ios/app-blocker` (ObjC++ y Swift, se compila en el workflow `iOS simulator`) y tres extensiones (monitor, pantalla de bloqueo y reporte de uso) que `add_extensions.rb` agrega al proyecto de Xcode exportado. En el simulador solo se comprueba que compila y arranca: probar el bloqueo de verdad requiere un iPhone real, la cuenta de Apple paga y el entitlement Family Controls.
+- En iOS, las ventanas de foco futuras de menos de 15 minutos no se bloquean, porque DeviceActivity no acepta intervalos más cortos. La ventana en curso se bloquea siempre.
+
+Investigación de diciembre de 2026 (políticas de Play, documentación de Godot 4.7 y foros de Apple).
 
 ## Objetivo
 Durante una sesión de foco, la persona puede elegir apps que la distraen (por ejemplo TikTok o Instagram) para que queden bloqueadas hasta que termine la sesión. Fuera de la sesión, puede ver cuánto las usó.
@@ -43,11 +48,9 @@ Camino único: Screen Time API (iOS 16+, autorización individual).
 No disponible. La opción no aparece.
 
 ## Arquitectura en el juego
-- `scripts/domain/app_block_policy.gd` (RefCounted, puro): decide si el bloqueo debe estar activo según la fase de la sesión (foco sí; descanso, pausa o fin no). Recibe el reloj inyectado. Tiene tests unitarios.
-- `scripts/platform/app_blocker_backend.gd` (interfaz), con tres implementaciones:
-  - `null_app_blocker_backend.gd`: web, escritorio y tests;
-  - `android_app_blocker_backend.gd`: llama al plugin Android;
-  - `ios_app_blocker_backend.gd`: llama al plugin iOS.
+- `FocusTimer.focus_windows(now)` (dominio, con tests): devuelve las ventanas de foco que quedan, sin los descansos. Si la sesión está en pausa o terminó, la lista está vacía.
+- `scripts/platform/app_blocker_backend.gd`: interfaz que no hace nada (web, escritorio y tests).
+- `scripts/platform/native_app_blocker.gd`: llama al singleton `AppBlocker`, que tiene la misma API en Android y en iOS.
 - El autoload `Platform` elige la implementación, igual que con las notificaciones.
 - Métodos de la interfaz:
   - `is_supported()`
@@ -59,7 +62,7 @@ No disponible. La opción no aparece.
   - `stop_blocking()`
   - `show_usage_report()`
 - Señales: `permissions_changed` y `selection_changed`.
-- `FocusService` llama a `start_blocking` y `stop_blocking` en los cambios de fase. La interfaz de usuario nunca habla directo con el plugin.
+- Cada cambio de fase de `FocusService` llama a `Platform.sync_app_block(ventanas)`, que bloquea o desbloquea. El selector y el reporte de uso son diálogos nativos.
 - Nada de esto toca `Economy`.
 
 ## Interfaz

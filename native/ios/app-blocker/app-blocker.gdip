@@ -1,0 +1,18 @@
+[config]
+name="AppBlocker"
+binary="app-blocker.xcframework"
+use_swift_runtime=true
+
+initialization="app_blocker_init"
+deinitialization="app_blocker_deinit"
+
+[dependencies]
+linked=[]
+embedded=[]
+system=["Foundation.framework", "SwiftUI.framework", "FamilyControls.framework", "ManagedSettings.framework", "DeviceActivity.framework"]
+
+capabilities=[]
+
+files=[]
+
+[plist]

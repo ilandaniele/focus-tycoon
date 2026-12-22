@@ -19,6 +19,7 @@ func _ready() -> void:
 	add_child(_ui_timer)
 	_ui_timer.start()
 	GameState.state_loaded.connect(_on_state_loaded)
+	phase_changed.connect(sync_app_block.unbind(1))
 	tick_now.call_deferred()
 
 
@@ -139,6 +140,10 @@ func _phase_updated() -> void:
 func _schedule_phase_notification() -> void:
 	if is_active() and state() != FocusTimer.State.PAUSED:
 		_platform_call("schedule_notification", [NOTIFICATION_ID, remaining_s(), tr("focus.notify_title"), tr("focus.notify_body")])
+
+
+func sync_app_block() -> void:
+	_platform_call("sync_app_block", [GameState.timer.focus_windows(GameState.now())])
 
 
 func _platform_call(method: String, args: Array) -> void:
