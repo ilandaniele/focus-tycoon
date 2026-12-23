@@ -20,6 +20,7 @@ func accepts_codes() -> bool:
 func _init(client: Node) -> void:
 	_client = client
 	_client.connected.connect(_on_connected)
+	_client.query_product_details_response.connect(_on_product_details)
 	_client.query_purchases_response.connect(_on_purchases_response)
 	_client.on_purchase_updated.connect(_on_purchases_response)
 	_client.start_connection()
@@ -45,6 +46,15 @@ func restore() -> void:
 func _on_connected() -> void:
 	_client.query_product_details(PackedStringArray(PRODUCTS), BillingClient.ProductType.INAPP)
 	_client.query_purchases(BillingClient.ProductType.INAPP)
+
+
+func _on_product_details(response: Dictionary) -> void:
+	if int(response.get("response_code", -1)) != RESPONSE_OK:
+		return
+	for details: Dictionary in response.get("product_details", []):
+		var purchase_options: Variant = details.get("one_time_purchase_offer_details_list")
+		if purchase_options is Array and not purchase_options.is_empty():
+			_set_price(str(details["product_id"]), str(purchase_options[0]["formatted_price"]))
 
 
 func _on_purchases_response(response: Dictionary) -> void:

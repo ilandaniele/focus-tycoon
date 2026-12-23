@@ -3,10 +3,13 @@ extends RefCounted
 
 signal purchased(product_id: String)
 signal purchase_failed(error: String)
+signal prices_updated
 
 const PREMIUM := "premium"
 const FOCUS_PRO := "focus_pro"
 const PRODUCTS: Array[String] = [PREMIUM, "cosmetic_pack_garden", "cosmetic_pack_night", "cosmetic_pack_winter", FOCUS_PRO]
+
+var _prices: Dictionary = {}
 
 
 func products() -> Array[String]:
@@ -27,6 +30,10 @@ func restore() -> void:
 
 func accepts_codes() -> bool:
 	return true
+
+
+func store_price(product_id: String) -> String:
+	return _prices.get(product_id, "")
 
 
 func grant_redeemed(product_id: String) -> void:
@@ -51,6 +58,13 @@ func _precheck(product_id: String) -> Dictionary:
 	if has_entitlement(product_id):
 		return {"ok": false, "error": "already_owned"}
 	return {"ok": true}
+
+
+func _set_price(product_id: String, price: String) -> void:
+	if product_id not in PRODUCTS or price in ["", store_price(product_id)]:
+		return
+	_prices[product_id] = price
+	prices_updated.emit()
 
 
 func _grant(product_id: String) -> void:

@@ -76,6 +76,21 @@ func test_purchase_rejected_when_disconnected_or_owned() -> void:
 	assert_eq(_store.purchase(StoreService.PREMIUM)["error"], "already_owned")
 
 
+func test_prices_come_from_google_play() -> void:
+	assert_eq(_store.store_price(StoreService.PREMIUM), "")
+	_client.query_product_details_response.emit({"response_code": 0, "product_details": [
+		{"product_id": StoreService.PREMIUM, "one_time_purchase_offer_details_list": [{"formatted_price": "UYU 1.099,00"}]},
+		{"product_id": StoreService.FOCUS_PRO, "one_time_purchase_offer_details_list": null},
+	]})
+	assert_eq(_store.store_price(StoreService.PREMIUM), "UYU 1.099,00")
+	assert_eq(_store.store_price(StoreService.FOCUS_PRO), "")
+
+
+func test_failed_price_query_leaves_prices_unknown() -> void:
+	_client.query_product_details_response.emit({"response_code": 2})
+	assert_eq(_store.store_price(StoreService.PREMIUM), "")
+
+
 func test_restore_requeries_purchases() -> void:
 	_store.restore()
 	assert_eq(_client.purchase_queries, 2)

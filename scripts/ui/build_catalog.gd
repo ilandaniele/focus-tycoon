@@ -17,6 +17,7 @@ func _ready() -> void:
 	super()
 	Platform.store.purchased.connect(_on_product_purchased)
 	Platform.store.purchase_failed.connect(_on_purchase_failed)
+	Platform.store.prices_updated.connect(_on_prices_updated)
 
 
 func _build(_container: VBoxContainer) -> void:
@@ -139,6 +140,11 @@ func _buy_product(id: String) -> void:
 func _on_product_purchased(_product_id: String) -> void:
 	UIKit.toast(self, UIKit.t("store.thanks"))
 	_rebuild()
+
+
+func _on_prices_updated() -> void:
+	if _tab == "premium":
+		_rebuild()
 
 
 func _on_purchase_failed(error: String) -> void:

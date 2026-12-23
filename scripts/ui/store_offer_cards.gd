@@ -14,15 +14,16 @@ static func _add_card(column: VBoxContainer, offer: Dictionary, symbol: String, 
 	var card := UIKit.card(column)
 	card.add_child(UIKit.label(UIKit.t("store." + id), "HeaderLabel", true))
 	card.add_child(UIKit.label(UIKit.t("store.%s.desc" % id), "MutedLabel", true))
-	var price := StoreOffers.price_text(offer, symbol, I18n.locale())
+	var product: String = offer.get("product", "")
+	var sells_in_app := not Platform.store.accepts_codes()
+	var price := Platform.store.store_price(product) if sells_in_app else StoreOffers.price_text(offer, symbol, I18n.locale())
 	if price != "":
 		card.add_child(UIKit.label(price))
-	var product: String = offer.get("product", "")
 	if product != "" and Platform.store.has_entitlement(product):
 		card.add_child(UIKit.label(UIKit.t("build.owned"), "MutedLabel"))
-	elif not Platform.store.accepts_codes():
+	elif sells_in_app and price != "":
 		card.add_child(UIKit.primary_button(UIKit.t("store.buy"), on_buy.bind(product)))
-	elif str(offer["url"]) != "":
+	elif not sells_in_app and str(offer["url"]) != "":
 		card.add_child(UIKit.primary_button(UIKit.t("store.buy"), OS.shell_open.bind(str(offer["url"]))))
 	else:
 		var soon := UIKit.button(UIKit.t("store.soon"), func() -> void: pass)

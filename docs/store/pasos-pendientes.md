@@ -24,7 +24,7 @@ Copiar `~/.focus-tycoon/release.keystore` y `~/.focus-tycoon/release.env` a un l
 4. Política de privacidad: https://github.com/ilandaniele/focus-tycoon/blob/main/docs/store/privacy.es.md
 5. Clasificación de contenido y seguridad de datos: respuestas en `docs/store/listing.*.md`. Bloqueo de apps: declaración `specialUse` y video en `docs/store/declaraciones-bloqueador.md`.
 6. Versión 3 (0.2.1) aprobada y publicada en Pruebas cerradas › Alpha el 22/12/2026. El enlace de inscripción está en `docs/store/testers.md`: falta pasarlo a 12 testers y que sigan inscritos 14 días seguidos.
-7. Monetizar › Productos integrados: crear `premium` y `cosmetic_pack_garden` (no consumibles), con precio.
+7. Perfil de pagos (lo crea el dueño: Configuración › Perfil de pagos). Después, Monetizar › Productos: crear como compras únicas no consumibles `premium`, `focus_pro`, `cosmetic_pack_garden`, `cosmetic_pack_night` y `cosmetic_pack_winter`. La app muestra el precio que devuelve la tienda; sin precio, el producto sale como "Próximamente".
 8. Agregar tu cuenta como tester de licencias y probar compra y restaurar desde el track interno.
 9. **Antes de producción:** el preset "Android AAB" lleva `custom_features="closed_test"`, que abre todo lo premium a los testers sin guardarlo como compra. Vaciar ese campo, volver a exportar y actualizar la declaración "Sign in details" (hoy dice que nada requiere pago).
 10. Para cada versión nueva: subir `version/code` en `export_presets.cfg` (preset "Android AAB") y volver a exportar.

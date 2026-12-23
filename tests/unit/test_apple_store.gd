@@ -64,6 +64,13 @@ func test_purchase_rejected_when_owned() -> void:
 	assert_eq(_kit.launched, [] as Array[String])
 
 
+func test_prices_come_from_the_app_store() -> void:
+	_kit.product_info_received.emit({"error": "", "product_id": StoreService.PREMIUM, "localized_price": "26,99 €"})
+	_kit.product_info_received.emit({"error": "not found"})
+	assert_eq(_store.store_price(StoreService.PREMIUM), "26,99 €")
+	assert_eq(_store.store_price(StoreService.FOCUS_PRO), "")
+
+
 func test_restore_syncs_and_requeries() -> void:
 	_store.restore()
 	assert_eq(_kit.syncs, 1)

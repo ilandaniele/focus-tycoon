@@ -56,5 +56,9 @@ func _on_transaction(transaction: Dictionary) -> void:
 
 
 func _on_product_info(info: Dictionary) -> void:
-	if str(info.get("error", "")).is_empty() and info.get("is_purchased", false):
-		_grant(str(info.get("product_id", "")))
+	if not str(info.get("error", "")).is_empty():
+		return
+	var product_id := str(info.get("product_id", ""))
+	_set_price(product_id, str(info.get("localized_price", "")))
+	if info.get("is_purchased", false):
+		_grant(product_id)
