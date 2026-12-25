@@ -10,6 +10,7 @@ const ANIMAL_SCENE := preload("res://scenes/world/animal_actor.tscn")
 var _tile_source: Dictionary = {}
 var _objects: Dictionary = {}
 var _actors: Dictionary = {}
+var _shown_scales: Dictionary = {}
 var _crowd := VisitorCrowd.new()
 
 @onready var _island_edge: IslandEdge = $IslandEdge
@@ -41,6 +42,7 @@ func _ready() -> void:
 	ParkService.object_removed.connect(_on_object_removed)
 	ParkService.object_resized.connect(_on_object_resized)
 	ParkService.animal_adopted.connect(_on_animal_adopted)
+	Economy.resources_changed.connect(_on_resources_changed)
 	ParkService.park_expanded.connect(_on_park_expanded)
 	rebuild()
 
@@ -119,6 +121,7 @@ func rebuild() -> void:
 			node.queue_free()
 	_objects.clear()
 	_actors.clear()
+	_shown_scales.clear()
 	_crowd.forget()
 	_paint_ground()
 	_refresh_paths()
@@ -166,6 +169,7 @@ func _spawn_object(uid: String) -> void:
 	_entities.add_child(node)
 	node.setup(_ground, entry)
 	_objects[uid] = node
+	_show_growth(uid, node)
 
 
 func _is_enclosure(entry: Dictionary) -> bool:
@@ -178,6 +182,25 @@ func _spawn_animal(uid: String) -> void:
 	_entities.add_child(actor)
 	actor.setup(entry["species_id"], entry["enclosure_uid"], _enclosure_points(entry["enclosure_uid"]))
 	_actors[uid] = actor
+	_show_growth(uid, actor)
+
+
+func _show_growth(uid: String, node: Node2D) -> bool:
+	var factor := ParkService.growth_scale(uid)
+	if _shown_scales.get(uid, 0.0) == factor:
+		return false
+	_shown_scales[uid] = factor
+	node.scale = Vector2.ONE * factor
+	return true
+
+
+func _refresh_growth(nodes: Dictionary) -> bool:
+	var grew := false
+	for uid: String in nodes:
+		if _show_growth(uid, nodes[uid]):
+			WorldFx.pop(nodes[uid])
+			grew = true
+	return grew
 
 
 func _refresh_visitors() -> void:
@@ -236,8 +259,16 @@ func _on_object_removed(uid: String) -> void:
 	if _objects.has(uid):
 		_objects[uid].queue_free()
 		_objects.erase(uid)
+		_shown_scales.erase(uid)
 	else:
 		_refresh_paths()
+
+
+func _on_resources_changed(_balances: Dictionary) -> void:
+	var plants_grew := _refresh_growth(_objects)
+	var animals_grew := _refresh_growth(_actors)
+	if visible and (plants_grew or animals_grew):
+		AudioService.play_sfx("pop")
 
 
 func _on_park_expanded(_size: int) -> void:

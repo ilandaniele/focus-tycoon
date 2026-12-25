@@ -57,6 +57,7 @@ Prioridad: P0 = sin esto no hay producto; P1 = entra en MVP pero puede llegar en
 | G11 | Tutorial interactivo | P0 | Primer uso: guía de 6 pasos (bienvenida, primera sesión o regalo inicial, abrir catálogo, plantar árbol, construir recinto, adoptar conejo). Se puede saltar. |
 | G12 | Evolución del zoológico | P1 | Pantalla de perfil con nivel, especies adoptadas (colección), objetos colocados y una línea de tiempo de hitos. |
 | G13 | Visitantes y edificios | P2 | Edificios cosméticos (carrito de helados, arco de entrada, puesto de comida, baños, tienda de regalos) en el catálogo. Visitantes recorren los caminos y se detienen junto a recintos con animales y edificios. Cantidad crece con atracciones. Sin efecto en la economía. |
+| G14 | Crecimiento | P2 | Plantas y animales nuevos empiezan pequeños y crecen en 3 etapas con la XP ganada desde que se colocan (`economy.json` › `growth`). Nunca se achican ni se pierden. Lo colocado antes de esta función queda adulto. Troncos y árbol seco no crecen (`grows: false`). |
 
 ### Monetización
 | # | Función | Prio | Criterio |
