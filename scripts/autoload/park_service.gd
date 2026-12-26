@@ -70,6 +70,19 @@ func growth_of(uid: String) -> Dictionary:
 	return {"kind": kind, "stage": Growth.stage(tuning, gained), "scale": Growth.scale(tuning, gained), "xp_left": Growth.xp_to_next(tuning, gained)}
 
 
+func grown_with(xp: int) -> Dictionary:
+	var counts := {"plant": 0, "animal": 0}
+	for uid: String in GameState.park.objects.keys() + GameState.park.animals.keys():
+		var growth := growth_of(uid)
+		if growth.is_empty():
+			continue
+		var kind: String = growth["kind"]
+		var gained_before := Economy.balance("xp") - GameState.park.start_xp(uid) - xp
+		if growth["stage"] > Growth.stage(Config.economy["growth"][kind], gained_before):
+			counts[kind] += 1
+	return counts
+
+
 func growth_scale(uid: String) -> float:
 	return growth_of(uid).get("scale", 1.0)
 
