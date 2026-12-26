@@ -10,6 +10,7 @@ var meditations: Dictionary = {}
 var objectives: Dictionary = {}
 var store_offers: Dictionary = {}
 var focus_pro: Dictionary = {}
+var rewards: Dictionary = {}
 
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _ready() -> void:
 	objectives = ConfigLoader.load_json(DATA_DIR + "objectives.json")
 	store_offers = ConfigLoader.load_json(DATA_DIR + "store_offers.json")
 	focus_pro = ConfigLoader.load_json(DATA_DIR + "focus_pro.json")
+	rewards = ConfigLoader.load_json(DATA_DIR + "rewards.json")
 
 
 func item(id: String) -> Dictionary:
@@ -30,6 +32,18 @@ func item(id: String) -> Dictionary:
 
 func required_entitlement(definition: Dictionary) -> String:
 	return "premium" if definition["premium"] else definition.get("entitlement", "")
+
+
+func gift_number(definition: Dictionary) -> int:
+	return int(definition.get("gift_number", 0))
+
+
+func gift_items() -> Array:
+	return catalog.values().filter(func(definition: Dictionary) -> bool: return gift_number(definition) > 0)
+
+
+func items_of_product(product: String) -> Array:
+	return catalog.values().filter(func(definition: Dictionary) -> bool: return required_entitlement(definition) == product)
 
 
 func items_in(category: String) -> Array:

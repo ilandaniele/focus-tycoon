@@ -25,3 +25,11 @@ func test_store_fragment_is_detected() -> void:
 	assert_true(StoreLink.requested("#utm=mail&store"))
 	assert_false(StoreLink.requested("#code=ABC"))
 	assert_false(StoreLink.requested(""))
+
+
+func test_follow_up_is_the_first_offer_that_can_still_be_bought() -> void:
+	var offers: Array = [{"id": "a", "product": "a"}, {"id": "b", "product": "b"}, {"id": "c", "product": "c"}, {"id": "d"}]
+	var owned := func(product: String) -> bool: return product == "a"
+	var sellable := func(offer: Dictionary) -> bool: return offer["id"] != "b"
+	assert_eq(StoreOffers.follow_up(offers, owned, sellable), {"id": "c", "product": "c"})
+	assert_eq(StoreOffers.follow_up(offers, func(_product: String) -> bool: return true, sellable), {})

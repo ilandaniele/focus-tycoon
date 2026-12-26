@@ -58,6 +58,8 @@ Prioridad: P0 = sin esto no hay producto; P1 = entra en MVP pero puede llegar en
 | G12 | Evolución del zoológico | P1 | Pantalla de perfil con nivel, especies adoptadas (colección), objetos colocados y una línea de tiempo de hitos. |
 | G13 | Visitantes y edificios | P2 | Edificios cosméticos (carrito de helados, arco de entrada, puesto de comida, baños, tienda de regalos) en el catálogo. Visitantes recorren los caminos y se detienen junto a recintos con animales y edificios. Cantidad crece con atracciones. Sin efecto en la economía. |
 | G14 | Crecimiento | P2 | Plantas y animales nuevos empiezan pequeños y crecen en 3 etapas con la XP ganada desde que se colocan (`economy.json` › `growth`). Nunca se achican ni se pierden. Lo colocado antes de esta función queda adulto. Troncos y árbol seco no crecen (`grows: false`). |
+| G15 | Puntos y premios | P2 | Puntos = XP ganada + extra por objetivo del día, paso de misión y logro (`rewards.json`). Cada 200 puntos hay un premio de monedas o naturaleza, y los premios 5, 15 y 30 habilitan trofeos que no se compran. No vencen, no se pierden y no hay rachas. |
+| G16 | Tienda y oferta post compra | P2 | Pantalla Tienda desde el parque. Después de una compra o un canje se sugiere un solo producto que falte, con precio en el botón y "No, gracias". Aceptar esa sugerencia no abre otra, y restaurar compras no muestra ninguna. |
 
 ### Monetización
 | # | Función | Prio | Criterio |

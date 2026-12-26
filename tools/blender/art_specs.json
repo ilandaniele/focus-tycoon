@@ -284,6 +284,39 @@
 			{"shape": "sphere", "size": [0.13], "y": 1.02, "color": "FFE3A3", "glow": true},
 			{"shape": "cylinder", "size": [0.09, 0.05], "y": 1.15, "color": "3F5A4C"}
 		]},
+		"objects/trophy_bronze": {"size": [1, 1], "parts": [
+			{"shape": "box", "size": [0.44, 0.2, 0.44], "y": 0.1, "color": "5A463A"},
+			{"shape": "cylinder", "size": [0.15, 0.06], "y": 0.23, "color": "9A5B31"},
+			{"shape": "cylinder", "size": [0.05, 0.2], "y": 0.36, "color": "D08A55"},
+			{"shape": "sphere", "size": [0.24], "y": 0.62, "color": "D08A55"},
+			{"shape": "cylinder", "size": [0.24, 0.26], "y": 0.75, "color": "D08A55"},
+			{"shape": "cylinder", "size": [0.27, 0.05], "y": 0.89, "color": "9A5B31"},
+			{"shape": "cylinder", "size": [0.21, 0.02], "y": 0.92, "color": "5A463A"},
+			{"shape": "sphere", "size": [0.13], "at": [-0.27, 0.0], "y": 0.72, "s": [0.7, 1.0, 0.4], "color": "9A5B31"},
+			{"shape": "sphere", "size": [0.13], "at": [0.27, 0.0], "y": 0.72, "s": [0.7, 1.0, 0.4], "color": "9A5B31"}
+		]},
+		"objects/trophy_silver": {"size": [1, 1], "parts": [
+			{"shape": "box", "size": [0.44, 0.2, 0.44], "y": 0.1, "color": "5A463A"},
+			{"shape": "cylinder", "size": [0.15, 0.06], "y": 0.23, "color": "9AA4B0"},
+			{"shape": "cylinder", "size": [0.05, 0.2], "y": 0.36, "color": "DDE2E8"},
+			{"shape": "sphere", "size": [0.24], "y": 0.62, "color": "DDE2E8"},
+			{"shape": "cylinder", "size": [0.24, 0.26], "y": 0.75, "color": "DDE2E8"},
+			{"shape": "cylinder", "size": [0.27, 0.05], "y": 0.89, "color": "9AA4B0"},
+			{"shape": "cylinder", "size": [0.21, 0.02], "y": 0.92, "color": "5A463A"},
+			{"shape": "sphere", "size": [0.13], "at": [-0.27, 0.0], "y": 0.72, "s": [0.7, 1.0, 0.4], "color": "9AA4B0"},
+			{"shape": "sphere", "size": [0.13], "at": [0.27, 0.0], "y": 0.72, "s": [0.7, 1.0, 0.4], "color": "9AA4B0"}
+		]},
+		"objects/trophy_gold": {"size": [1, 1], "parts": [
+			{"shape": "box", "size": [0.44, 0.2, 0.44], "y": 0.1, "color": "5A463A"},
+			{"shape": "cylinder", "size": [0.15, 0.06], "y": 0.23, "color": "C98F1E"},
+			{"shape": "cylinder", "size": [0.05, 0.2], "y": 0.36, "color": "FBCB45"},
+			{"shape": "sphere", "size": [0.24], "y": 0.62, "color": "FBCB45"},
+			{"shape": "cylinder", "size": [0.24, 0.26], "y": 0.75, "color": "FBCB45"},
+			{"shape": "cylinder", "size": [0.27, 0.05], "y": 0.89, "color": "C98F1E"},
+			{"shape": "cylinder", "size": [0.21, 0.02], "y": 0.92, "color": "5A463A"},
+			{"shape": "sphere", "size": [0.13], "at": [-0.27, 0.0], "y": 0.72, "s": [0.7, 1.0, 0.4], "color": "C98F1E"},
+			{"shape": "sphere", "size": [0.13], "at": [0.27, 0.0], "y": 0.72, "s": [0.7, 1.0, 0.4], "color": "C98F1E"}
+		]},
 		"objects/lantern_premium": {"size": [1, 1], "parts": [
 			{"shape": "box", "size": [0.4, 0.12, 0.4], "y": 0.06, "color": "A39E94"},
 			{"shape": "box", "size": [0.12, 0.45, 0.12], "y": 0.34, "color": "9C978C"},

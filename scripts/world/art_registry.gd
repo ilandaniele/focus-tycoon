@@ -26,6 +26,13 @@ static func get_texture(key: String) -> Texture2D:
 		_cache[key] = texture
 	return _cache[key]
 
+static func item_thumbnail(item_id: String) -> Texture2D:
+	var key := "thumbnail/" + item_id
+	if not _cache.has(key):
+		var image := get_texture(item_key(item_id)).get_image()
+		_cache[key] = ImageTexture.create_from_image(image.get_region(image.get_used_rect()))
+	return _cache[key]
+
 static func item_key(item_id: String) -> String:
 	return ("paths/" if is_path(item_id) else "objects/") + item_id
 

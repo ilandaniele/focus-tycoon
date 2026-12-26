@@ -19,11 +19,7 @@ static func add(parent: Node, title: String, detail: String, cost: Dictionary, u
 
 
 static func _preview(texture: Texture2D, locked: bool) -> TextureRect:
-	var rect := TextureRect.new()
-	rect.texture = texture
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	rect.custom_minimum_size = Vector2(PREVIEW_SIZE, PREVIEW_SIZE)
+	var rect := UIKit.picture(texture, PREVIEW_SIZE)
 	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if locked:
 		rect.modulate.a = LOCKED_ALPHA

@@ -11,6 +11,10 @@ const NAV_ITEMS: Array[Dictionary] = [
 	{"id": "stats", "key": "hud.stats", "icon": "stats"},
 	{"id": "profile", "key": "hud.profile", "icon": "profile"},
 ]
+const SHORTCUTS: Array[Dictionary] = [
+	{"id": "rewards", "key": "hud.rewards", "icon": "gift"},
+	{"id": "shop", "key": "hud.shop", "icon": "shop"},
+]
 const FOCUS_SIZE := 150.0
 const NAV_HEIGHT := 104.0
 
@@ -30,6 +34,7 @@ func _ready() -> void:
 	_build()
 	I18n.locale_changed.connect(_build)
 	Economy.resources_changed.connect(_on_resources_changed)
+	Economy.objectives_changed.connect(_refresh_rewards)
 	Economy.level_up.connect(_on_level_up)
 	FocusService.started.connect(_refresh_focus_button)
 	FocusService.ticked.connect(_on_ticked)
@@ -58,6 +63,7 @@ func _build() -> void:
 	root.add_child(_margined(_build_bottom(), 20))
 	_on_resources_changed(GameState.ledger.balances)
 	_refresh_focus_button()
+	_refresh_rewards()
 
 
 func _build_top() -> VBoxContainer:
@@ -80,7 +86,28 @@ func _build_top() -> VBoxContainer:
 	_xp.custom_minimum_size = Vector2(0, 14)
 	bar.add_child(_xp)
 	column.add_child(ObjectivesCard.new())
+	column.add_child(_build_shortcuts())
 	return column
+
+
+func _build_shortcuts() -> HBoxContainer:
+	var row := UIKit.hbox(10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for item in SHORTCUTS:
+		var button := UIKit.button(UIKit.t(item["key"]), _on_nav_pressed.bind(item["id"]))
+		button.icon = UIKit.icon(item["icon"])
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.theme_type_variation = "ShortcutButton"
+		_buttons[item["id"]] = button
+		row.add_child(button)
+	return row
+
+
+func _refresh_rewards() -> void:
+	var pending: int = Economy.rewards()["pending"]
+	var button: Button = _buttons["rewards"]
+	button.text = UIKit.fmt("hud.rewards_ready", [pending]) if pending > 0 else UIKit.t("hud.rewards")
+	button.theme_type_variation = "PrimaryButton" if pending > 0 else "ShortcutButton"
 
 
 func _photo_button() -> Button:

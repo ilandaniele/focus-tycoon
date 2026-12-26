@@ -5,6 +5,8 @@ signal level_up(level: int, unlocked: Array)
 signal objectives_changed
 signal achievement_earned(id: String)
 
+const GIFT_PREFIX := "gift:"
+
 var _checking_achievements := false
 
 
@@ -100,6 +102,35 @@ func check_achievements() -> void:
 			achievement_earned.emit(id)
 		fresh = Achievements.evaluate(defs, totals(), earned)
 	_checking_achievements = false
+
+
+func achievements() -> Array:
+	var metrics := totals()
+	return Config.objectives["achievements"].map(func(def: Dictionary) -> Dictionary:
+		var entry := def.merged(DailyObjectives.progress(def, metrics))
+		entry["earned"] = GameState.progress["achievements"].has(def["id"])
+		return entry)
+
+
+func rewards() -> Dictionary:
+	var claims: Dictionary = {}
+	for kind: String in Config.rewards["bonus_points"]:
+		claims[kind] = GameState.ledger.count_keys(kind + ":")
+	var points := RewardsTrack.points(Config.rewards, balance("xp"), claims)
+	return RewardsTrack.progress(Config.rewards, points, GameState.ledger.count_keys(GIFT_PREFIX))
+
+
+func claim_gifts() -> Dictionary:
+	var track := rewards()
+	if track["pending"] == 0:
+		return {"ok": false, "error": "not_done"}
+	var total: Dictionary = {}
+	for number in range(track["claimed"] + 1, track["reached"] + 1):
+		var reward := RewardsTrack.gift(Config.rewards, number)
+		grant(GIFT_PREFIX + str(number), reward, "gift")
+		for resource: String in reward:
+			total[resource] = int(total.get(resource, 0)) + int(reward[resource])
+	return {"ok": true, "error": "", "reward": total}
 
 
 func totals() -> Dictionary:

@@ -1,0 +1,11 @@
+{
+	"milestone_points": 200,
+	"bonus_points": {"daily": 15, "mission": 30, "ach": 50},
+	"gifts": [
+		{"coins": 40},
+		{"nature": 8},
+		{"coins": 60},
+		{"nature": 12},
+		{"coins": 120, "nature": 6}
+	]
+}

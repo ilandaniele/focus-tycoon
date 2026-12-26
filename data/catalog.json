@@ -110,7 +110,10 @@
 		{"id": "gift_pile", "category": "decor", "size": [1, 1], "cost": {"coins": 0, "nature": 0}, "unlock_level": 1, "premium": false, "entitlement": "cosmetic_pack_winter"},
 		{"id": "sled", "category": "decor", "size": [1, 1], "cost": {"coins": 0, "nature": 0}, "unlock_level": 1, "premium": false, "entitlement": "cosmetic_pack_winter"},
 		{"id": "snow_lantern", "category": "decor", "size": [1, 1], "cost": {"coins": 0, "nature": 0}, "unlock_level": 1, "premium": false, "entitlement": "cosmetic_pack_winter"},
-		{"id": "cocoa_stand", "category": "decor", "size": [1, 1], "cost": {"coins": 0, "nature": 0}, "unlock_level": 1, "premium": false, "entitlement": "cosmetic_pack_winter"}
+		{"id": "cocoa_stand", "category": "decor", "size": [1, 1], "cost": {"coins": 0, "nature": 0}, "unlock_level": 1, "premium": false, "entitlement": "cosmetic_pack_winter"},
+		{"id": "trophy_bronze", "category": "decor", "size": [1, 1], "cost": {"coins": 0, "nature": 0}, "unlock_level": 1, "premium": false, "gift_number": 5},
+		{"id": "trophy_silver", "category": "decor", "size": [1, 1], "cost": {"coins": 0, "nature": 0}, "unlock_level": 1, "premium": false, "gift_number": 15},
+		{"id": "trophy_gold", "category": "decor", "size": [1, 1], "cost": {"coins": 0, "nature": 0}, "unlock_level": 1, "premium": false, "gift_number": 30}
 	],
 	"expansions": [
 		{"id": "expand_1", "size": 16, "cost": {"coins": 800}, "unlock_level": 3},

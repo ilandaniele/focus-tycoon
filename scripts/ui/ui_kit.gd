@@ -142,8 +142,12 @@ static func icon(name: String) -> Texture2D:
 
 
 static func icon_rect(name: String, side: float = ICON_SIZE) -> TextureRect:
+	return picture(icon(name), side)
+
+
+static func picture(texture: Texture2D, side: float) -> TextureRect:
 	var rect := TextureRect.new()
-	rect.texture = icon(name)
+	rect.texture = texture
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rect.custom_minimum_size = Vector2(side, side)

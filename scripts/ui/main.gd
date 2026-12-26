@@ -5,6 +5,8 @@ const SCREEN_SCENES := {
 	"meditation": "res://scenes/ui/meditation_screen.tscn",
 	"build": "res://scenes/ui/build_catalog.tscn",
 	"stats": "res://scenes/ui/stats_screen.tscn",
+	"rewards": "res://scenes/ui/rewards_screen.tscn",
+	"shop": "res://scenes/ui/shop_screen.tscn",
 	"profile": "res://scenes/ui/profile_screen.tscn",
 }
 const FULLSCREEN_MAX_FPS := 30
@@ -47,10 +49,9 @@ func _ready() -> void:
 	_collect_pending_summaries()
 	_resume_ambient()
 	_tutorial.start_if_needed()
-	RedeemLink.redeem_pending(self)
+	RedeemLink.redeem_pending(_dialogs)
 	if StoreLink.pending():
-		open_screen("build")
-		_screen.call("show_tab", "premium")
+		open_screen("shop")
 	GameState.state_loaded.connect(_sync_perf_overlay)
 	if OS.is_debug_build() and _benchmark_requested():
 		GameState.start_benchmark()

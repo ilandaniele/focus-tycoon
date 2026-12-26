@@ -18,6 +18,8 @@ func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
 	var entitlement := Config.required_entitlement(item)
 	if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
 		return _fail("premium_required" if item["premium"] else "pack_required")
+	if Config.gift_number(item) > Economy.rewards()["reached"]:
+		return _fail("gift_locked")
 	var size := _size_of(item)
 	if not GameState.park.can_place(size, cell):
 		return _fail("invalid_cell")
