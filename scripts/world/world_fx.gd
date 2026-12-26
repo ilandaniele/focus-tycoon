@@ -2,7 +2,7 @@ class_name WorldFx
 extends RefCounted
 
 const POP_SECONDS := 0.35
-const POP_START_SCALE := Vector2(0.6, 0.6)
+const POP_START_RATIO := 0.6
 const BURST_AMOUNT := 18
 const BURST_LIFETIME := 0.8
 const BURST_GRAVITY := Vector2(0, 420)
@@ -14,13 +14,16 @@ static func celebrate(parent: Node2D, at: Vector2, target: Node2D = null) -> voi
 	if UIKit.reduce_motion():
 		return
 	if target != null:
-		_pop(target)
+		pop(target)
 	_burst(parent, at)
 
 
-static func _pop(target: Node2D) -> void:
-	target.scale = POP_START_SCALE
-	target.create_tween().tween_property(target, "scale", Vector2.ONE, POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+static func pop(target: Node2D) -> void:
+	if UIKit.reduce_motion():
+		return
+	var rest_scale := target.scale
+	target.scale = rest_scale * POP_START_RATIO
+	target.create_tween().tween_property(target, "scale", rest_scale, POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 static func _burst(parent: Node2D, at: Vector2) -> void:

@@ -1,6 +1,6 @@
 {
 	"currency_symbol": "US$",
-	"prices_validated": false,
+	"prices_validated": true,
 	"bundles": {
 		"acceso_total": ["premium", "cosmetic_pack_garden"],
 		"coleccion_estaciones": ["cosmetic_pack_night", "cosmetic_pack_winter"]

@@ -2,6 +2,7 @@ class_name FakeBillingClient
 extends Node
 
 signal connected
+signal query_product_details_response(response: Dictionary)
 signal query_purchases_response(response: Dictionary)
 signal on_purchase_updated(response: Dictionary)
 

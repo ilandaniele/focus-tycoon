@@ -16,7 +16,7 @@ func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
 	if Economy.level() < int(item["unlock_level"]):
 		return _fail("locked_level")
 	var entitlement := Config.required_entitlement(item)
-	if not entitlement.is_empty() and not GameState.has_entitlement(entitlement):
+	if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
 		return _fail("premium_required" if item["premium"] else "pack_required")
 	var size := _size_of(item)
 	if not GameState.park.can_place(size, cell):
@@ -27,6 +27,8 @@ func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
 	GameState.park.place(uid, item_id, size, cell)
 	_count_placement()
 	Economy.spend("buy:" + uid, item["cost"], "buy:" + item_id)
+	if _grows(item):
+		GameState.park.set_start_xp(uid, Economy.balance("xp"))
 	object_placed.emit(uid)
 	return {"ok": true, "error": "", "uid": uid}
 
@@ -56,6 +58,24 @@ func refund_for(uid: String) -> int:
 	var entry: Dictionary = GameState.park.objects[uid]
 	var value := EnclosureSizing.value_coins(Config.item(entry["item_id"]), entry["extra"].size(), _growth_tuning())
 	return floori(value * float(Config.economy["refund_ratio"]))
+
+
+func growth_of(uid: String) -> Dictionary:
+	var start_xp := GameState.park.start_xp(uid)
+	if start_xp == ParkModel.ALREADY_GROWN:
+		return {}
+	var kind := "animal" if GameState.park.animals.has(uid) else "plant"
+	var tuning: Dictionary = Config.economy["growth"][kind]
+	var gained := Economy.balance("xp") - start_xp
+	return {"kind": kind, "stage": Growth.stage(tuning, gained), "scale": Growth.scale(tuning, gained), "xp_left": Growth.xp_to_next(tuning, gained)}
+
+
+func growth_scale(uid: String) -> float:
+	return growth_of(uid).get("scale", 1.0)
+
+
+func starting_scale(item_id: String) -> float:
+	return Growth.scale(Config.economy["growth"]["plant"], 0) if _grows(Config.item(item_id)) else 1.0
 
 
 func capacity_of(uid: String) -> int:
@@ -121,12 +141,13 @@ func adopt(species_id: String, enclosure_uid: String) -> Dictionary:
 	var uid := GameState.new_uid("a")
 	GameState.park.add_animal(uid, species_id, enclosure_uid)
 	Economy.spend("adopt:" + uid, species["cost"], "adopt:" + species_id)
+	GameState.park.set_start_xp(uid, Economy.balance("xp"))
 	animal_adopted.emit(uid)
 	return {"ok": true, "error": "", "uid": uid}
 
 
 func rename_animal(uid: String, new_name: String) -> Dictionary:
-	if not GameState.has_entitlement("premium"):
+	if not Platform.store.has_entitlement("premium"):
 		return _fail("premium_required")
 	if not GameState.park.rename_animal(uid, new_name):
 		return _fail("invalid_uid")
@@ -178,6 +199,10 @@ func _count_placement() -> void:
 	var placed: Dictionary = GameState.progress["objects_placed_by_day"]
 	var day := GameState.today()
 	placed[day] = int(placed.get(day, 0)) + 1
+
+
+func _grows(item: Dictionary) -> bool:
+	return item["category"] == "plant" and item.get("grows", true)
 
 
 func _growth_tuning() -> Dictionary:

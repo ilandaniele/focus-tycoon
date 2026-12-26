@@ -3,6 +3,7 @@ extends RefCounted
 
 const STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const MAX_ANIMAL_NAME := 20
+const ALREADY_GROWN := -1
 
 var map_size: int
 var unlocked_size: int
@@ -154,6 +155,14 @@ func add_animal(uid: String, species_id: String, enclosure_uid: String) -> void:
 	animals[uid] = {"uid": uid, "species_id": species_id, "enclosure_uid": enclosure_uid}
 
 
+func set_start_xp(uid: String, xp: int) -> void:
+	_living(uid)["start_xp"] = xp
+
+
+func start_xp(uid: String) -> int:
+	return int(_living(uid).get("start_xp", ALREADY_GROWN))
+
+
 func animal_name(uid: String) -> String:
 	return animals.get(uid, {}).get("name", "")
 
@@ -176,6 +185,8 @@ func to_dict() -> Dictionary:
 		var cell: Vector2i = entry["cell"]
 		var size: Vector2i = entry["size"]
 		saved_objects[uid] = {"uid": uid, "item_id": entry["item_id"], "cell": [cell.x, cell.y], "size": [size.x, size.y]}
+		if entry.has("start_xp"):
+			saved_objects[uid]["start_xp"] = entry["start_xp"]
 		if not entry["extra"].is_empty():
 			saved_objects[uid]["extra"] = entry["extra"].map(func(offset: Vector2i) -> Array: return [offset.x, offset.y])
 	return {"map_size": map_size, "unlocked_size": unlocked_size, "objects": saved_objects, "animals": animals.duplicate(true)}
@@ -192,9 +203,15 @@ static func from_dict(d: Dictionary) -> ParkModel:
 		var cell := Vector2i(int(saved_cell[0]), int(saved_cell[1]))
 		var extra: Array = entry.get("extra", []).map(func(offset: Array) -> Vector2i: return Vector2i(int(offset[0]), int(offset[1])))
 		park.objects[uid] = {"uid": uid, "item_id": entry["item_id"], "cell": cell, "size": size, "extra": extra}
+		if entry.has("start_xp"):
+			park.set_start_xp(uid, int(entry["start_xp"]))
 		park._occupy(uid)
 	park.animals = d.get("animals", {}).duplicate(true)
 	return park
+
+
+func _living(uid: String) -> Dictionary:
+	return animals[uid] if animals.has(uid) else objects[uid]
 
 
 @warning_ignore("integer_division")

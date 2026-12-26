@@ -25,8 +25,9 @@ func _ready() -> void:
 	var column := UIKit.vbox(10)
 	add_child(column)
 	column.add_child(UIKit.label(UIKit.t("item." + item_id), "HeaderLabel"))
+	_add_growth_stage(column, _uid)
 	if Config.item(item_id)["category"] == "enclosure":
-		_add_growth(column)
+		_add_enclosure(column)
 	var row := UIKit.hbox(10)
 	column.add_child(row)
 	row.add_child(UIKit.secondary_button(UIKit.t("sheet.move"), _move))
@@ -35,7 +36,7 @@ func _ready() -> void:
 	column.add_child(UIKit.button(UIKit.t("ui.close"), _dismiss))
 
 
-func _add_growth(column: VBoxContainer) -> void:
+func _add_enclosure(column: VBoxContainer) -> void:
 	var residents := GameState.park.animals_in(_uid).size()
 	column.add_child(UIKit.label(UIKit.fmt("sheet.enclosure_info", [GameState.park.cells_of(_uid).size(), residents, ParkService.capacity_of(_uid)])))
 	column.add_child(UIKit.secondary_button(UIKit.t("sheet.shape"), _shape))
@@ -46,11 +47,23 @@ func _add_growth(column: VBoxContainer) -> void:
 func _animal_row(animal_uid: String) -> HBoxContainer:
 	var row := UIKit.hbox(10)
 	var name_label := UIKit.label(AnimalNameDialog.label_for(animal_uid))
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(name_label)
+	var info := UIKit.vbox(0)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(name_label)
+	_add_growth_stage(info, animal_uid)
+	row.add_child(info)
 	var refresh := func() -> void: name_label.text = AnimalNameDialog.label_for(animal_uid)
 	row.add_child(UIKit.secondary_button(UIKit.t("animal_name.open"), func() -> void: AnimalNameDialog.open(self, animal_uid, refresh)))
 	return row
+
+
+func _add_growth_stage(column: VBoxContainer, uid: String) -> void:
+	var growth := ParkService.growth_of(uid)
+	if growth.is_empty():
+		return
+	var stage_name := UIKit.t("growth.%s.%d" % [growth["kind"], growth["stage"]])
+	var text := stage_name if growth["xp_left"] == 0 else UIKit.fmt("growth.next", [stage_name, growth["xp_left"]])
+	column.add_child(UIKit.label(text, "MutedLabel"))
 
 
 func _move() -> void:

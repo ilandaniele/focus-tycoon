@@ -6,7 +6,9 @@ var _notifications: NotificationBackend = NullNotificationBackend.new()
 
 
 func _ready() -> void:
-	if GooglePlayStore.available():
+	if ClosedTestStore.available():
+		store = ClosedTestStore.new()
+	elif GooglePlayStore.available():
 		store = GooglePlayStore.new(_attach(BillingClient.new()))
 	elif AppleStore.available():
 		store = AppleStore.new(AppleStore.native_kit())

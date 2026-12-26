@@ -45,6 +45,7 @@ func begin_item(new_mode: Mode, new_item_id: String, new_size: Vector2i, new_uid
 	var texture := ArtRegistry.get_texture(ArtRegistry.item_key(item_id))
 	_ghost.texture = texture
 	_ghost.offset = -ArtRegistry.object_pivot(texture, IsoGrid.size_of(Config.item(item_id)))
+	_scale_ghost(ParkService.growth_scale(uid) if mode == Mode.MOVE else ParkService.starting_scale(item_id))
 	_show()
 	move_to(start_cell)
 
@@ -101,6 +102,12 @@ func is_placing() -> bool:
 
 func hits_ghost(world_pos: Vector2) -> bool:
 	return is_placing() and _footprint().has(IsoGrid.cell_at(_ground, world_pos))
+
+
+func _scale_ghost(factor: float) -> void:
+	_ghost.scale = Vector2.ONE * factor
+	_marker.scale = Vector2.ONE / factor
+	_marker.position = MARKER_LIFT / factor
 
 
 func _show() -> void:
