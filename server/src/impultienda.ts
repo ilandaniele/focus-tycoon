@@ -11,7 +11,7 @@ export const PRODUCT_LABELS: Record<string, string> = {
   premium: "Focus Tycoon Premium",
   focus_pro: "Focus Pro",
   cosmetic_pack_garden: "Pack Jardín",
-  cosmetic_pack_night: "Pack Noche",
+  cosmetic_pack_night: "Night Pack",
 };
 
 export const APPROVED_EVENT = "order.approved";
