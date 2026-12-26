@@ -9,7 +9,8 @@ const SCREEN_SCENES := {
 	"shop": "res://scenes/ui/shop_screen.tscn",
 	"profile": "res://scenes/ui/profile_screen.tscn",
 }
-const FULLSCREEN_MAX_FPS := 30
+const PARK_MAX_FPS := 60
+const SAVER_MAX_FPS := 30
 const BENCHMARK_FLAG := "--benchmark"
 
 @onready var _world: Variant = $ParkWorld
@@ -24,7 +25,6 @@ var _sheet: ObjectSheet
 var _summary_buffer: Array[Dictionary] = []
 var _modal_queue: Array[Callable] = []
 var _modal_open: bool = false
-var _saved_max_fps: int = 0
 var _perf_overlay: PerfOverlay
 
 
@@ -33,6 +33,7 @@ func _ready() -> void:
 	_dialogs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_apply_theme()
 	_apply_safe_area()
+	_apply_frame_rate()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	GameState.settings_changed.connect(_on_setting_changed)
 	_hud.bind_world(_world)
@@ -104,11 +105,12 @@ func _set_fullscreen_mode(open: bool) -> void:
 	_world.set_active(not open)
 	_hud.visible = not open
 	OS.low_processor_usage_mode = open
-	if open:
-		_saved_max_fps = Engine.max_fps
-		Engine.max_fps = FULLSCREEN_MAX_FPS
-	else:
-		Engine.max_fps = _saved_max_fps
+	_apply_frame_rate()
+
+
+func _apply_frame_rate() -> void:
+	var saving: bool = _screen != null or GameState.settings.get("battery_saver", false)
+	Engine.max_fps = SAVER_MAX_FPS if saving else PARK_MAX_FPS
 
 
 func _apply_theme() -> void:
@@ -124,8 +126,11 @@ func _apply_safe_area() -> void:
 
 
 func _on_setting_changed(key: String) -> void:
-	if key == "text_scale":
-		_apply_theme()
+	match key:
+		"text_scale":
+			_apply_theme()
+		"battery_saver":
+			_apply_frame_rate()
 
 
 func _begin_placement(item_id: String) -> void:

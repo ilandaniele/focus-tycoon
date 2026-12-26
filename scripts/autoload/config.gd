@@ -11,6 +11,7 @@ var objectives: Dictionary = {}
 var store_offers: Dictionary = {}
 var focus_pro: Dictionary = {}
 var rewards: Dictionary = {}
+var gardens: Dictionary = {}
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ func _ready() -> void:
 	store_offers = ConfigLoader.load_json(DATA_DIR + "store_offers.json")
 	focus_pro = ConfigLoader.load_json(DATA_DIR + "focus_pro.json")
 	rewards = ConfigLoader.load_json(DATA_DIR + "rewards.json")
+	gardens = ConfigLoader.load_json(DATA_DIR + "gardens.json")
 
 
 func item(id: String) -> Dictionary:

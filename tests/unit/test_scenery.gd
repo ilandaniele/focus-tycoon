@@ -44,6 +44,6 @@ func test_wild_cells_get_a_mix_of_props_and_empty_ground() -> void:
 
 
 func test_every_ground_key_is_a_tile() -> void:
-	var tiles := ArtRegistry.tile_keys()
+	var tiles := GroundTiles.keys()
 	for key in Scenery.ground_keys():
 		assert_true(tiles.has(key), key)

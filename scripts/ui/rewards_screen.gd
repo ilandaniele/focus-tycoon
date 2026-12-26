@@ -70,6 +70,10 @@ func _add_achievements(card: VBoxContainer) -> void:
 		row.add_child(UIKit.label(UIKit.t("ach." + entry["id"]), "", true))
 		row.add_child(UIKit.label(_achievement_state(entry), "MutedLabel"))
 		card.add_child(row)
+		var garden := Gardens.items_for_metric(Config.gardens, entry["metric"])
+		if not garden.is_empty():
+			var names := garden.map(func(item_id: String) -> String: return UIKit.t("item." + item_id))
+			card.add_child(UIKit.label(", ".join(names), "MutedLabel", true))
 
 
 func _achievement_state(entry: Dictionary) -> String:

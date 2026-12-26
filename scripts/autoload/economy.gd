@@ -147,7 +147,7 @@ func totals() -> Dictionary:
 	var species_ids: Dictionary = {}
 	for animal: Dictionary in GameState.park.animals.values():
 		species_ids[animal["species_id"]] = true
-	return {
+	var result := {
 		"sessions_completed_total": completed,
 		"focus_minutes_total": focus_minutes,
 		"animals_total": GameState.park.animals.size(),
@@ -156,6 +156,8 @@ func totals() -> Dictionary:
 		"meditation_days_distinct": Stats.distinct_meditation_days(GameState.meditation_sessions, tz, min_seconds),
 		"level": level(),
 	}
+	result.merge(Gardens.progress(Config.gardens, GameState.park))
+	return result
 
 
 func _apply(key: String, delta: Dictionary, reason: String) -> Dictionary:

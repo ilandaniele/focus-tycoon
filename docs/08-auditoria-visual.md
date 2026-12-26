@@ -1,6 +1,8 @@
 # Auditoría visual, zoo y rendimiento (2026-12-26)
 
-Solo diagnóstico: el juego no cambió. Prioridad: teléfono.
+Diagnóstico inicial. Prioridad: teléfono.
+
+**Avance (2026-12-26):** hechos los pasos 1 y 2 de la sección 5, más M1 y M2. Resultado con el parque lleno: 328 dibujos (zoom 1), 720 (zoom 0,5) y 166 MB de texturas. Los objetivos eran 500, 700 y 150 MB: los dos últimos quedan apenas arriba. Las plantas acuáticas forman su propio estanque (B7). Los números de abajo son los de antes.
 
 **Cómo se midió.** Godot 4.7.2, build de desarrollo, renderer Compatibility, 1080x2160, RTX 5070 Ti Laptop. Tres parques: vacío, zoo armado a mano (24x24) y benchmark (150 objetos, 75 especies). La GPU de escritorio sirve para comparar entre sí, no para predecir fps en un teléfono. **Sin verificar:** fps, batería y temperatura en un teléfono real.
 

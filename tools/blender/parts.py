@@ -4,11 +4,16 @@ import os
 import bpy
 from mathutils import Vector
 
+import flora
+
 ROUGHNESS = 0.9
 GLOW_STRENGTH = 1.2
 FOLIAGE_GLOW = 0.45
 CYLINDER_SEGMENTS = 24
+FULL_SPHERE = (32, 16)
+LOW_SPHERE = (12, 8)
 FENCE_JITTER = 0.004
+JOIN_TURNS = (0.0, 180.0, 90.0, -90.0)
 
 
 def build(parts: list, palette: dict, art_dir: str, flat: list, glow: list) -> None:
@@ -50,6 +55,8 @@ def _expand(parts: list) -> list:
     for part in parts:
         if "fence" in part:
             expanded.extend(_fence(part["fence"], int(part["span"])))
+        elif "flora" in part:
+            expanded.extend(flora.expand(part))
         else:
             expanded.append(part)
     return expanded
@@ -67,6 +74,19 @@ def _fence(model: str, span: int) -> list:
             at = [direction[0] + along[0] * offset, direction[1] + along[1] * offset]
             pieces.append({"m": model, "at": at, "r": rotation, "s": 1.0 + FENCE_JITTER * (len(pieces) % 2)})
     return pieces
+
+
+def joined(spec: dict, mask: int) -> list:
+    pieces = list(spec["parts"])
+    for bit, turns in enumerate(JOIN_TURNS):
+        if mask & (1 << bit):
+            pieces.extend(_turned(part, turns) for part in spec["arm"])
+    return pieces
+
+
+def _turned(part: dict, degrees: float) -> dict:
+    x, z = _rotate(tuple(part.get("at", [0.0, 0.0])), math.radians(degrees))
+    return {**part, "at": [x, z], "r": part.get("r", 0.0) - degrees}
 
 
 def _rotate(vector: tuple, angle: float) -> tuple:
@@ -152,7 +172,8 @@ def _shape(part: dict) -> bpy.types.Object:
     elif kind == "cylinder":
         bpy.ops.mesh.primitive_cylinder_add(radius=dims[0], depth=dims[1], vertices=CYLINDER_SEGMENTS)
     else:
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=dims[0])
+        detail = LOW_SPHERE if part.get("low", False) else FULL_SPHERE
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=dims[0], segments=detail[0], ring_count=detail[1])
     body = bpy.context.active_object
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if kind != "box":

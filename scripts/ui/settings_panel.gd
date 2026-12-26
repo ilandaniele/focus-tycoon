@@ -54,6 +54,7 @@ func _build_comfort() -> void:
 	var card := UIKit.card(self)
 	card.add_child(UIKit.switch_row(UIKit.t("profile.vibration"), _setting("vibration", true), _set_setting.bind("vibration")))
 	card.add_child(UIKit.switch_row(UIKit.t("profile.reduce_motion"), _setting("reduce_motion", false), _set_setting.bind("reduce_motion")))
+	card.add_child(UIKit.switch_row(UIKit.t("profile.battery_saver"), _setting("battery_saver", false), _set_setting.bind("battery_saver")))
 	card.add_child(UIKit.label(UIKit.t("profile.text_size"), "HeaderLabel"))
 	var options: Array = []
 	for scale in TEXT_SCALES:

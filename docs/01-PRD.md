@@ -60,6 +60,7 @@ Prioridad: P0 = sin esto no hay producto; P1 = entra en MVP pero puede llegar en
 | G14 | Crecimiento | P2 | Plantas y animales nuevos empiezan pequeños y crecen en 3 etapas con la XP ganada desde que se colocan (`economy.json` › `growth`). Nunca se achican ni se pierden. Lo colocado antes de esta función queda adulto. Troncos y árbol seco no crecen (`grows: false`). |
 | G15 | Puntos y premios | P2 | Puntos = XP ganada + extra por objetivo del día, paso de misión y logro (`rewards.json`). Cada 200 puntos hay un premio de monedas o naturaleza, y los premios 5, 15 y 30 habilitan trofeos que no se compran. No vencen, no se pierden y no hay rachas. |
 | G16 | Tienda y oferta post compra | P2 | Pantalla Tienda desde el parque. Después de una compra o un canje se sugiere un solo producto que falte, con precio en el botón y "No, gracias". Aceptar esa sugerencia no abre otra, y restaurar compras no muestra ninguna. |
+| G17 | Jardines | P2 | Las flores vecinas forman un cantero, las plantas acuáticas un estanque y las suculentas un cantero de arena (`bed` en `catalog.json`). Setos y cercos se conectan solos (`joins`). Colocar plantas y caminos sigue en serie hasta tocar Listo. Cuatro jardines temáticos (`data/gardens.json`) dan un logro al completarse. Nada se pierde por no hacerlos. |
 
 ### Monetización
 | # | Función | Prio | Criterio |

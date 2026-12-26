@@ -25,7 +25,6 @@ var _current_anim := ""
 var _rest_scale := Vector2.ONE
 var _motion_factor := 1.0
 var _reduce_motion := false
-var _canvas := Vector2.ZERO
 var _strips: Dictionary = {}
 var _move_tween: Tween
 var _bob_tween: Tween
@@ -47,11 +46,13 @@ func _begin(art_key: String, pixels_per_second: float, art_scale: float) -> void
 	_art_key = art_key
 	_wander_rng.randomize()
 	_pixels_per_second = pixels_per_second
-	_canvas = Vector2(ArtRegistry.ANIMAL_CANVAS)
 	_load_strips()
-	_sprite.texture = ArtRegistry.get_texture(art_key)
 	_sprite.centered = false
-	_sprite.offset = -ArtRegistry.animal_pivot(_canvas)
+	if _strips.is_empty():
+		_sprite.texture = ArtRegistry.get_texture(art_key)
+		_sprite.offset = -ArtRegistry.animal_pivot(_sprite.texture.get_size())
+	else:
+		_sprite.offset = -ArtRegistry.animal_pivot(ArtRegistry.frame_size(_strips["idle"]))
 	_rest_scale = Vector2.ONE * art_scale
 	_sprite.scale = _rest_scale
 	_shadow.texture = ArtRegistry.get_texture("fx/shadow")
@@ -121,7 +122,7 @@ func _play(anim: String) -> void:
 	var strip: Texture2D = _strips[anim]
 	_sprite.frame = 0
 	_sprite.texture = strip
-	_sprite.hframes = int(strip.get_width() / _canvas.x)
+	_sprite.hframes = ArtRegistry.ANIMATION_FRAMES
 	if anim == "idle" and _reduce_motion:
 		return
 	var frames := _sprite.hframes

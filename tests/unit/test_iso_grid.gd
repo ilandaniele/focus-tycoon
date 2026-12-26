@@ -3,7 +3,7 @@ extends TestCase
 
 func _layer() -> TileMapLayer:
 	var layer := TileMapLayer.new()
-	layer.tile_set = ArtRegistry.build_tileset()
+	layer.tile_set = GroundTiles.build()
 	return layer
 
 

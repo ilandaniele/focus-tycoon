@@ -25,7 +25,7 @@ func test_economy_matches_gdd() -> void:
 
 
 func test_catalog_matches_gdd() -> void:
-	assert_eq(Config.catalog.size(), 114)
+	assert_eq(Config.catalog.size(), 138)
 	assert_eq(Config.item("tree_oak")["cost"]["coins"], 25)
 	assert_eq(Config.item("path_wood")["unlock_level"], 4)
 	assert_eq(Ints.of(Config.item("fountain")["size"]), [2, 2])
@@ -36,8 +36,8 @@ func test_catalog_matches_gdd() -> void:
 	assert_eq(Config.item("enclosure_meadow")["capacity"], 3)
 	assert_true(Config.item("lantern_premium")["premium"])
 	assert_eq(Config.items_in("enclosure").size(), 7)
-	assert_eq(Config.items_in("path").size(), 3)
-	assert_eq(Config.items_in("plant").size(), 65)
+	assert_eq(Config.items_in("path").size(), 4)
+	assert_eq(Config.items_in("plant").size(), 83)
 	assert_eq(Config.items_in("building").size(), 5)
 	assert_eq(Config.item("hedge")["unlock_level"], 1)
 	assert_true(Config.item("missing").is_empty())
@@ -120,14 +120,14 @@ func test_study_modes() -> void:
 func test_objectives_match_gdd() -> void:
 	assert_eq(Config.objectives["daily_count"], 3)
 	assert_eq(Config.objectives["daily_pool"].size(), 5)
-	assert_eq(Config.objectives["achievements"].size(), 6)
+	assert_eq(Config.objectives["achievements"].size(), 10)
 	var rewards: Dictionary = {}
 	for def: Dictionary in Config.objectives["daily_pool"]:
 		rewards[def["id"]] = def["reward"]
 	assert_eq(Ints.of(rewards["focus_50_minutes"]), {"coins": 40, "nature": 5})
 	assert_eq(Ints.of(rewards["place_3_objects"]), {"coins": 15})
 	var achievement_ids: Array = Config.objectives["achievements"].map(func(def: Dictionary) -> String: return def["id"])
-	assert_eq(achievement_ids, ["first_session", "focus_10_hours", "first_animal", "all_species", "meditate_7_days", "level_5"])
+	assert_eq(achievement_ids, ["first_session", "focus_10_hours", "first_animal", "all_species", "meditate_7_days", "level_5", "garden_japanese", "garden_tropical", "garden_desert", "garden_rose"])
 	assert_eq(Config.objectives["achievements"][1]["target"], 600)
 
 

@@ -5,9 +5,9 @@ signal object_tapped(uid: String)
 signal placement_changed(active: bool, valid: bool)
 signal tap_resolved(result: Dictionary)
 
+const REPEATABLE: Array[String] = ["path", "plant"]
 const ANIMAL_SCENE := preload("res://scenes/world/animal_actor.tscn")
 
-var _tile_source: Dictionary = {}
 var _objects: Dictionary = {}
 var _actors: Dictionary = {}
 var _shown_scales: Dictionary = {}
@@ -25,12 +25,9 @@ var _crowd := VisitorCrowd.new()
 
 
 func _ready() -> void:
-	var tile_set := ArtRegistry.build_tileset()
+	var tile_set := GroundTiles.build()
 	_ground.tile_set = tile_set
 	_paths.tile_set = tile_set
-	var keys := ArtRegistry.tile_keys()
-	for i in keys.size():
-		_tile_source[keys[i]] = i
 	_placement.setup(_ground, _ghost, _grid_overlay)
 	_placement.changed.connect(placement_changed.emit)
 	_camera.tapped.connect(_on_tapped)
@@ -77,6 +74,10 @@ func placement_hint() -> String:
 	return UIKit.fmt("build.shape_hint", [int(ParkService.cell_cost_of(_placement.uid).get("coins", 0))])
 
 
+func placement_cancel_key() -> String:
+	return "build.done" if _placement.painted else "ui.cancel"
+
+
 func placement_confirm_key() -> String:
 	match _placement.mode:
 		PlacementController.Mode.SHAPE:
@@ -102,8 +103,21 @@ func confirm_placement() -> Dictionary:
 		return {"ok": false, "error": "invalid_cell"}
 	var result := _commit_placement()
 	if result["ok"]:
-		_placement.cancel()
+		_continue_or_finish()
 	return result
+
+
+func _continue_or_finish() -> void:
+	var item := Config.item(_placement.item_id)
+	if _placement.mode == PlacementController.Mode.PLACE and _can_repeat(item):
+		_placement.paint_next()
+	else:
+		_placement.cancel()
+
+
+func _can_repeat(item: Dictionary) -> bool:
+	var paintable: bool = REPEATABLE.has(item["category"]) or item.has("joins")
+	return paintable and GameState.progress["tutorial_done"] and GameState.ledger.can_afford(item["cost"])
 
 
 func cancel_placement() -> void:
@@ -128,6 +142,7 @@ func rebuild() -> void:
 	for uid: String in park.objects:
 		if not ArtRegistry.is_path(park.objects[uid]["item_id"]):
 			_spawn_object(uid)
+	_refresh_joins()
 	for uid: String in park.animals:
 		_spawn_animal(uid)
 	_refresh_visitors()
@@ -147,8 +162,7 @@ func _paint_ground() -> void:
 	for x in park.map_size:
 		for y in park.map_size:
 			var cell := Vector2i(x, y)
-			var key := Scenery.ground_key(cell, park.is_cell_unlocked(cell))
-			_ground.set_cell(cell, _tile_source[key], Vector2i.ZERO)
+			GroundTiles.paint(_ground, cell, Scenery.ground_key(cell, park.is_cell_unlocked(cell)))
 	_wild_props.paint(_ground, park)
 	_island_edge.setup(_ground, park.map_size)
 
@@ -156,11 +170,27 @@ func _paint_ground() -> void:
 func _refresh_paths() -> void:
 	_paths.clear()
 	for cell in GameState.park.entrance_cells():
-		_paths.set_cell(cell, _tile_source[Scenery.ENTRANCE_TILE], Vector2i.ZERO)
+		GroundTiles.paint(_paths, cell, Scenery.ENTRANCE_TILE)
 	for entry: Dictionary in GameState.park.objects.values():
 		var item_id: String = entry["item_id"]
 		if ArtRegistry.is_path(item_id):
-			_paths.set_cell(entry["cell"], _tile_source["paths/" + item_id], Vector2i.ZERO)
+			GroundTiles.paint(_paths, entry["cell"], ArtRegistry.item_key(item_id))
+	var beds := CellJoin.groups(GameState.park, Config.catalog, "bed")
+	for cell: Vector2i in beds:
+		GroundTiles.paint(_paths, cell, GroundTiles.bed_key(beds[cell], CellJoin.mask(cell, beds)))
+
+
+func _refresh_joins() -> void:
+	var groups := CellJoin.groups(GameState.park, Config.catalog, "joins")
+	for uid: String in _objects:
+		var entry: Dictionary = GameState.park.objects[uid]
+		if groups.has(entry["cell"]):
+			_objects[uid].show_art(ArtRegistry.joined_key(entry["item_id"], CellJoin.mask(entry["cell"], groups)))
+
+
+func _refresh_ground_cover() -> void:
+	_refresh_paths()
+	_refresh_joins()
 
 
 func _spawn_object(uid: String) -> void:
@@ -225,6 +255,7 @@ func _on_object_placed(uid: String) -> void:
 		WorldFx.celebrate(_entities, _ground.map_to_local(entry["cell"]))
 		return
 	_spawn_object(uid)
+	_refresh_ground_cover()
 	WorldFx.celebrate(_entities, _objects[uid].position, _objects[uid])
 
 
@@ -236,8 +267,8 @@ func _on_animal_adopted(uid: String) -> void:
 
 func _on_object_moved(uid: String) -> void:
 	_refresh_visitors()
+	_refresh_ground_cover()
 	if not _objects.has(uid):
-		_refresh_paths()
 		return
 	_objects[uid].place(_ground, GameState.park.objects[uid]["cell"])
 	_refresh_actor_points(uid)
@@ -260,8 +291,7 @@ func _on_object_removed(uid: String) -> void:
 		_objects[uid].queue_free()
 		_objects.erase(uid)
 		_shown_scales.erase(uid)
-	else:
-		_refresh_paths()
+	_refresh_ground_cover()
 
 
 func _on_resources_changed(_balances: Dictionary) -> void:

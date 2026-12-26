@@ -50,9 +50,9 @@ func remove_object(uid: String) -> Dictionary:
 		return _fail("enclosure_not_empty")
 	var refund := refund_for(uid)
 	GameState.park.remove(uid)
+	object_removed.emit(uid)
 	Economy.grant("refund:" + uid, {"coins": refund}, "refund")
 	GameState.mark_dirty()
-	object_removed.emit(uid)
 	return {"ok": true, "error": "", "refund": refund}
 
 
