@@ -346,8 +346,9 @@ html{scroll-behavior:smooth}
 <script>
 (function(){
 var l=(navigator.language||'de').slice(0,2).toLowerCase();
+var g=/^Europe\/(Berlin|Busingen|Vienna|Zurich|Vaduz|Luxembourg)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone);
 if(l==='es'){document.getElementById('ft-body').innerHTML=document.getElementById('ft-es').innerHTML;document.documentElement.lang='es';}
-document.querySelectorAll('#ft-body a[href="/checkout"]').forEach(function(a){a.setAttribute('href','/checkout?utm_term=lang-'+l);});
+document.querySelectorAll('#ft-body a[href="/checkout"]').forEach(function(a){a.setAttribute('href','/checkout?utm_term=lang-'+(g?'de':l));});
 })();
 </script>
 <script>document.querySelectorAll('.ts-faq-btn').forEach(function(b){b.addEventListener('click',function(){var i=b.parentNode;i.classList.toggle('open');b.setAttribute('aria-expanded',i.classList.contains('open'))})})</script>
