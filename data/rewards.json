@@ -1,6 +1,15 @@
 {
 	"milestone_points": 200,
 	"bonus_points": {"daily": 15, "mission": 30, "ach": 50},
+	"surprise": {
+		"min_minutes": 15,
+		"boost_every": 3,
+		"tiers": [
+			{"id": "common", "weight": 70, "coins": [5, 10], "nature": [0, 0]},
+			{"id": "rare", "weight": 25, "coins": [15, 25], "nature": [2, 3]},
+			{"id": "epic", "weight": 5, "coins": [50, 80], "nature": [6, 10]}
+		]
+	},
 	"gifts": [
 		{"coins": 40},
 		{"nature": 8},

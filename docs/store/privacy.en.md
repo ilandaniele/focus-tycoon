@@ -33,9 +33,9 @@ In-app purchases are processed by Google Play. We do not receive or store your p
 Reminders are off by default. If you turn them on, they are scheduled on your device. We do not send server push notifications.
 
 ## App blocking
-Blocking apps during focus is off by default. If you turn it on:
-- On Android, the app uses the "Usage access" permission (to know which app is open and to show your usage for the day) and "Display over other apps" (to cover the apps you chose while a focus session you started is running).
-- On iOS, the app uses Apple Screen Time. The game cannot see which apps you choose or how much you use them.
+App blocking is off by default, both during focus and with a daily limit. For now it is only available on Android. If you turn it on:
+- On Android, the app uses the "Usage access" permission (to know which app is open and how long you used the ones you chose today) and "Display over other apps" (to cover them during a focus session you started or when you reach the daily limit you set).
+- With a daily limit, the check runs all day, even when the game is closed and after the phone restarts. A notification is shown while it is active.
 
 Your chosen apps and usage data stay on your device: they are never sent to our server, shared, or used for advertising. You can turn it off anytime in Profile and remove the permissions in your phone's settings.
 

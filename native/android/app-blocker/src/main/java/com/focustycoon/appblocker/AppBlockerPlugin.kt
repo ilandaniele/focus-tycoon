@@ -41,14 +41,30 @@ class AppBlockerPlugin(godot: Godot) : GodotPlugin(godot) {
         val context = activity?.applicationContext ?: return
         store.windows = BlockerStore.parseWindows(windowsJson)
         store.texts = JSONObject(textsJson)
-        BlockerService.start(context)
+        BlockerService.sync(context)
     }
 
     @UsedByGodot
     fun stopBlocking() {
         val context = activity?.applicationContext ?: return
         store.windows = emptyList()
-        BlockerService.stop(context)
+        BlockerService.sync(context)
+    }
+
+    @UsedByGodot
+    fun setDailyLimit(minutes: Int, textsJson: String) {
+        val context = activity?.applicationContext ?: return
+        store.dailyLimitMinutes = minutes
+        store.texts = JSONObject(textsJson)
+        BlockerService.sync(context)
+    }
+
+    @UsedByGodot
+    fun usedMinutesToday(): Int {
+        val context = activity?.applicationContext ?: return 0
+        if (!Permissions.hasUsageAccess(context)) return 0
+        val tracker = UsageTracker(context).apply { update(System.currentTimeMillis()) }
+        return (tracker.usedMs(store.blockedPackages) / 60000).toInt()
     }
 
     @UsedByGodot

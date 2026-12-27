@@ -6,6 +6,7 @@ const FADE_SECONDS := 0.15
 const FLASH_COLOR := Color(1.25, 1.2, 1.05)
 const PRESS_SCALE := 0.97
 const PRESS_SECONDS := 0.12
+const COUNT_SECONDS := 0.6
 const COST_ICON_SIZE := 28.0
 
 
@@ -176,10 +177,23 @@ static func resource_pill(kind: String, value: int) -> PanelContainer:
 
 static func set_pill_value(pill: PanelContainer, value: int) -> void:
 	var amount := pill.find_child("Value", true, false) as Label
-	if amount.text == str(value):
+	var previous: int = pill.get_meta("value", value)
+	pill.set_meta("value", value)
+	if value == previous or reduce_motion() or not pill.is_visible_in_tree():
+		amount.text = str(value)
 		return
-	amount.text = str(value)
-	flash(pill)
+	count_up(amount, previous, value, "%d")
+	if value > previous:
+		Juice.bump(pill)
+		Juice.float_gain(pill, value - previous)
+
+
+static func count_up(target: Label, from: int, to: int, format: String) -> void:
+	if target.has_meta("count_tween"):
+		(target.get_meta("count_tween") as Tween).kill()
+	var tween := target.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(value: float) -> void: target.text = format % roundi(value), float(from), float(to), COUNT_SECONDS)
+	target.set_meta("count_tween", tween)
 
 
 static func fade_in(item: CanvasItem) -> void:

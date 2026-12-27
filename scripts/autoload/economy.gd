@@ -6,6 +6,7 @@ signal objectives_changed
 signal achievement_earned(id: String)
 
 const GIFT_PREFIX := "gift:"
+const SURPRISE_PREFIX := "surprise:"
 
 var _checking_achievements := false
 
@@ -131,6 +132,41 @@ func claim_gifts() -> Dictionary:
 		for resource: String in reward:
 			total[resource] = int(total.get(resource, 0)) + int(reward[resource])
 	return {"ok": true, "error": "", "reward": total}
+
+
+func has_surprise() -> bool:
+	return _surprise_sessions_today().any(_is_unopened)
+
+
+func sessions_until_better_surprise() -> int:
+	return SurpriseChest.sessions_until_boost(Config.rewards["surprise"], _surprise_sessions_today().size())
+
+
+func open_surprises() -> Dictionary:
+	var tuning: Dictionary = Config.rewards["surprise"]
+	var sessions := _surprise_sessions_today()
+	var rolls: Array = []
+	for index in sessions.size():
+		if _is_unopened(sessions[index]):
+			var opened := SurpriseChest.roll(tuning, sessions[index], index + 1)
+			grant(_surprise_key(sessions[index]), opened["reward"], "surprise")
+			rolls.append(opened)
+	return SurpriseChest.merge(tuning, rolls)
+
+
+func _surprise_sessions_today() -> Array:
+	var tz: int = GameState.clock.tz_offset_seconds()
+	var today := GameState.today()
+	return GameState.focus_sessions.filter(func(session: Dictionary) -> bool:
+		return DayKey.of(int(session["ended_at"]), tz) == today and SurpriseChest.is_eligible(Config.rewards["surprise"], session))
+
+
+func _is_unopened(session: Dictionary) -> bool:
+	return not GameState.ledger.has_key(_surprise_key(session))
+
+
+func _surprise_key(session: Dictionary) -> String:
+	return SURPRISE_PREFIX + str(session["id"])
 
 
 func totals() -> Dictionary:

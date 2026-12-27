@@ -1,53 +1,96 @@
 class_name AppBlockCard
-extends RefCounted
+extends VBoxContainer
+
+const LIMITS_MIN: Array[int] = [0, 15, 30, 60, 90, 120]
 
 var _status: Label
+var _usage: Label
+var _usage_bar: ProgressBar
+var _grant_button: Button
 var _pick_button: Button
 
 
-func build(parent: Node) -> void:
-	var card := UIKit.card(parent)
+func _ready() -> void:
+	var card := UIKit.card(self)
 	card.add_child(UIKit.section_title(UIKit.t("app_block.section")))
+	if not Platform.app_blocker.is_supported():
+		card.add_child(UIKit.label(UIKit.t("app_block.android_only"), "", true))
+		return
 	card.add_child(UIKit.label(UIKit.t("app_block.section_body"), "MutedLabel", true))
-	card.add_child(UIKit.switch_row(UIKit.t("app_block.enabled"), GameState.settings.get("app_block", false), _set_enabled.bind(card)))
-	_status = UIKit.label("", "", true)
-	card.add_child(_status)
-	card.add_child(UIKit.button(UIKit.t("app_block.grant"), _confirm_permissions.bind(card)))
 	_pick_button = UIKit.button("", func() -> void: Platform.app_blocker.pick_apps(AppBlockTexts.picker()))
 	card.add_child(_pick_button)
+	_build_limit(card)
+	card.add_child(UIKit.switch_row(UIKit.t("app_block.enabled"), GameState.settings["app_block"], _set_focus_block))
+	_status = UIKit.label("", "", true)
+	card.add_child(_status)
+	_grant_button = UIKit.primary_button(UIKit.t("app_block.grant"), _confirm_permissions)
+	card.add_child(_grant_button)
 	card.add_child(UIKit.button(UIKit.t("app_block.usage"), func() -> void: Platform.app_blocker.show_usage_report(AppBlockTexts.usage())))
-	Platform.app_blocker.selection_changed.connect(_on_selection_changed)
+	Platform.app_blocker.selection_changed.connect(refresh.unbind(1))
 	Platform.app_blocker.permissions_changed.connect(refresh)
-	card.tree_exiting.connect(_disconnect)
 	refresh()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and _status != null:
+		refresh()
 
 
 func refresh() -> void:
-	var granted := Platform.app_blocker.has_permissions()
-	_status.text = UIKit.t("app_block.permission_ok" if granted else "app_block.permission_missing")
-	_pick_button.text = UIKit.fmt("app_block.pick", [Platform.app_blocker.selected_count()])
+	var blocker := Platform.app_blocker
+	var granted := blocker.has_permissions()
+	var limit: int = GameState.settings["app_limit_min"]
+	_status.text = UIKit.t(_status_key(granted, blocker.selected_count()))
+	_grant_button.visible = not granted
+	_pick_button.text = UIKit.fmt("app_block.pick", [blocker.selected_count()])
+	_usage.visible = limit > 0 and granted
+	_usage_bar.visible = _usage.visible
+	if _usage.visible:
+		var used := blocker.used_minutes_today()
+		_usage.text = UIKit.fmt("app_block.limit_status", [used, limit])
+		_usage_bar.value = minf(used / float(limit), 1.0)
 	FocusService.sync_app_block()
 
 
-func _set_enabled(enabled: bool, card: Node) -> void:
-	GameState.set_setting("app_block", enabled)
-	if enabled and not Platform.app_blocker.has_permissions():
-		_confirm_permissions(card)
+func _status_key(granted: bool, selected: int) -> String:
+	if not granted:
+		return "app_block.permission_missing"
+	return "app_block.no_apps" if selected == 0 else "app_block.permission_ok"
+
+
+func _build_limit(card: VBoxContainer) -> void:
+	card.add_child(UIKit.section_title(UIKit.t("app_block.limit")))
+	card.add_child(UIKit.label(UIKit.t("app_block.limit_help"), "MutedLabel", true))
+	var options := LIMITS_MIN.map(func(minutes: int) -> Dictionary:
+		return {"id": minutes, "text": UIKit.t("ui.off") if minutes == 0 else UIKit.fmt("ui.minutes", [minutes])})
+	card.add_child(UIKit.chips(options, GameState.settings["app_limit_min"], _set_limit))
+	_usage = UIKit.label("", "", true)
+	card.add_child(_usage)
+	_usage_bar = ProgressBar.new()
+	_usage_bar.show_percentage = false
+	_usage_bar.max_value = 1.0
+	_usage_bar.step = 0.01
+	_usage_bar.custom_minimum_size = Vector2(0, 16)
+	card.add_child(_usage_bar)
+
+
+func _set_limit(minutes: int) -> void:
+	_apply("app_limit_min", minutes, minutes > 0)
+
+
+func _set_focus_block(enabled: bool) -> void:
+	_apply("app_block", enabled, enabled)
+
+
+func _apply(setting: String, value: Variant, needs_permissions: bool) -> void:
+	GameState.set_setting(setting, value)
+	if needs_permissions and not Platform.app_blocker.has_permissions():
+		_confirm_permissions()
 	refresh()
 
 
-func _confirm_permissions(card: Node) -> void:
-	var dialog := ModalDialog.open(card, UIKit.t("app_block.disclosure_title"))
-	var body_key := "app_block.disclosure_ios" if OS.get_name() == "iOS" else "app_block.disclosure_android"
-	dialog.body.add_child(UIKit.label(UIKit.t(body_key), "", true))
+func _confirm_permissions() -> void:
+	var dialog := ModalDialog.open(self, UIKit.t("app_block.disclosure_title"))
+	dialog.body.add_child(UIKit.label(UIKit.t("app_block.disclosure_android"), "", true))
 	dialog.add_button(UIKit.t("app_block.disclosure_accept"), true, Platform.app_blocker.request_permissions)
 	dialog.add_button(UIKit.t("app_block.disclosure_cancel"), false)
-
-
-func _on_selection_changed(_count: int) -> void:
-	refresh()
-
-
-func _disconnect() -> void:
-	Platform.app_blocker.selection_changed.disconnect(_on_selection_changed)
-	Platform.app_blocker.permissions_changed.disconnect(refresh)

@@ -71,6 +71,8 @@ func _claim(id: String) -> void:
 	var result: Dictionary = Economy.claim_objective(id)
 	if not result.get("ok", false):
 		UIKit.toast_error(self, result.get("error", "not_done"))
+	else:
+		_celebrate()
 	refresh()
 
 
@@ -78,4 +80,10 @@ func _claim_mission(chain_id: String) -> void:
 	var result: Dictionary = Economy.claim_mission(chain_id)
 	if not result.get("ok", false):
 		UIKit.toast_error(self, result.get("error", "not_done"))
+	else:
+		_celebrate()
 	refresh()
+
+
+func _celebrate() -> void:
+	Juice.celebrate(self)

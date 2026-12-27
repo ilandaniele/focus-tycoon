@@ -3,10 +3,8 @@ package com.focustycoon.appblocker
 import android.app.Activity
 import android.app.AlertDialog
 import android.view.WindowManager
-import android.app.usage.UsageStatsManager
 import android.content.Context
 import org.json.JSONObject
-import java.util.Calendar
 
 object Dialogs {
     fun pickApps(activity: Activity, store: BlockerStore, texts: JSONObject, onDone: (Int) -> Unit) {
@@ -48,17 +46,11 @@ object Dialogs {
 
     private fun todayUsage(context: Context): List<Pair<String, Long>> {
         if (!Permissions.hasUsageAccess(context)) return emptyList()
-        val usage = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val start = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
+        val tracker = UsageTracker(context).apply { update(System.currentTimeMillis()) }
         val labels = InstalledApps.launchable(context).associate { it.packageName to it.label }
-        return usage.queryAndAggregateUsageStats(start, System.currentTimeMillis())
-            .mapNotNull { (pkg, stats) ->
-                val minutes = stats.totalTimeInForeground / 60000
+        return tracker.usedMsByPackage()
+            .mapNotNull { (pkg, usedMs) ->
+                val minutes = usedMs / 60000
                 labels[pkg]?.takeIf { minutes >= 1 }?.let { it to minutes }
             }
             .sortedByDescending { it.second }

@@ -18,7 +18,7 @@ static func celebrate(parent: Node2D, at: Vector2, target: Node2D = null) -> voi
 		return
 	if target != null:
 		pop(target)
-	_burst(parent, at)
+	burst(parent, at)
 
 
 static func pop(target: Node2D) -> void:
@@ -43,18 +43,18 @@ static func heart(parent: Node2D, height: float) -> void:
 	tween.tween_callback(sprite.queue_free)
 
 
-static func _burst(parent: Node2D, at: Vector2) -> void:
+static func burst(parent: Node, at: Vector2, amount: int = BURST_AMOUNT, power: float = 1.0) -> void:
 	var particles := CPUParticles2D.new()
 	particles.position = at
 	particles.z_index = 10
 	particles.one_shot = true
 	particles.explosiveness = 1.0
-	particles.amount = BURST_AMOUNT
-	particles.lifetime = BURST_LIFETIME
+	particles.amount = amount
+	particles.lifetime = BURST_LIFETIME * sqrt(power)
 	particles.direction = Vector2.UP
 	particles.spread = 70.0
-	particles.initial_velocity_min = 180.0
-	particles.initial_velocity_max = 300.0
+	particles.initial_velocity_min = 180.0 * power
+	particles.initial_velocity_max = 300.0 * power
 	particles.gravity = BURST_GRAVITY
 	particles.scale_amount_min = 8.0
 	particles.scale_amount_max = 13.0

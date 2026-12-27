@@ -18,7 +18,7 @@ func _init(native: Object) -> void:
 
 
 func is_supported() -> bool:
-	return _native.isSupported()
+	return OS.get_name() == "Android" and _native.isSupported()
 
 
 func has_permissions() -> bool:
@@ -43,6 +43,15 @@ func start_blocking(windows: Array, texts: Dictionary) -> void:
 
 func stop_blocking() -> void:
 	_native.stopBlocking()
+
+
+func set_daily_limit(minutes: int, texts: Dictionary) -> void:
+	if is_supported():
+		_native.setDailyLimit(minutes, JSON.stringify(texts))
+
+
+func used_minutes_today() -> int:
+	return _native.usedMinutesToday()
 
 
 func show_usage_report(texts: Dictionary) -> void:

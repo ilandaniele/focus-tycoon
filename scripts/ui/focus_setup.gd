@@ -27,6 +27,7 @@ func _ready() -> void:
 	scroll.add_child(column)
 	_pomodoro = _build_choice(column, "focus.pomodoro", _pomodoro_options(), _matching_pomodoro(), _apply_pomodoro)
 	_build_duration(UIKit.card(column))
+	column.add_child(AppBlockCard.new())
 	_build_choice(column, "focus.mode", _mode_options(), _mode, _set_mode)
 	_cycle_chips = _build_choice(column, "focus.cycles", _numbered(1, _focus_cfg["max_cycles"]), _cycles, _set_cycles)
 	_break_chips = _build_choice(column, "focus.break", _break_options(), _break_min, _set_break)

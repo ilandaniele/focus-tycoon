@@ -5,7 +5,11 @@ const MIX_RATE := 11025
 const SFX_RATE := 22050
 const AMBIENT_IDS: Array[String] = ["rain", "forest", "brown", "cafe", "library", "ocean", "stream", "fireplace", "thunder", "wind", "night", "train", "white"]
 const PREMIUM_AMBIENT_IDS: Array[String] = ["ocean", "stream", "fireplace", "thunder", "wind", "night", "train", "white"]
-const SFX_IDS: Array[String] = ["bell", "pop", "cue_inhale", "cue_exhale", "cue_hold"]
+const SFX_IDS: Array[String] = ["bell", "pop", "cue_inhale", "cue_exhale", "cue_hold", "coin", "fanfare"]
+const COIN_NOTES: Array[float] = [987.77, 1318.51]
+const FANFARE_NOTES: Array[float] = [523.25, 659.25, 783.99, 1046.5]
+const COIN_STEP_S := 0.07
+const FANFARE_STEP_S := 0.12
 const CUE_FREQUENCIES := {"cue_inhale": 523.25, "cue_exhale": 392.0, "cue_hold": 440.0}
 const PHASE_CUES := {"inhale": "cue_inhale", "exhale": "cue_exhale", "hold": "cue_hold", "retain": "cue_hold"}
 const RAIL_GAPS_S: Array[float] = [0.14, 1.45]
@@ -127,6 +131,10 @@ static func playable_ambient(id: String, has_premium: bool) -> String:
 static func sfx(id: String) -> AudioStreamWAV:
 	if id == "pop":
 		return _render(0.18, _pop_sample)
+	if id == "coin":
+		return _render(0.45, _notes_sample.bind(COIN_NOTES, COIN_STEP_S))
+	if id == "fanfare":
+		return _render(1.2, _notes_sample.bind(FANFARE_NOTES, FANFARE_STEP_S))
 	if CUE_FREQUENCIES.has(id):
 		return _render(0.6, _cue_sample.bind(float(CUE_FREQUENCIES[id])))
 	return _render(1.8, _bell_sample)
@@ -139,6 +147,15 @@ static func cue_for(phase_name: String) -> String:
 static func _cue_sample(time: float, frequency: float) -> float:
 	var tone := sin(TAU * frequency * time) + 0.25 * sin(TAU * frequency * 2.0 * time)
 	return tone * minf(1.0, time * 60.0) * exp(-time * 6.0) * 0.3
+
+
+static func _notes_sample(time: float, notes: Array[float], step_s: float) -> float:
+	var sample := 0.0
+	for index in notes.size():
+		var note_time := time - index * step_s
+		if note_time > 0.0:
+			sample += _cue_sample(note_time, notes[index])
+	return sample * 0.7
 
 
 static func _bell_sample(time: float) -> float:

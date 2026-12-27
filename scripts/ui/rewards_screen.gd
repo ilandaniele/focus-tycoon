@@ -87,5 +87,5 @@ func _claim() -> void:
 	var result := Economy.claim_gifts()
 	if result["ok"]:
 		UIKit.toast(self, UIKit.fmt("rewards.received", [UIKit.cost_text(result["reward"])]))
-		AudioService.play_sfx("bell")
+		Juice.celebrate(self)
 	_rebuild()

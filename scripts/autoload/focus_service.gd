@@ -18,6 +18,7 @@ func _ready() -> void:
 	_ui_timer.timeout.connect(_on_ui_tick)
 	add_child(_ui_timer)
 	_ui_timer.start()
+	sync_app_block.call_deferred()
 	GameState.state_loaded.connect(_on_state_loaded)
 	phase_changed.connect(sync_app_block.unbind(1))
 	tick_now.call_deferred()
@@ -154,6 +155,7 @@ func _platform_call(method: String, args: Array) -> void:
 func _on_state_loaded() -> void:
 	pending_summaries = []
 	tick_now.call_deferred()
+	sync_app_block.call_deferred()
 
 
 func _on_ui_tick() -> void:
