@@ -8,7 +8,7 @@ Dónde: Play Console › Supervisar y mejorar › Contenido de la app › Servic
 
 Video: `docs/store/app-blocker-demo.mp4` (1 min 38 s, grabado en el emulador con la app en inglés). Play pide un enlace, así que hay que subirlo a un lugar donde el revisor lo pueda abrir sin pedir acceso (por ejemplo, YouTube como "No listado").
 
-**Pendiente:** el video y lo enviado a Play describen solo el bloqueo durante el foco. Antes de subir la versión con límite diario hay que reenviar la declaración con este texto y grabar un video nuevo que muestre también el límite.
+**Pendiente:** lo enviado a Play describe solo el bloqueo durante el foco. Antes de subir la versión 8 hay que reenviar la declaración con este texto y el video nuevo.
 
 **Description of the functionality**
 
@@ -28,12 +28,13 @@ Video: `docs/store/app-blocker-demo.mp4` (1 min 38 s, grabado en el emulador con
 
 **What the video shows**
 
-> 1. Profile › Settings: the user turns on "Block during focus" and reads the in-app disclosure.
+> 1. Focus: the user opens the app blocking card and reads the in-app disclosure.
 > 2. The user grants Usage access and Display over other apps.
-> 3. The user chooses Chrome as the app to block.
-> 4. The user starts a focus session and the service notification appears.
-> 5. Opening Chrome shows the blocking notice; "Back to my park" returns to the game.
-> 6. The user ends the session and Chrome opens normally.
+> 3. The user chooses Chrome as the app to block and sets a daily limit.
+> 4. The service notification shows the minutes used today.
+> 5. When Chrome reaches the limit, the notice appears. "5 more minutes" lets the user continue; "Back to my park" returns to the game.
+> 6. The user turns on "Block during focus" and starts a session: opening Chrome shows the blocking notice.
+> 7. The user ends the session and turns the limit off: Chrome opens normally and the notification is gone.
 
 ## Apple: entitlement Family Controls (Distribution)
 

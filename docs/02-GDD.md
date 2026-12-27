@@ -144,6 +144,7 @@ Quitar un objeto devuelve 50 % de las monedas (no la naturaleza). Mover es grati
 Un animal se adopta dentro de un recinto de su bioma con capacidad libre. Los animales no se venden en MVP.
 
 ### Regalo inicial y objetivos
+- Cofre sorpresa: una vez por sesión de foco completada de 15 min o más. Común 70 % (5 a 10 c), raro 25 % (15 a 25 c + 2 a 3 n), épico 5 % (50 a 80 c + 6 a 10 n). Cada tercera sesión del día nunca es común. Nunca se vende. Valores en `data/rewards.json`.
 - Regalo inicial (tutorial, una vez, clave `starter_grant`): 300 c + 10 n. Alcanza para árbol + recinto pradera + conejo.
 - **Objetivos diarios:** 3 por día elegidos de forma determinista por fecha (semilla = `YYYYMMDD`) del pool:
   | id | Condición | Recompensa |
