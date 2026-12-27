@@ -54,3 +54,5 @@ Animal models, CC-BY 3.0 (attribution required, also shown in the app's Profile 
 `assets/fonts/Nunito.ttf` is the variable Nunito font from google/fonts, under the SIL Open Font License (`assets/fonts/OFL.txt`). `ThemeFactory` uses weight 600 for body text and 800 for titles and buttons.
 
 Objects, scenery and animals are saved cropped (`tools/blender/trim.py`): the horizontal centre and the bottom edge stay fixed, so pivots do not depend on the canvas. In `art_specs.json`, `flora` parts draw flowers from code (`tools/blender/flora.py`) and `arm` renders the 15 joined shapes of hedges and fences.
+
+`crown`, `palm` and `tube` parts (`tools/blender/foliage.py`) build leafy crowns, palm fronds and ribbed trunks or cacti from code. Visitors are rendered with magenta clothes; `shaders/outfit.gdshader` replaces the magenta with the colour in `self_modulate`, picked from `visitors.outfits` in `data/economy.json`.

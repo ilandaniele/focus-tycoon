@@ -2,6 +2,7 @@ class_name GroundCover
 extends Node2D
 
 const GAP := 4
+const DETAIL_KEYS: Array[String] = ["cover/water_hole", "cover/ice_hole"]
 
 static var _atlas: Texture2D
 static var _regions: Dictionary = {}
@@ -19,6 +20,8 @@ func refresh(layer: TileMapLayer, park: ParkModel, map: GroundMap) -> void:
 			for piece in Scenery.cover_pieces(cell, park.is_cell_unlocked(cell), _borders_path(map, cell)):
 				piece["at"] = layer.map_to_local(cell) + piece["offset"]
 				_pieces.append(piece)
+	for entry: Dictionary in park.objects.values():
+		_pieces.append_array(EnclosureView.details(layer, entry))
 	_pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["at"].y < b["at"].y)
 	queue_redraw()
 
@@ -41,7 +44,7 @@ static func _build_atlas() -> void:
 	var images: Dictionary = {}
 	var width := 0
 	var height := 0
-	for key in Scenery.cover_keys():
+	for key in Scenery.cover_keys() + DETAIL_KEYS:
 		var image := ArtRegistry.get_texture(key).get_image()
 		image.convert(Image.FORMAT_RGBA8)
 		images[key] = image

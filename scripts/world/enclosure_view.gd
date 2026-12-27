@@ -16,6 +16,15 @@ static func decor_cells(item_id: String, size: Vector2i) -> Array[Vector2i]:
 	return corners.slice(0, _decor(item_id).size())
 
 
+static func details(layer: TileMapLayer, entry: Dictionary) -> Array[Dictionary]:
+	var origin := layer.map_to_local(entry["cell"])
+	var found: Array[Dictionary] = []
+	for detail: Array in Config.item(entry["item_id"]).get("details", []):
+		var at := origin + 2.0 * (EDGE_X * float(detail[1]) + EDGE_Y * float(detail[2]))
+		found.append({"key": detail[0], "at": at, "tint": Color.WHITE})
+	return found
+
+
 static func _decor(item_id: String) -> Array:
 	return Config.item(item_id).get("decor", [])
 

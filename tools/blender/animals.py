@@ -3,6 +3,7 @@ import math
 import bpy
 from mathutils import Vector
 
+import colors
 import parts
 import proportions
 
@@ -68,6 +69,13 @@ def tint(factor: float) -> None:
         else:
             value = color.default_value
             color.default_value = (value[0] * factor, value[1] * factor, value[2] * factor, value[3])
+
+
+def dye(tones: dict) -> None:
+    for material in bpy.data.materials:
+        tone = tones.get(material.name.split(".")[0])
+        if tone is not None:
+            parts.principled(material).inputs["Base Color"].default_value = colors.linear(tone)
 
 
 def snowy() -> None:

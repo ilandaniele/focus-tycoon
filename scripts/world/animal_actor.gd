@@ -37,6 +37,7 @@ var _reduce_motion := false
 var _moves := "walk"
 var _rest_position := Vector2.ZERO
 var _strips: Dictionary = {}
+var _rest_tint := Color.WHITE
 var _move_tween: Tween
 var _bob_tween: Tween
 var _frame_tween: Tween
@@ -134,7 +135,7 @@ func _settle() -> void:
 	_sprite.position = _rest_position
 	_sprite.scale = _rest_scale
 	_sprite.rotation = 0.0
-	_sprite.self_modulate = Color.WHITE
+	_sprite.self_modulate = _rest_tint
 
 
 func greet() -> void:

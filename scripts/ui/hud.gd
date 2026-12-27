@@ -12,6 +12,7 @@ const NAV_ITEMS: Array[Dictionary] = [
 	{"id": "profile", "key": "hud.profile", "icon": "profile"},
 ]
 const SHORTCUTS: Array[Dictionary] = [
+	{"id": "objectives", "key": "hud.objectives", "icon": "goals"},
 	{"id": "rewards", "key": "hud.rewards", "icon": "gift"},
 	{"id": "shop", "key": "hud.shop", "icon": "shop"},
 ]
@@ -23,6 +24,7 @@ var _coins: PanelContainer
 var _nature: PanelContainer
 var _level: Label
 var _xp: ProgressBar
+var _objectives: ObjectivesCard
 var _nav: HBoxContainer
 var _placement: PlacementBar
 var _buttons: Dictionary = {}
@@ -34,7 +36,7 @@ func _ready() -> void:
 	_build()
 	I18n.locale_changed.connect(_build)
 	Economy.resources_changed.connect(_on_resources_changed)
-	Economy.objectives_changed.connect(_refresh_rewards)
+	Economy.objectives_changed.connect(_refresh_shortcuts)
 	Economy.level_up.connect(_on_level_up)
 	FocusService.started.connect(_refresh_focus_button)
 	FocusService.ticked.connect(_on_ticked)
@@ -63,7 +65,7 @@ func _build() -> void:
 	root.add_child(_margined(_build_bottom(), 20))
 	_on_resources_changed(GameState.ledger.balances)
 	_refresh_focus_button()
-	_refresh_rewards()
+	_refresh_shortcuts()
 
 
 func _build_top() -> VBoxContainer:
@@ -85,8 +87,9 @@ func _build_top() -> VBoxContainer:
 	_xp.step = 0.001
 	_xp.custom_minimum_size = Vector2(0, 14)
 	bar.add_child(_xp)
-	column.add_child(ObjectivesCard.new())
 	column.add_child(_build_shortcuts())
+	_objectives = ObjectivesCard.new()
+	column.add_child(_objectives)
 	return column
 
 
@@ -95,6 +98,7 @@ func _build_shortcuts() -> HBoxContainer:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for item in SHORTCUTS:
 		var button := UIKit.button(UIKit.t(item["key"]), _on_nav_pressed.bind(item["id"]))
+		button.clip_text = true
 		button.icon = UIKit.icon(item["icon"])
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.theme_type_variation = "ShortcutButton"
@@ -103,18 +107,21 @@ func _build_shortcuts() -> HBoxContainer:
 	return row
 
 
-func _refresh_rewards() -> void:
+func _refresh_shortcuts() -> void:
 	var pending: int = Economy.rewards()["pending"]
-	var button: Button = _buttons["rewards"]
-	button.text = UIKit.fmt("hud.rewards_ready", [pending]) if pending > 0 else UIKit.t("hud.rewards")
-	button.theme_type_variation = "PrimaryButton" if pending > 0 else "ShortcutButton"
+	var rewards_text := UIKit.fmt("hud.rewards_ready", [pending]) if pending > 0 else UIKit.t("hud.rewards")
+	_show_shortcut("rewards", rewards_text, pending > 0)
+	_show_shortcut("objectives", ObjectivesCard.summary(), ObjectivesCard.has_claimable())
+
+
+func _show_shortcut(id: String, text: String, ready: bool) -> void:
+	var button: Button = _buttons[id]
+	button.text = text
+	button.theme_type_variation = "ShortcutReadyButton" if ready else "ShortcutButton"
 
 
 func _photo_button() -> Button:
-	var button := UIKit.button("", photo_requested.emit, "SecondaryButton")
-	button.icon = UIKit.icon("camera")
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.tooltip_text = UIKit.t("photo.take")
+	var button := UIKit.icon_button("camera", UIKit.t("photo.take"), photo_requested.emit)
 	_buttons["photo"] = button
 	return button
 
@@ -126,6 +133,7 @@ func _build_bottom() -> VBoxContainer:
 	_placement.visible = false
 	_placement.confirmed.connect(_on_confirm_placement)
 	_placement.cancelled.connect(_on_cancel_placement)
+	_placement.mirrored.connect(_on_mirror_placement)
 	stack.add_child(_placement)
 	_nav = UIKit.hbox(10)
 	_nav.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -165,7 +173,10 @@ func _margined(child: Control, vertical: int) -> MarginContainer:
 
 
 func _on_nav_pressed(id: String) -> void:
-	open_requested.emit(id)
+	if id == "objectives":
+		_objectives.toggle()
+	else:
+		open_requested.emit(id)
 
 
 func _on_resources_changed(balances: Dictionary) -> void:
@@ -209,6 +220,7 @@ func _on_focus_finished(_record: Dictionary, _reward: Dictionary) -> void:
 func _on_placement_changed(active: bool, valid: bool) -> void:
 	_nav.visible = not active
 	_placement.visible = active
+	_placement.show_mirror(_world.can_mirror_placement())
 	_placement.set_valid(valid, _world.placement_hint(), _world.placement_confirm_key(), _world.placement_cancel_key())
 
 
@@ -216,6 +228,10 @@ func _on_confirm_placement() -> void:
 	var result: Dictionary = _world.confirm_placement()
 	if not result.get("ok", false):
 		UIKit.toast_error(self, result.get("error", "invalid_cell"))
+
+
+func _on_mirror_placement() -> void:
+	_world.mirror_placement()
 
 
 func _on_cancel_placement() -> void:

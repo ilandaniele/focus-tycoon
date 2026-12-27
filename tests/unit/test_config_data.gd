@@ -139,3 +139,15 @@ func test_species_by_unlock_sorts_by_level_then_cost() -> void:
 		var previous: Dictionary = ordered[index - 1]
 		var current: Dictionary = ordered[index]
 		assert_true(previous["unlock_level"] < current["unlock_level"] or (previous["unlock_level"] == current["unlock_level"] and previous["cost"]["coins"] <= current["cost"]["coins"]))
+
+
+func test_enclosure_pieces_have_art_and_leave_room_to_walk() -> void:
+	for item: Dictionary in Config.items_in("enclosure"):
+		var keys: Array = item["decor"].map(func(id: String) -> String: return ArtRegistry.item_key(id))
+		keys.append_array(item["details"].map(func(detail: Array) -> String: return detail[0]))
+		assert_true(keys.size() >= 3, item["id"])
+		assert_true(item["decor"].size() <= 3, item["id"])
+		for detail: Array in item["details"]:
+			assert_true((Scenery.cover_keys() + GroundCover.DETAIL_KEYS).has(detail[0]), detail[0])
+		for key: String in keys:
+			assert_true(ResourceLoader.exists("res://assets/%s.png" % key), key)

@@ -71,6 +71,7 @@ def render_actor(stage: dict, key: str, spec: dict) -> None:
         look = stage["animal_look"]
         animals.soften(look["subdivision"], look["sheen"])
     animals.tint(spec.get("tint", 1.0))
+    animals.dye(spec.get("dye", {}))
     if spec.get("snowy", False):
         animals.snowy()
     iso_scene.frame(stage, canvas, anchor)

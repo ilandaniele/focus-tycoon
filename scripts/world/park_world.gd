@@ -77,6 +77,14 @@ func placement_hint() -> String:
 	return UIKit.fmt("build.shape_hint", [int(ParkService.cell_cost_of(_placement.uid).get("coins", 0))])
 
 
+func can_mirror_placement() -> bool:
+	return _placement.can_mirror()
+
+
+func mirror_placement() -> void:
+	_placement.mirror()
+
+
 func placement_cancel_key() -> String:
 	return "build.done" if _placement.painted else "ui.cancel"
 
@@ -155,9 +163,9 @@ func rebuild() -> void:
 
 func _commit_placement() -> Dictionary:
 	if _placement.mode == PlacementController.Mode.MOVE:
-		var moved := ParkService.move_object(_placement.uid, _placement.cell)
+		var moved := ParkService.move_object(_placement.uid, _placement.cell, _placement.flipped)
 		return {"ok": moved, "error": "" if moved else "invalid_cell", "uid": _placement.uid}
-	return ParkService.buy_and_place(_placement.item_id, _placement.cell)
+	return ParkService.buy_and_place(_placement.item_id, _placement.cell, _placement.flipped)
 
 
 func _paint_ground() -> void:
@@ -267,6 +275,8 @@ func _on_object_moved(uid: String) -> void:
 	if not _objects.has(uid):
 		return
 	_objects[uid].place(_ground, GameState.park.objects[uid]["cell"])
+	if _objects[uid] is PlacedObject:
+		_objects[uid].flip_h = GameState.park.is_flipped(uid)
 	_refresh_actor_points(uid)
 
 

@@ -10,6 +10,7 @@ func setup(layer: TileMapLayer, entry: Dictionary) -> void:
 	size = entry["size"]
 	centered = false
 	show_art(ArtRegistry.item_key(entry["item_id"]))
+	flip_h = entry.get("flipped", false)
 	place(layer, entry["cell"])
 
 

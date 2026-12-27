@@ -9,7 +9,7 @@ signal animal_renamed(uid: String)
 signal park_expanded(size: int)
 
 
-func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
+func buy_and_place(item_id: String, cell: Vector2i, flipped: bool = false) -> Dictionary:
 	var item := Config.item(item_id)
 	if item.is_empty():
 		return _fail("invalid_item")
@@ -27,6 +27,7 @@ func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
 		return _fail("insufficient_funds")
 	var uid := GameState.new_uid("o")
 	GameState.park.place(uid, item_id, size, cell)
+	GameState.park.set_flipped(uid, flipped)
 	_count_placement()
 	Economy.spend("buy:" + uid, item["cost"], "buy:" + item_id)
 	if _grows(item):
@@ -35,9 +36,10 @@ func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
 	return {"ok": true, "error": "", "uid": uid}
 
 
-func move_object(uid: String, cell: Vector2i) -> bool:
+func move_object(uid: String, cell: Vector2i, flipped: bool = false) -> bool:
 	if not GameState.park.move(uid, cell):
 		return false
+	GameState.park.set_flipped(uid, flipped)
 	GameState.mark_dirty()
 	object_moved.emit(uid)
 	return true

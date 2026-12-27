@@ -77,3 +77,25 @@ func test_flowers_get_a_bed_that_follows_them() -> void:
 	assert_true(paths.get_cell_source_id(Vector2i(12, 12)) != -1)
 	ParkService.remove_object(uid)
 	assert_eq(paths.get_cell_source_id(Vector2i(12, 12)), -1)
+
+
+func test_mirroring_is_kept_when_placing_and_when_moving() -> void:
+	_fund(500)
+	_world.begin_placement("bench")
+	assert_true(_world.can_mirror_placement())
+	_world.mirror_placement()
+	var uid: String = _world.confirm_placement()["uid"]
+	assert_true(GameState.park.is_flipped(uid))
+	_world.begin_move(uid)
+	_world.confirm_placement()
+	assert_true(GameState.park.is_flipped(uid))
+	_world.begin_move(uid)
+	_world.mirror_placement()
+	_world.confirm_placement()
+	assert_false(GameState.park.is_flipped(uid))
+
+
+func test_paths_hedges_and_enclosures_cannot_be_mirrored() -> void:
+	for item_id in ["path_dirt", "hedge", "enclosure_meadow"]:
+		_world.begin_placement(item_id)
+		assert_false(_world.can_mirror_placement(), item_id)

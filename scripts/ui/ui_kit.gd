@@ -68,6 +68,14 @@ static func button(text: String, on_press: Callable, variation: String = "") -> 
 	return node
 
 
+static func icon_button(icon_name: String, hint: String, on_press: Callable) -> Button:
+	var node := button("", on_press, "SecondaryButton")
+	node.icon = icon(icon_name)
+	node.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	node.tooltip_text = hint
+	return node
+
+
 static func add_press_feedback(node: BaseButton) -> void:
 	node.resized.connect(func() -> void: node.pivot_offset = node.size / 2.0)
 	node.button_down.connect(_tween_scale.bind(node, PRESS_SCALE))

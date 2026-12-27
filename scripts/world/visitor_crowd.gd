@@ -21,8 +21,9 @@ func refresh(entities: Node2D, ground: TileMapLayer, park: ParkModel) -> void:
 	for visitor in _visitors:
 		visitor.set_routes(cells, views, spawns)
 	var variants: Array = tuning["variants"]
+	var outfits: Array = tuning["outfits"]
 	while _visitors.size() < count:
 		var visitor: VisitorActor = VISITOR_SCENE.instantiate()
 		entities.add_child(visitor)
-		visitor.setup_visitor(variants.pick_random(), ground, cells, views, spawns)
+		visitor.setup_visitor(variants.pick_random(), Color.html(outfits[_visitors.size() % outfits.size()]), ground, cells, views, spawns)
 		_visitors.append(visitor)

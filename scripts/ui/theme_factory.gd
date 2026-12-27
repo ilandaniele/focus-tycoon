@@ -80,19 +80,21 @@ static func _style_buttons(theme: Theme, scale: float) -> void:
 	_button_variant(theme, "Button", SAND_DARK, SAND_DARK, RADIUS)
 	_button_variant(theme, "NavButton", CREAM, CREAM, RADIUS)
 	_button_variant(theme, "ShortcutButton", CREAM, CREAM, RADIUS)
+	_button_variant(theme, "ShortcutReadyButton", CORAL, CORAL, RADIUS)
 	_button_variant(theme, "PrimaryButton", CORAL, CORAL, RADIUS)
 	_button_variant(theme, "SecondaryButton", MINT, MINT, RADIUS)
 	_button_variant(theme, "ChipButton", SAND_DARK, MINT, RADIUS)
 	_button_variant(theme, "FocusButton", CORAL, CORAL, 90)
-	_compact_nav_button(theme)
+	for type_name in ["NavButton", "ShortcutButton", "ShortcutReadyButton"]:
+		_compact_button(theme, type_name)
 	_segment_button(theme)
 	_filter_chip(theme, scale)
 
 
-static func _compact_nav_button(theme: Theme) -> void:
-	theme.set_font_size("font_size", "NavButton", roundi(BASE_FONT * NAV_FONT_RATIO))
+static func _compact_button(theme: Theme, type_name: String) -> void:
+	theme.set_font_size("font_size", type_name, roundi(BASE_FONT * NAV_FONT_RATIO))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var box: StyleBoxFlat = theme.get_stylebox(state, "NavButton")
+		var box: StyleBoxFlat = theme.get_stylebox(state, type_name)
 		box.content_margin_left = 4
 		box.content_margin_right = 4
 

@@ -156,3 +156,14 @@ func test_animal_name_survives_roundtrip() -> void:
 	park.rename_animal("a_1", "Pelusa")
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(park.to_dict()))
 	assert_eq(ParkModel.from_dict(saved).animal_name("a_1"), "Pelusa")
+
+
+func test_flipped_objects_survive_a_save_and_go_back() -> void:
+	var park := ParkModel.new(24, 24)
+	park.place("o_1", "bench", Vector2i.ONE, Vector2i(3, 3))
+	assert_false(park.is_flipped("o_1"))
+	park.set_flipped("o_1", true)
+	var loaded := ParkModel.from_dict(park.to_dict())
+	assert_true(loaded.is_flipped("o_1"))
+	loaded.set_flipped("o_1", false)
+	assert_false(loaded.to_dict()["objects"]["o_1"].has("flipped"))

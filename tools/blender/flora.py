@@ -1,6 +1,8 @@
 import math
 import random
 
+import colors
+
 STEM = "5E9E4C"
 LEAF = "4E9A4F"
 PETALS = 8
@@ -77,7 +79,7 @@ def _ball(middle, radius, color, bud, rng, buds: int = GLOBE_BUDS) -> list:
         ring = math.sqrt(max(0.0, 1.0 - lift * lift))
         angle = index * GOLDEN_ANGLE + rng.uniform(-0.2, 0.2)
         spot = [middle[0] + math.cos(angle) * ring * radius * 0.8, middle[1] + lift * radius * 0.8, middle[2] + math.sin(angle) * ring * radius * 0.8]
-        pieces.append(_blob(spot, radius * bud, _shade(color, rng.uniform(0.9, 1.08))))
+        pieces.append(_blob(spot, radius * bud, colors.shade(color, rng.uniform(0.9, 1.08))))
     return pieces
 
 
@@ -91,7 +93,7 @@ def _blades(at, height, rng) -> list:
         angle = math.tau * index / 4 + rng.uniform(-0.5, 0.5)
         reach = 0.05
         spot = [at[0] + math.cos(angle) * reach, height * 0.45, at[1] + math.sin(angle) * reach]
-        pieces.append(_blob(spot, height * 0.5, _shade(LEAF, rng.uniform(0.92, 1.2)), [0.22, 1.0, 0.22]))
+        pieces.append(_blob(spot, height * 0.5, colors.shade(LEAF, rng.uniform(0.92, 1.2)), [0.22, 1.0, 0.22]))
     return pieces
 
 
@@ -100,10 +102,6 @@ def _blob(spot, radius, color, stretch=None) -> dict:
     if stretch is not None:
         piece["s"] = stretch
     return piece
-
-
-def _shade(color: str, factor: float) -> str:
-    return "".join("%02X" % min(255, round(int(color[i:i + 2], 16) * factor)) for i in (0, 2, 4))
 
 
 STYLES = {"daisy": _daisy, "spike": _spike, "globe": _globe, "shrub": _shrub, "rosette": _rosette}
