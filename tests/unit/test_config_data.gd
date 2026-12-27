@@ -151,3 +151,9 @@ func test_enclosure_pieces_have_art_and_leave_room_to_walk() -> void:
 			assert_true((Scenery.cover_keys() + GroundCover.DETAIL_KEYS).has(detail[0]), detail[0])
 		for key: String in keys:
 			assert_true(ResourceLoader.exists("res://assets/%s.png" % key), key)
+
+
+func test_every_enclosure_has_an_animal_to_adopt_when_it_unlocks() -> void:
+	for item: Dictionary in Config.items_in("enclosure"):
+		var levels := Config.species.values().filter(func(s: Dictionary) -> bool: return s["biome"] == item["biome"]).map(func(s: Dictionary) -> int: return int(s["unlock_level"]))
+		assert_true(levels.min() <= int(item["unlock_level"]), item["id"])

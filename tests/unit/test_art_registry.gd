@@ -112,3 +112,11 @@ func test_every_ui_svg_has_rendered_png() -> void:
 		if file_name.get_extension() == "svg":
 			var png := "res://assets/ui/%s.png" % file_name.get_basename()
 			assert_true(FileAccess.file_exists(png), "run tools/render_art.gd for " + file_name)
+
+
+func test_thumbnails_are_small_and_do_not_load_the_full_art() -> void:
+	ArtRegistry._cache.clear()
+	for thumbnail in [ArtRegistry.item_thumbnail("jungle_giant"), ArtRegistry.species_thumbnail("elephant")]:
+		assert_true(maxi(thumbnail.get_width(), thumbnail.get_height()) <= ArtRegistry.THUMBNAIL_SIDE)
+	assert_false(ArtRegistry._cache.has("objects/jungle_giant"))
+	assert_false(ArtRegistry._cache.has("animals/elephant"))

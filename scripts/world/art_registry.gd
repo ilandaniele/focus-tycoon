@@ -3,6 +3,7 @@ extends RefCounted
 
 const ASSET_DIR := "res://assets/"
 const ASSET_SCALE := 2
+const THUMBNAIL_SIDE := 192
 const OBJECT_CANVAS := {
 	Vector2i(1, 1): Vector2i(128, 160),
 	Vector2i(2, 2): Vector2i(256, 256),
@@ -28,10 +29,22 @@ static func get_texture(key: String) -> Texture2D:
 	return _cache[key]
 
 static func item_thumbnail(item_id: String) -> Texture2D:
-	var key := "thumbnail/" + item_id
+	return _thumbnail(item_key(item_id))
+
+static func species_thumbnail(species_id: String) -> Texture2D:
+	return _thumbnail("animals/" + species_id)
+
+static func _thumbnail(art_key: String) -> Texture2D:
+	var key := "thumbnail/" + art_key
 	if not _cache.has(key):
-		var image := get_texture(item_key(item_id)).get_image()
-		_cache[key] = ImageTexture.create_from_image(image.get_region(image.get_used_rect()))
+		var image := _load_image(art_key)
+		if image == null:
+			image = get_texture(art_key).get_image()
+		image = image.get_region(image.get_used_rect())
+		var shrink := float(THUMBNAIL_SIDE) / maxi(image.get_width(), image.get_height())
+		if shrink < 1.0:
+			image.resize(maxi(1, roundi(image.get_width() * shrink)), maxi(1, roundi(image.get_height() * shrink)), Image.INTERPOLATE_LANCZOS)
+		_cache[key] = ImageTexture.create_from_image(image)
 	return _cache[key]
 
 static func item_key(item_id: String) -> String:
@@ -65,13 +78,16 @@ static func animation(art_key: String, anim: String) -> Texture2D:
 	return _cache[key]
 
 static func _load_asset(key: String) -> Texture2D:
-	var path := "%s%s.png" % [ASSET_DIR, key]
-	if not ResourceLoader.exists(path):
+	var image := _load_image(key)
+	if image == null:
 		return null
-	var image := (load(path) as Texture2D).get_image()
 	var texture := ImageTexture.create_from_image(image)
 	texture.set_size_override(image.get_size() / ASSET_SCALE)
 	return texture
+
+static func _load_image(key: String) -> Image:
+	var path := "%s%s.png" % [ASSET_DIR, key]
+	return (load(path) as Texture2D).get_image() if ResourceLoader.exists(path) else null
 
 static func _generate(key: String) -> Texture2D:
 	var parts := key.split("/", true, 1)

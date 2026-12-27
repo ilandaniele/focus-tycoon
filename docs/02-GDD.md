@@ -136,10 +136,10 @@ Quitar un objeto devuelve 50 % de las monedas (no la naturaleza). Mover es grati
 | penguin | ice | 120 c + 25 n | 2 | Bamboleo lento |
 | beaver | meadow | 150 c + 30 n | 3 | Cola plana, tranquilo |
 | koala | forest | 250 c + 50 n | 5 | Dormilón, paso lento |
-| elephant | savanna | 600 c + 120 n | 7 | Grande, paso lento |
+| elephant | savanna | 950 c + 180 n | 10 | Grande, paso lento |
 | seal | ice | 200 c + 40 n | 4 | Se desliza, paso pesado |
 | fox | forest | 320 c + 65 n | 6 | Cola con punta blanca, ágil |
-| zebra | savanna | 800 c + 150 n | 9 | Rayada, trote medio |
+| zebra | savanna | 700 c + 135 n | 8 | Rayada, trote medio |
 
 Un animal se adopta dentro de un recinto de su bioma con capacidad libre. Los animales no se venden en MVP.
 
@@ -195,6 +195,7 @@ Sin voz grabada en MVP; la guía es visual (círculo que se expande/contrae) + v
 
 ## Audio
 - Buses: `Master` → `Music`, `Ambient`, `SFX`; volúmenes independientes en Perfil.
+- Música del parque: `assets/audio/park_music.ogg`, pieza original en loop (50 s) generada con `tools/audio/park_music.py`. Suena en el parque y se detiene durante el foco y la meditación.
 - Ambientes MVP generados por síntesis (`AudioStreamGenerator`): ruido marrón, lluvia (ruido filtrado con gotas), bosque (ruido rosa + pájaros sintéticos simples). Archivos reales los reemplazan luego con el mismo id.
 - Campana suave al terminar sesión (síntesis), configurable.
 

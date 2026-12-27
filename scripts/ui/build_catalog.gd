@@ -77,7 +77,7 @@ func _fill_build(column: VBoxContainer) -> void:
 			reason = UIKit.t("error.premium_required" if item["premium"] else "error.pack_required")
 		elif Config.gift_number(item) > gifts_reached:
 			reason = UIKit.fmt("rewards.gift", [Config.gift_number(item)])
-		CatalogCard.add(column, UIKit.t("item." + id), _item_detail(item), item["cost"], int(item["unlock_level"]), _choose_item.bind(id), reason, ArtRegistry.get_texture(ArtRegistry.item_key(id)))
+		CatalogCard.add(column, UIKit.t("item." + id), _item_detail(item), item["cost"], int(item["unlock_level"]), _choose_item.bind(id), reason, ArtRegistry.item_thumbnail(id))
 
 
 func _item_detail(item: Dictionary) -> String:
@@ -95,7 +95,7 @@ func _fill_animals(column: VBoxContainer) -> void:
 		if ParkService.enclosures_for(id).is_empty():
 			reason = UIKit.t("error.no_enclosure")
 		var detail := UIKit.t("biome." + str(species["biome"]))
-		CatalogCard.add(column, UIKit.t("species." + id), detail, species["cost"], int(species["unlock_level"]), _choose_species.bind(id), reason, ArtRegistry.get_texture("animals/" + id))
+		CatalogCard.add(column, UIKit.t("species." + id), detail, species["cost"], int(species["unlock_level"]), _choose_species.bind(id), reason, ArtRegistry.species_thumbnail(id))
 
 
 func _fill_park(column: VBoxContainer) -> void:

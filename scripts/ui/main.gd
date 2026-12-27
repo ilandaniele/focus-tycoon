@@ -207,9 +207,8 @@ func _flush_summaries() -> void:
 
 
 func _resume_ambient() -> void:
-	var ambient: String = GameState.settings.get("ambient_id", "none")
-	if FocusService.is_active() and ambient != "none":
-		AudioService.play_ambient(ambient)
+	if FocusService.is_active():
+		AudioService.play_ambient(GameState.settings.get("ambient_id", "none"))
 
 
 func _enqueue_modal(builder: Callable) -> void:

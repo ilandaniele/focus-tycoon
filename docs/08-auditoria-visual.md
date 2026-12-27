@@ -6,6 +6,13 @@ Diagnóstico inicial. Prioridad: teléfono.
 
 **Avance (2026-12-27):** hechos M3, M4, M10, M12, M13, B1 y B4. Parque lleno: 321 dibujos, 663 con zoom 0,5 y 203 MB de texturas. Quedan B2, B3, B5 y B6, y bajar texturas a 150 MB.
 
+**Cierre (2026-12-27):** todos los puntos resueltos o decididos.
+- B2: música propia en el parque (`tools/audio/park_music.py`), en pausa durante el foco y la meditación.
+- B5 y B6: elefante al nivel 10 (950 monedas), buitre al 7, cebra al 8, mapache al 4 y dos animales en el nivel 1. Un test comprueba que cada recinto tenga un animal disponible cuando se desbloquea.
+- B3: sin mipmaps. La captura con zoom 0,5 a 1080 px se ve nítida y sumarían un 33 % de memoria. Revisar si en un teléfono real de baja resolución se nota brillo.
+- Memoria: el catálogo cargaba cada dibujo completo más una copia. Con miniaturas de 192 px, recorrerlo entero deja 80 MB en vez de 129. Zoo armado: 111 MB, dentro del objetivo de 150. El benchmark con las 75 especies a la vez sigue en 203 MB.
+- Benchmark con zoom 0,5 limitado a 60 fps en esta PC: mediana 16,7 ms, máximo 17 ms.
+
 **Cómo se midió.** Godot 4.7.2, build de desarrollo, renderer Compatibility, 1080x2160, RTX 5070 Ti Laptop. Tres parques: vacío, zoo armado a mano (24x24) y benchmark (150 objetos, 75 especies). La GPU de escritorio sirve para comparar entre sí, no para predecir fps en un teléfono. **Sin verificar:** fps, batería y temperatura en un teléfono real.
 
 ## 1. Números

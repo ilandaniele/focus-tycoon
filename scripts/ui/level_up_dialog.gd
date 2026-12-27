@@ -34,7 +34,7 @@ static func _cell(id: String) -> VBoxContainer:
 	var is_species := Config.species.has(id)
 	var cell := UIKit.vbox(2)
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cell.add_child(UIKit.picture(ArtRegistry.get_texture("animals/" + id) if is_species else ArtRegistry.item_thumbnail(id), PICTURE_SIZE))
+	cell.add_child(UIKit.picture(ArtRegistry.species_thumbnail(id) if is_species else ArtRegistry.item_thumbnail(id), PICTURE_SIZE))
 	var caption := UIKit.label(UIKit.t(("species." if is_species else "item.") + id), "MutedLabel", true)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cell.add_child(caption)
