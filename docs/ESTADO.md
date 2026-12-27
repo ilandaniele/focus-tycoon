@@ -58,7 +58,7 @@
 - [x] 6.41 Terreno y animales (2026-12-26): el suelo pasa a un solo shader (`ground.gdshader`, `GroundMap`, `GroundView`) con pasto pintado, bordes orgánicos, adoquín, tierra, tablones, pisos por bioma, agua animada, acantilado con textura y plantitas sueltas (`GroundCover`). Animales: campo `moves` en `species.json` (`walk`, `hop`, `swim`, `fly`), línea de agua (`swimmer.gdshader`), gestos en reposo (`AnimalGestures`), toque con corazón y etiqueta (`AnimalTag`), insectos unas 2,5 veces más grandes y búho nival propio. Parque lleno: 290 dibujos (zoom 1), 615 (zoom 0,5), 191 MB de texturas y 0,23 ms de GPU (antes 328, 720, 166 MB y 0,19 ms). Falta: medir en un teléfono real
 
 ## Verificación actual
-- `godot --path . --headless -s res://tests/run_tests.gd`: 351 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
+- `godot --path . --headless -s res://tests/run_tests.gd`: 390 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
 - `cd server && npm run typecheck && npm test`: 53 tests, 0 fallos.
 - `godot --path . --headless --quit-after 120`: 0 `SCRIPT ERROR`.
 
@@ -75,7 +75,7 @@
 - `project.godot` activa `import_etc2_astc` (requerido por Android).
 - Toolchain local: JDK 17 (Microsoft OpenJDK), Android SDK en `%LOCALAPPDATA%/Android/Sdk` (platform-tools, build-tools 36.1.0, android-36), templates 4.7.2, keystore debug en `%APPDATA%/Godot/keystores/debug.keystore`.
 - Gradle build activo; `android/` se genera con `--install-android-build-template` y está en `.gitignore`.
-- Versión actual 0.2.1. versionCode 6: prueba cerrada (en revisión desde el 2026-12-25; publicada, la 3), con `closed_test` (`build/android/focus-tycoon-release.aab`). versionCode 5: canal interno para probar compras, con crecimiento de plantas y animales, exportado con `custom_features` vacío (`build/android/focus-tycoon-purchases.aab`, 44 MB). El preset conserva `closed_test`. Subir `versionCode` en `export_presets.cfg` antes de cada subida a Play. Godot puede quedar colgado al terminar el export: vale cuando el log dice `[ DONE ] export`.
+- Versión actual 0.2.1. versionCode 7: compilada el 2026-12-27 con `closed_test` (`build/android/focus-tycoon-release.aab`, 48 MB), sin subir a Play; notas en `docs/store/novedades-v7.md`. Actualización desde la 3 probada en el emulador `focus_test` con partida guardada. versionCode 6: prueba cerrada (en revisión desde el 2026-12-25; publicada, la 3), con `closed_test` (`build/android/focus-tycoon-release-v6.aab`). versionCode 5: canal interno para probar compras, con crecimiento de plantas y animales, exportado con `custom_features` vacío (`build/android/focus-tycoon-purchases.aab`, 44 MB). El preset conserva `closed_test`. Subir `versionCode` en `export_presets.cfg` antes de cada subida a Play. Godot puede quedar colgado al terminar el export: vale cuando el log dice `[ DONE ] export`.
 - Keystore de release: `~/.focus-tycoon/release.keystore` (alias `focustycoon`) y `~/.focus-tycoon/release.env`. **Hacer backup**: perderla impide actualizar la app en Play.
 
 ## Export Web
