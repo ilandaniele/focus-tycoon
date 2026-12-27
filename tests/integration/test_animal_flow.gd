@@ -54,3 +54,20 @@ func test_every_species_moves_in_a_known_way() -> void:
 		var moves: String = species.get("moves", "walk")
 		assert_true(AnimalGestures.BY_MOVES.has(moves), species["id"])
 		assert_eq(moves == "swim", species["biome"] == "water", species["id"])
+
+
+func test_the_tag_of_an_animal_from_an_old_save_shows_only_its_name() -> void:
+	var rabbit := _adopt("rabbit", "enclosure_meadow")
+	var uid: String = GameState.park.animals.keys().back()
+	assert_eq(_tag_lines(rabbit, uid).size(), 2)
+	GameState.park.animals[uid].erase("start_xp")
+	assert_eq(_tag_lines(rabbit, uid), [AnimalNameDialog.label_for(uid)])
+
+
+func _tag_lines(actor: AnimalActor, uid: String) -> Array:
+	var host := Control.new()
+	Engine.get_main_loop().root.add_child(host)
+	var tag := AnimalTag.open(host, actor, uid)
+	var lines := tag.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	host.free()
+	return lines

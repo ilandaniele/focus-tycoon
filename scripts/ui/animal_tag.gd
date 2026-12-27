@@ -17,7 +17,8 @@ static func open(parent: Control, actor: AnimalActor, uid: String) -> AnimalTag:
 	var column := UIKit.vbox(0)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_centered(AnimalNameDialog.label_for(uid)))
-	column.add_child(_centered(UIKit.t("growth.%s.%d" % [growth["kind"], growth["stage"]]), "MutedLabel"))
+	if not growth.is_empty():
+		column.add_child(_centered(UIKit.t("growth.%s.%d" % [growth["kind"], growth["stage"]]), "MutedLabel"))
 	tag.add_child(column)
 	parent.add_child(tag)
 	return tag
