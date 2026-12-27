@@ -8,6 +8,7 @@ import java.util.Calendar
 class UsageTracker(context: Context) {
     private val usage = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
     private val totals = HashMap<String, Long>()
+    private val resumed = LinkedHashMap<String, String>()
     private var dayStartMs = 0L
     private var lastQueryMs = 0L
     private var foregroundSinceMs = 0L
@@ -38,12 +39,32 @@ class UsageTracker(context: Context) {
             events.getNextEvent(event)
             @Suppress("DEPRECATION")
             when (event.eventType) {
-                UsageEvents.Event.MOVE_TO_FOREGROUND -> switchTo(event.packageName, event.timeStamp)
-                UsageEvents.Event.SCREEN_NON_INTERACTIVE, UsageEvents.Event.DEVICE_SHUTDOWN -> switchTo(null, event.timeStamp)
+                UsageEvents.Event.MOVE_TO_FOREGROUND -> onResumed(event)
+                UsageEvents.Event.MOVE_TO_BACKGROUND -> onPaused(event)
+                UsageEvents.Event.SCREEN_NON_INTERACTIVE, UsageEvents.Event.DEVICE_SHUTDOWN -> {
+                    resumed.clear()
+                    switchTo(null, event.timeStamp)
+                }
             }
         }
         lastQueryMs = nowMs
     }
+
+    private fun onResumed(event: UsageEvents.Event) {
+        val activity = activityKey(event)
+        resumed.remove(activity)
+        resumed[activity] = event.packageName
+        switchTo(event.packageName, event.timeStamp)
+    }
+
+    // Touching the home gesture bar resumes and pauses the launcher without resuming the app below it again.
+    private fun onPaused(event: UsageEvents.Event) {
+        resumed.remove(activityKey(event)) ?: return
+        val stillVisible = resumed.values.lastOrNull() ?: return
+        if (stillVisible != foregroundApp) switchTo(stillVisible, event.timeStamp)
+    }
+
+    private fun activityKey(event: UsageEvents.Event) = "${event.packageName}/${event.className}"
 
     private fun switchTo(packageName: String?, atMs: Long) {
         credit(atMs)
