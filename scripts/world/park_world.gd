@@ -2,6 +2,7 @@ class_name ParkWorld
 extends Node2D
 
 signal object_tapped(uid: String)
+signal animal_tapped(uid: String, actor: AnimalActor)
 signal placement_changed(active: bool, valid: bool)
 signal tap_resolved(result: Dictionary)
 
@@ -15,7 +16,9 @@ var _crowd := VisitorCrowd.new()
 
 @onready var _island_edge: IslandEdge = $IslandEdge
 @onready var _ground: TileMapLayer = $Ground
-@onready var _paths: TileMapLayer = $Paths
+@onready var _ground_view: GroundView = $GroundView
+@onready var _beds: TileMapLayer = $Beds
+@onready var _cover: GroundCover = $GroundCover
 @onready var _grid_overlay: Node2D = $GridOverlay
 @onready var _entities: Node2D = $Entities
 @onready var _wild_props: WildProps = $Entities/WildProps
@@ -25,9 +28,9 @@ var _crowd := VisitorCrowd.new()
 
 
 func _ready() -> void:
-	var tile_set := GroundTiles.build()
-	_ground.tile_set = tile_set
-	_paths.tile_set = tile_set
+	_ground.tile_set = IsoGrid.tile_set()
+	_beds.tile_set = BedTiles.build()
+	_beds.scale = Vector2.ONE / ArtRegistry.ASSET_SCALE
 	_placement.setup(_ground, _ghost, _grid_overlay)
 	_placement.changed.connect(placement_changed.emit)
 	_camera.tapped.connect(_on_tapped)
@@ -138,7 +141,7 @@ func rebuild() -> void:
 	_shown_scales.clear()
 	_crowd.forget()
 	_paint_ground()
-	_refresh_paths()
+	_refresh_ground()
 	for uid: String in park.objects:
 		if not ArtRegistry.is_path(park.objects[uid]["item_id"]):
 			_spawn_object(uid)
@@ -158,26 +161,19 @@ func _commit_placement() -> Dictionary:
 
 
 func _paint_ground() -> void:
+	_wild_props.paint(_ground, GameState.park)
+	_island_edge.setup(_ground, GameState.park.map_size)
+
+
+func _refresh_ground() -> void:
 	var park := GameState.park
-	for x in park.map_size:
-		for y in park.map_size:
-			var cell := Vector2i(x, y)
-			GroundTiles.paint(_ground, cell, Scenery.ground_key(cell, park.is_cell_unlocked(cell)))
-	_wild_props.paint(_ground, park)
-	_island_edge.setup(_ground, park.map_size)
-
-
-func _refresh_paths() -> void:
-	_paths.clear()
-	for cell in GameState.park.entrance_cells():
-		GroundTiles.paint(_paths, cell, Scenery.ENTRANCE_TILE)
-	for entry: Dictionary in GameState.park.objects.values():
-		var item_id: String = entry["item_id"]
-		if ArtRegistry.is_path(item_id):
-			GroundTiles.paint(_paths, entry["cell"], ArtRegistry.item_key(item_id))
-	var beds := CellJoin.groups(GameState.park, Config.catalog, "bed")
+	var map := GroundMap.new(park)
+	_ground_view.refresh(_ground, park, map)
+	_cover.refresh(_ground, park, map)
+	_beds.clear()
+	var beds := CellJoin.groups(park, Config.catalog, "bed")
 	for cell: Vector2i in beds:
-		GroundTiles.paint(_paths, cell, GroundTiles.bed_key(beds[cell], CellJoin.mask(cell, beds)))
+		BedTiles.paint(_beds, cell, BedTiles.bed_key(beds[cell], CellJoin.mask(cell, beds)))
 
 
 func _refresh_joins() -> void:
@@ -189,7 +185,7 @@ func _refresh_joins() -> void:
 
 
 func _refresh_ground_cover() -> void:
-	_refresh_paths()
+	_refresh_ground()
 	_refresh_joins()
 
 
@@ -249,13 +245,13 @@ func _enclosure_points(enclosure_uid: String) -> Array[Vector2]:
 
 func _on_object_placed(uid: String) -> void:
 	_refresh_visitors()
+	_refresh_ground_cover()
 	var entry: Dictionary = GameState.park.objects[uid]
 	if ArtRegistry.is_path(entry["item_id"]):
-		_refresh_paths()
 		WorldFx.celebrate(_entities, _ground.map_to_local(entry["cell"]))
 		return
 	_spawn_object(uid)
-	_refresh_ground_cover()
+	_refresh_joins()
 	WorldFx.celebrate(_entities, _objects[uid].position, _objects[uid])
 
 
@@ -275,6 +271,7 @@ func _on_object_moved(uid: String) -> void:
 
 
 func _on_object_resized(uid: String) -> void:
+	_refresh_ground()
 	_objects[uid].place(_ground, GameState.park.objects[uid]["cell"])
 	_refresh_actor_points(uid)
 
@@ -303,7 +300,7 @@ func _on_resources_changed(_balances: Dictionary) -> void:
 
 func _on_park_expanded(_size: int) -> void:
 	_paint_ground()
-	_refresh_paths()
+	_refresh_ground()
 	_refresh_visitors()
 	_grid_overlay.queue_redraw()
 
@@ -330,11 +327,30 @@ func _move_ghost_to(cell: Vector2i) -> void:
 
 
 func _tap_object(world_pos: Vector2, cell: Vector2i) -> void:
+	var animal_uid := _animal_hit(world_pos)
+	if animal_uid != "":
+		_greet(animal_uid)
+		return
 	var uid := _sprite_hit(world_pos)
 	if uid == "":
 		uid = GameState.park.object_at(cell)
 	if uid != "":
 		object_tapped.emit(uid)
+
+
+func _greet(animal_uid: String) -> void:
+	var actor: AnimalActor = _actors[animal_uid]
+	actor.greet()
+	WorldFx.heart(actor, actor.tag_height())
+	animal_tapped.emit(animal_uid, actor)
+
+
+func _animal_hit(world_pos: Vector2) -> String:
+	var front := ""
+	for uid: String in _actors:
+		if _actors[uid].hits(world_pos) and (front == "" or _actors[uid].position.y > _actors[front].position.y):
+			front = uid
+	return front
 
 
 func _sprite_hit(world_pos: Vector2) -> String:

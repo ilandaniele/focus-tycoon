@@ -12,11 +12,11 @@ blender -b --python-exit-code 1 -P tools/blender/render_iso.py -- objects/fern a
 godot --path . --headless --import
 ```
 
-Ground tiles and paths still come from Kenney models through Godot: `tools/model_specs.gd` composes them and `tools/render_models.gd` renders them (needs a GPU, so no `--headless`): `godot --path . -s res://tools/render_models.gd`.
+The ground is one shader (`shaders/ground.gdshader`) fed by a small map of the park (`GroundMap`) and seamless textures in `assets/ground/`. `python tools/ground/bake.py` (numpy, scipy, Pillow) paints those textures, the path icons in `assets/paths/`, `fx/ripple` and `fx/heart`. The order of `GroundView.LAYER_NAMES` must match `GroundMap.Kind`. Small plants on the grass are `cover/*` keys rendered in Blender and drawn from one atlas by `GroundCover`.
 
 UI icons, placement marks and the contact shadow are hand-written SVGs in `art/ui/` and `art/fx/`, rendered by `godot --path . --headless -s res://tools/render_art.gd`.
 
-`art/` holds a `.gdignore`, so Godot does not import the sources. PNGs are rendered at `ArtRegistry.ASSET_SCALE` (2x) and loaded at their logical size, so the canvas sizes below stay the contract while zoomed-in views stay sharp. Ground tiles are scaled back to 1x for the TileSet atlas. Animal sprites have no ground shadow because `fx/shadow` is drawn under them; objects draw their own. Animal strips have 8 frames each for `idle` and `walk`, sampled from the model's own animations; static models (`"size"` in `art_specs.json`) get a procedural breath and walk bob from `stage.static_motion`.
+`art/` holds a `.gdignore`, so Godot does not import the sources. PNGs are rendered at `ArtRegistry.ASSET_SCALE` (2x) and loaded at their logical size, so the canvas sizes below stay the contract while zoomed-in views stay sharp. Animal sprites have no ground shadow because `fx/shadow` is drawn under them; objects draw their own. Animal strips have 8 frames each for `idle` and `walk`, sampled from the model's own animations; static models (`"size"` in `art_specs.json`) get a procedural breath and walk bob from `stage.static_motion`.
 
 ## Credits
 

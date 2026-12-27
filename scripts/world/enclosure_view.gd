@@ -1,7 +1,6 @@
 class_name EnclosureView
 extends Node2D
 
-const FLOOR_Z := -2
 const BACK_FENCE_Z := -1
 const FRONT_FENCE_Z := 0
 const EDGE_X := Vector2(32, 16)
@@ -37,7 +36,6 @@ func place(layer: TileMapLayer, cell: Vector2i) -> void:
 	var cells := GameState.park.cells_of(uid)
 	for covered in cells:
 		var at := layer.map_to_local(covered) - position
-		_add_piece("objects/%s_floor" % _item_id, at, FLOOR_Z)
 		_add_fences(covered, cells, at)
 	var decor := _decor(_item_id)
 	var spots := decor_cells(_item_id, size)

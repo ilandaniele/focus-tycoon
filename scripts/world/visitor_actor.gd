@@ -56,3 +56,7 @@ func _tuning() -> Dictionary:
 
 func _eases_steps() -> bool:
 	return false
+
+
+func _gestures() -> Array:
+	return []

@@ -40,4 +40,4 @@ func test_every_joining_item_has_art_for_each_shape() -> void:
 func test_every_bed_type_has_tiles() -> void:
 	for item: Dictionary in Config.catalog.values():
 		if item.has("bed"):
-			assert_true(GroundTiles.BED_TYPES.has(item["bed"]), item["id"])
+			assert_true(BedTiles.BED_TYPES.has(item["bed"]), item["id"])

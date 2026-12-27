@@ -66,14 +66,14 @@ func test_animal_pivot_is_frame_foot_center() -> void:
 
 
 func test_terrain_and_marker_keys_exist() -> void:
-	for key in ["terrain/grass", "terrain/locked", "terrain/grid_ok"]:
+	for key in ["paths/path_dirt", "paths/path_stone", "terrain/grid_ok"]:
 		assert_eq(ArtRegistry.get_texture(key).get_size(), Vector2(128, 64), key)
-	for key in ["ui/mark_ok", "ui/mark_bad", "fx/shadow"]:
+	for key in ["ui/mark_ok", "ui/mark_bad", "fx/shadow", "fx/ripple", "fx/heart"]:
 		assert_true(ArtRegistry.get_texture(key) != null, key)
 
 
 func test_textures_are_cached() -> void:
-	assert_true(ArtRegistry.get_texture("terrain/grass") == ArtRegistry.get_texture("terrain/grass"))
+	assert_true(ArtRegistry.get_texture("paths/path_dirt") == ArtRegistry.get_texture("paths/path_dirt"))
 
 
 func test_unknown_key_is_null_without_crash() -> void:
@@ -81,7 +81,7 @@ func test_unknown_key_is_null_without_crash() -> void:
 
 
 func test_tiles_are_not_blank() -> void:
-	var image := ArtRegistry.get_texture("terrain/grass").get_image()
+	var image := ArtRegistry.get_texture("paths/path_dirt").get_image()
 	assert_true(image.get_pixel(image.get_width() / 2, image.get_height() / 2).a > 0.99)
 	assert_true(image.get_pixel(0, 0).a < 0.01)
 
@@ -98,13 +98,13 @@ func test_object_pivot_is_base_center() -> void:
 	assert_eq(ArtRegistry.object_pivot(enclosure, Vector2i(3, 3)), enclosure.get_size() * Vector2(0.5, 1.0) - Vector2(0, 96))
 
 
-func test_ground_uses_one_texture_with_a_tile_per_key() -> void:
-	var tile_set := GroundTiles.build()
+func test_beds_use_one_texture_with_a_tile_per_key() -> void:
+	var tile_set := BedTiles.build()
 	assert_eq(tile_set.get_source_count(), 1)
-	assert_eq((tile_set.get_source(GroundTiles.SOURCE_ID) as TileSetAtlasSource).get_tiles_count(), GroundTiles.keys().size())
+	assert_eq((tile_set.get_source(BedTiles.SOURCE_ID) as TileSetAtlasSource).get_tiles_count(), BedTiles.keys().size())
 	assert_eq(tile_set.tile_shape, TileSet.TILE_SHAPE_ISOMETRIC)
-	assert_eq(tile_set.tile_size, Vector2i(128, 64))
-	assert_true(GroundTiles.keys().has("paths/path_dirt"))
+	assert_eq(tile_set.tile_size, Vector2i(128, 64) * ArtRegistry.ASSET_SCALE)
+	assert_true(BedTiles.keys().has("beds/soil_15"))
 
 
 func test_every_ui_svg_has_rendered_png() -> void:

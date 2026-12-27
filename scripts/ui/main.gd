@@ -22,6 +22,7 @@ const BENCHMARK_FLAG := "--benchmark"
 
 var _screen: ScreenBase
 var _sheet: ObjectSheet
+var _animal_tag: AnimalTag
 var _summary_buffer: Array[Dictionary] = []
 var _modal_queue: Array[Callable] = []
 var _modal_open: bool = false
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_hud.photo_requested.connect(func() -> void: ParkSnapshot.take($UI))
 	_tutorial.bind(_hud)
 	_world.object_tapped.connect(_on_object_tapped)
+	_world.animal_tapped.connect(_on_animal_tapped)
 	_world.tap_resolved.connect(_on_tap_resolved)
 	Economy.level_up.connect(_on_level_up)
 	Economy.achievement_earned.connect(_on_achievement)
@@ -153,7 +155,14 @@ func _on_object_tapped(uid: String) -> void:
 	_sheet = ObjectSheet.open(_host, _world, uid)
 
 
+func _on_animal_tapped(uid: String, actor: AnimalActor) -> void:
+	_dismiss_sheet()
+	_animal_tag = AnimalTag.open(_host, actor, uid)
+
+
 func _dismiss_sheet() -> void:
+	if is_instance_valid(_animal_tag):
+		_animal_tag.queue_free()
 	if is_instance_valid(_sheet):
 		_sheet.queue_free()
 	_sheet = null

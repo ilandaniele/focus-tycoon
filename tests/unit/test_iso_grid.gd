@@ -3,7 +3,7 @@ extends TestCase
 
 func _layer() -> TileMapLayer:
 	var layer := TileMapLayer.new()
-	layer.tile_set = GroundTiles.build()
+	layer.tile_set = IsoGrid.tile_set()
 	return layer
 
 

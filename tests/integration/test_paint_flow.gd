@@ -69,7 +69,7 @@ func test_neighbour_hedges_change_shape_and_go_back() -> void:
 
 func test_flowers_get_a_bed_that_follows_them() -> void:
 	_fund(100)
-	var paths: TileMapLayer = _world.get_node("Paths")
+	var paths: TileMapLayer = _world.get_node("Beds")
 	var uid: String = ParkService.buy_and_place("flowers_red", Vector2i(15, 15))["uid"]
 	assert_true(paths.get_cell_source_id(Vector2i(15, 15)) != -1)
 	ParkService.move_object(uid, Vector2i(12, 12))
