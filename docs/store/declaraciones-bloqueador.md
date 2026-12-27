@@ -6,7 +6,7 @@ Textos listos para pegar en Play Console y en el pedido a Apple. Están en ingl�
 
 Dónde: Play Console › Supervisar y mejorar › Contenido de la app › Servicios en primer plano. Aparece después de subir un AAB que use el servicio.
 
-Video: `docs/store/app-blocker-demo.mp4` (1 min 38 s, grabado en el emulador con la app en inglés). Play pide un enlace, así que hay que subirlo a un lugar donde el revisor lo pueda abrir sin pedir acceso (por ejemplo, YouTube como "No listado").
+Video: `docs/store/app-blocker-demo.mp4` (2 min 45 s, versión 8, grabado en el emulador con la app en inglés). Play pide un enlace, así que hay que subirlo a un lugar donde el revisor lo pueda abrir sin pedir acceso (por ejemplo, YouTube como "No listado").
 
 **Pendiente:** lo enviado a Play describe solo el bloqueo durante el foco. Antes de subir la versión 8 hay que reenviar la declaración con este texto y el video nuevo.
 
