@@ -10,6 +10,7 @@ var _time: Label
 var _mode: Label
 var _cycle: Label
 var _prize: Label
+var _plant: GrowingPlant
 var _pause: Button
 var _skip: Button
 var _end: Button
@@ -35,7 +36,8 @@ func _ready() -> void:
 	_prize = UIKit.label("", "MutedLabel", true)
 	_prize.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_prize)
-	add_child(UIKit.spacer())
+	_plant = GrowingPlant.new(GrowingPlant.choose(Economy.level(), str(GameState.timer.to_dict()["session_id"])))
+	add_child(_plant)
 	_pause = UIKit.primary_button("", _toggle_pause)
 	_skip = UIKit.secondary_button(UIKit.t("focus.skip_break"), FocusService.skip_break)
 	_end = UIKit.button(UIKit.t("focus.end_now"), _confirm_end)
@@ -68,6 +70,7 @@ func _refresh(_state: int = 0) -> void:
 func _on_ticked(remaining_s: int) -> void:
 	_time.text = UIKit.mmss(remaining_s)
 	_ring.progress = 1.0 - float(remaining_s) / float(maxi(_phase_total_s(), 1))
+	_plant.grow(1.0 if FocusService.state() == FocusTimer.State.BREAK else _ring.progress)
 
 
 func _phase_total_s() -> int:
