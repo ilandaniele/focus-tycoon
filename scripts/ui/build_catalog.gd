@@ -4,20 +4,13 @@ extends ScreenBase
 signal placement_requested(item_id: String)
 signal adopt_requested(species_id: String)
 
-const TABS: Array[String] = ["build", "animals", "park", "premium"]
+const TABS: Array[String] = ["build", "animals", "park"]
 const CATEGORIES: Array[String] = ["path", "plant", "decor", "building", "enclosure"]
 const LIST_FADE_SECONDS := 0.18
 
 var _tab: String = "build"
 var _category: String = "path"
 var _animate_list := false
-
-
-func _ready() -> void:
-	super()
-	Platform.store.purchased.connect(_on_product_purchased)
-	Platform.store.purchase_failed.connect(_on_purchase_failed)
-	Platform.store.prices_updated.connect(_on_prices_updated)
 
 
 func _build(_container: VBoxContainer) -> void:
@@ -35,8 +28,6 @@ func _build(_container: VBoxContainer) -> void:
 			_fill_animals(column)
 		"park":
 			_fill_park(column)
-		"premium":
-			_fill_premium(column)
 
 
 func _options(prefix: String, ids: Array[String]) -> Array:
@@ -44,11 +35,6 @@ func _options(prefix: String, ids: Array[String]) -> Array:
 	for id in ids:
 		options.append({"id": id, "text": UIKit.t(prefix + id)})
 	return options
-
-
-func show_tab(tab: String) -> void:
-	_tab = tab
-	_rebuild()
 
 
 func _set_tab(tab: String) -> void:
@@ -82,13 +68,16 @@ func _choose_species(species_id: String) -> void:
 
 
 func _fill_build(column: VBoxContainer) -> void:
+	var gifts_reached: int = Economy.rewards()["reached"]
 	for item: Dictionary in Config.items_in(_category):
 		var id: String = item["id"]
 		var reason := ""
 		var entitlement := Config.required_entitlement(item)
 		if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
 			reason = UIKit.t("error.premium_required" if item["premium"] else "error.pack_required")
-		CatalogCard.add(column, UIKit.t("item." + id), _item_detail(item), item["cost"], int(item["unlock_level"]), _choose_item.bind(id), reason, ArtRegistry.get_texture(ArtRegistry.item_key(id)))
+		elif Config.gift_number(item) > gifts_reached:
+			reason = UIKit.fmt("rewards.gift", [Config.gift_number(item)])
+		CatalogCard.add(column, UIKit.t("item." + id), _item_detail(item), item["cost"], int(item["unlock_level"]), _choose_item.bind(id), reason, ArtRegistry.item_thumbnail(id))
 
 
 func _item_detail(item: Dictionary) -> String:
@@ -106,7 +95,7 @@ func _fill_animals(column: VBoxContainer) -> void:
 		if ParkService.enclosures_for(id).is_empty():
 			reason = UIKit.t("error.no_enclosure")
 		var detail := UIKit.t("biome." + str(species["biome"]))
-		CatalogCard.add(column, UIKit.t("species." + id), detail, species["cost"], int(species["unlock_level"]), _choose_species.bind(id), reason, ArtRegistry.get_texture("animals/" + id))
+		CatalogCard.add(column, UIKit.t("species." + id), detail, species["cost"], int(species["unlock_level"]), _choose_species.bind(id), reason, ArtRegistry.species_thumbnail(id))
 
 
 func _fill_park(column: VBoxContainer) -> void:
@@ -123,35 +112,4 @@ func _buy_expansion(id: String) -> void:
 		UIKit.toast(self, UIKit.t("build.expanded"))
 	else:
 		UIKit.toast_error(self, result.get("error", "insufficient_funds"))
-	_rebuild()
-
-
-func _fill_premium(column: VBoxContainer) -> void:
-	StoreOfferCards.fill(column, _buy_product)
-	column.add_child(UIKit.button(UIKit.t("profile.restore"), _restore))
-
-
-func _buy_product(id: String) -> void:
-	var result: Dictionary = Platform.store.purchase(id)
-	if not result.get("ok", false):
-		_on_purchase_failed(result.get("error", "store_unavailable"))
-
-
-func _on_product_purchased(_product_id: String) -> void:
-	UIKit.toast(self, UIKit.t("store.thanks"))
-	_rebuild()
-
-
-func _on_prices_updated() -> void:
-	if _tab == "premium":
-		_rebuild()
-
-
-func _on_purchase_failed(error: String) -> void:
-	UIKit.toast_error(self, error)
-
-
-func _restore() -> void:
-	Platform.store.restore()
-	UIKit.toast(self, UIKit.t("profile.restored"))
 	_rebuild()

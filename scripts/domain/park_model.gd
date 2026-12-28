@@ -70,6 +70,17 @@ func shape_candidates(uid: String) -> Array[Vector2i]:
 	return found
 
 
+func is_flipped(uid: String) -> bool:
+	return objects.has(uid) and objects[uid].get("flipped", false)
+
+
+func set_flipped(uid: String, flipped: bool) -> void:
+	if flipped:
+		objects[uid]["flipped"] = true
+	else:
+		objects[uid].erase("flipped")
+
+
 func add_cell(uid: String, cell: Vector2i) -> bool:
 	if not objects.has(uid) or not shape_candidates(uid).has(cell):
 		return false
@@ -187,6 +198,8 @@ func to_dict() -> Dictionary:
 		saved_objects[uid] = {"uid": uid, "item_id": entry["item_id"], "cell": [cell.x, cell.y], "size": [size.x, size.y]}
 		if entry.has("start_xp"):
 			saved_objects[uid]["start_xp"] = entry["start_xp"]
+		if is_flipped(uid):
+			saved_objects[uid]["flipped"] = true
 		if not entry["extra"].is_empty():
 			saved_objects[uid]["extra"] = entry["extra"].map(func(offset: Vector2i) -> Array: return [offset.x, offset.y])
 	return {"map_size": map_size, "unlocked_size": unlocked_size, "objects": saved_objects, "animals": animals.duplicate(true)}
@@ -205,6 +218,7 @@ static func from_dict(d: Dictionary) -> ParkModel:
 		park.objects[uid] = {"uid": uid, "item_id": entry["item_id"], "cell": cell, "size": size, "extra": extra}
 		if entry.has("start_xp"):
 			park.set_start_xp(uid, int(entry["start_xp"]))
+		park.set_flipped(uid, entry.get("flipped", false))
 		park._occupy(uid)
 	park.animals = d.get("animals", {}).duplicate(true)
 	return park

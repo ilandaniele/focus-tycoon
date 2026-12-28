@@ -17,7 +17,7 @@ Elige una sesión de foco, deja el teléfono a un lado y vuelve cuando termine. 
 - Modos estudio, trabajo, lectura y proyecto.
 - Ciclos con descansos programados.
 - Sonidos de fondo opcionales: lluvia, bosque o ruido suave.
-- Bloqueo opcional de las apps que elijas mientras dura la sesión.
+- Bloqueo opcional de las apps que elijas: durante la sesión, al llegar a tu límite diario, o ambos.
 - Estadísticas diarias y semanales por modo.
 
 **Pausas para respirar**

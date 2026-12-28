@@ -1,47 +1,43 @@
 class_name ObjectivesCard
 extends PanelContainer
 
-var _expanded: bool = false
 var _body: VBoxContainer
+
+
+static func summary() -> String:
+	var entries: Array = Economy.objectives_today()
+	var claimed := entries.filter(func(entry: Dictionary) -> bool: return entry.get("claimed", false))
+	return UIKit.fmt("hud.objectives", [claimed.size(), entries.size()])
+
+
+static func has_claimable() -> bool:
+	var ready := func(entry: Dictionary) -> bool: return entry.get("done", false) and not entry.get("claimed", false)
+	return Economy.objectives_today().any(ready) or Economy.mission_chains().any(ready)
 
 
 func _ready() -> void:
 	theme_type_variation = "CardPanel"
+	visible = false
 	_body = UIKit.vbox(8)
 	add_child(_body)
 	Economy.objectives_changed.connect(refresh)
+
+
+func toggle() -> void:
+	visible = not visible
 	refresh()
 
 
 func refresh() -> void:
 	UIKit.clear(_body)
-	var entries: Array = Economy.objectives_today()
-	var missions: Array = Economy.mission_chains()
-	var done_count := 0
-	var claimable := false
-	for entry: Dictionary in entries:
-		done_count += 1 if entry.get("claimed", false) else 0
-		claimable = claimable or (entry.get("done", false) and not entry.get("claimed", false))
-	for mission: Dictionary in missions:
-		claimable = claimable or mission.get("done", false)
-	var summary := UIKit.fmt("hud.objectives", [done_count, entries.size()])
-	if claimable:
-		summary += " - " + UIKit.t("hud.reward_ready")
-	var toggle := UIKit.button(summary, _toggle)
-	toggle.icon = UIKit.icon("chevron_up" if _expanded else "chevron_down")
-	toggle.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_body.add_child(toggle)
-	if _expanded:
-		for entry: Dictionary in entries:
-			_body.add_child(_row(_objective_text(entry), entry, _claim.bind(entry.get("id", ""))))
-		_body.add_child(UIKit.section_title(UIKit.t("hud.missions")))
-		for mission: Dictionary in missions:
-			_body.add_child(_row(_mission_text(mission), mission, _claim_mission.bind(mission["id"])))
-
-
-func _toggle() -> void:
-	_expanded = not _expanded
-	refresh()
+	if not visible:
+		return
+	_body.add_child(UIKit.section_title(UIKit.t("hud.objectives_today")))
+	for entry: Dictionary in Economy.objectives_today():
+		_body.add_child(_row(_objective_text(entry), entry, _claim.bind(entry.get("id", ""))))
+	_body.add_child(UIKit.section_title(UIKit.t("hud.missions")))
+	for mission: Dictionary in Economy.mission_chains():
+		_body.add_child(_row(_mission_text(mission), mission, _claim_mission.bind(mission["id"])))
 
 
 func _objective_text(entry: Dictionary) -> String:
@@ -75,6 +71,8 @@ func _claim(id: String) -> void:
 	var result: Dictionary = Economy.claim_objective(id)
 	if not result.get("ok", false):
 		UIKit.toast_error(self, result.get("error", "not_done"))
+	else:
+		_celebrate()
 	refresh()
 
 
@@ -82,4 +80,10 @@ func _claim_mission(chain_id: String) -> void:
 	var result: Dictionary = Economy.claim_mission(chain_id)
 	if not result.get("ok", false):
 		UIKit.toast_error(self, result.get("error", "not_done"))
+	else:
+		_celebrate()
 	refresh()
+
+
+func _celebrate() -> void:
+	Juice.celebrate(self)

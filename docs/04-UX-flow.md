@@ -29,10 +29,12 @@ flowchart TB
 | Resumen | Recompensa | Minutos, recursos ganados con animación de conteo, mensaje amable; si se superó el tope diario: sugerencia de descanso. | Interrumpida: "Cada minuto cuenta" (sin rojo). |
 | Meditación | Elegir ejercicio | Tarjetas de ejercicio, duración, aviso de bienestar general. | — |
 | Meditación en curso | Guía | Círculo que crece/encoge según fase, texto de fase ("Inhala"), contador, Terminar. Vibración suave opcional en cambios de fase. | Reduce motion: el círculo cambia de opacidad en vez de tamaño. |
-| Catálogo | Comprar | Pestañas Construir (por categoría), Animales, Parque (expansiones), Premium. Tarjeta: nombre, costo, nivel requerido (candado). | Sin fondos: botón deshabilitado con motivo. |
+| Catálogo | Comprar | Pestañas Construir (por categoría), Animales, Parque (expansiones). Tarjeta: nombre, costo, nivel requerido (candado). | Sin fondos: botón deshabilitado con motivo. |
 | Colocación | Ubicar | Fantasma sigue al dedo (snap a celda), verde ✓ / rojo ✗, botones Confirmar, Rotar (post-MVP), Cancelar. Tocar un objeto existente fuera de este modo: Mover / Quitar (+50 %). | Celda bloqueada: ✗ y texto. |
 | Estadísticas | Progreso | Barras de 7 días, total semana, completadas/interrumpidas, por modo, minutos de meditación. | Vacío: "Tu primera sesión aparecerá acá". |
 | Perfil | Ajustes y evolución | Nivel, colección de especies (5 siluetas), objetos colocados, idioma, volúmenes (General, Música, Ambiente, Efectos), vibración, reducir movimiento, tamaño de texto, recordatorios, restaurar compras, créditos. Debug: avanzar reloj 5 min. | — |
+| Premios | Ver puntos | Puntos, barra al próximo premio, botón para abrir premios, trofeos, cómo sumar puntos y logros. Botón en el parque, coral con el número cuando hay premios. | Sin premios: botón neutro. |
+| Tienda | Comprar extras | Productos con miniaturas de lo que incluyen, precio en el botón y restaurar compras. Tras comprar: gracias y una sugerencia. | Sin precio o sin enlace: "Próximamente". |
 
 ## Flujos clave
 1. **Primer uso:** Bienvenida → "Tu parque crece con tus sesiones" → opción A "Probar 15 min" / opción B "Explorar primero" (ambas reciben regalo inicial) → abrir Catálogo (resalta botón) → plantar roble → construir recinto pradera → adoptar conejo → fin.

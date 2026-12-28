@@ -9,10 +9,14 @@ import numpy as np
 import animals
 import iso_scene
 import parts
+import trim
 
 PROJECT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ART_DIR = os.path.join(PROJECT_DIR, "art")
 TARGET_DIR = os.path.join(PROJECT_DIR, "assets")
+JOIN_MASKS = 16
+ACTIONS = ("idle", "walk")
+TILE_GROUPS = ("paths/", "beds/")
 SPECS_PATH = os.path.join(os.path.dirname(__file__), "art_specs.json")
 
 
@@ -25,6 +29,9 @@ def main(only: list) -> None:
         if _wanted(key, only):
             render_object(stage, specs["palette"], key, spec)
             rendered += 1
+            for mask in range(1, JOIN_MASKS) if "arm" in spec else ():
+                render_object(stage, specs["palette"], "%s_%d" % (key, mask), {**spec, "parts": parts.joined(spec, mask)})
+                rendered += 1
     for group in ("animals", "visitors"):
         for actor_id, spec in specs[group].items():
             key = "%s/%s" % (group, actor_id)
@@ -41,14 +48,19 @@ def render_object(stage: dict, palette: dict, key: str, spec: dict) -> None:
     anchor = (canvas[0] / 2.0, canvas[1] - (width + depth) * 16.0 * stage["asset_scale"])
     iso_scene.reset(stage)
     parts.build(spec["parts"], palette, ART_DIR, stage["flat_materials"], stage["glow_materials"])
-    parts.add_shadow_catcher(width, depth)
+    if not spec.get("no_shadow", False):
+        parts.add_shadow_catcher(width, depth)
     iso_scene.frame(stage, canvas, anchor)
-    iso_scene.save(iso_scene.fade_shadow_floor(iso_scene.capture(), stage["shadow_floor"]), _target(key))
+    pixels = iso_scene.fade_shadow_floor(iso_scene.capture(), stage["shadow_floor"])
+    if not key.startswith(TILE_GROUPS):
+        pixels = _trimmed([pixels])[0]
+    iso_scene.save(pixels, _target(key))
 
 
 def render_actor(stage: dict, key: str, spec: dict) -> None:
     scale = stage["asset_scale"]
-    canvas = (stage["animal_canvas"][0] * scale, stage["animal_canvas"][1] * scale)
+    width, height = spec.get("canvas", stage["animal_canvas"])
+    canvas = (width * scale, height * scale)
     anchor = (canvas[0] / 2.0, canvas[1] - stage["foot_margin"] * scale)
     count = stage["animal_frames"]
     iso_scene.reset({**stage, "ambient": stage["animal_ambient"]})
@@ -59,9 +71,12 @@ def render_actor(stage: dict, key: str, spec: dict) -> None:
         look = stage["animal_look"]
         animals.soften(look["subdivision"], look["sheen"])
     animals.tint(spec.get("tint", 1.0))
+    animals.dye(spec.get("dye", {}))
+    if spec.get("snowy", False):
+        animals.snowy()
     iso_scene.frame(stage, canvas, anchor)
-    for action in ("idle", "walk"):
-        frames = []
+    frames = []
+    for action in ACTIONS:
         for index in range(count):
             if rigged:
                 clip = animals.clip(spec, action)
@@ -70,9 +85,17 @@ def render_actor(stage: dict, key: str, spec: dict) -> None:
             else:
                 animals.sway(motion, action, index / count, stage["static_motion"])
             frames.append(iso_scene.capture())
-        if action == "idle":
-            iso_scene.save(frames[0], _target(key))
-        iso_scene.save(np.concatenate(frames, axis=1), _target("%s_%s" % (key, action)))
+    frames = _trimmed(frames)
+    iso_scene.save(frames[0], _target(key))
+    for order, action in enumerate(ACTIONS):
+        strip = frames[order * count:(order + 1) * count]
+        iso_scene.save(np.concatenate(strip, axis=1), _target("%s_%s" % (key, action)))
+
+
+def _trimmed(frames: list) -> list:
+    upright = [frame[::-1] for frame in frames]
+    area = trim.box([np.rint(frame[..., 3] * 255.0) for frame in upright])
+    return [trim.crop(frame, area)[::-1] for frame in upright]
 
 
 def _wanted(key: str, only: list) -> bool:

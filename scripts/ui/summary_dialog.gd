@@ -1,8 +1,6 @@
 class_name SummaryDialog
 extends RefCounted
 
-const COUNT_UP_S := 0.8
-
 
 static func show_entries(from: Node, entries: Array) -> ModalDialog:
 	var summary := SessionSummary.build(entries)
@@ -12,14 +10,27 @@ static func show_entries(from: Node, entries: Array) -> ModalDialog:
 	if minutes > 0:
 		dialog.body.add_child(_centered(UIKit.fmt("summary.minutes_one" if minutes == 1 else "summary.minutes", [minutes]), "HeaderLabel"))
 	for key: String in rewards:
-		var line := _centered("", "")
-		dialog.body.add_child(line)
-		_count_up(dialog, line, key, int(rewards[key]))
+		dialog.body.add_child(_reward_line(key, int(rewards[key])))
+	_add_grown(dialog, int(rewards.get("xp", 0)))
 	dialog.body.add_child(_centered(UIKit.t(summary["message_key"]), "MutedLabel"))
 	if summary["capped"]:
 		dialog.body.add_child(_centered(UIKit.t("summary.cap_hint"), "MutedLabel"))
-	dialog.add_button(UIKit.t("ui.continue"), true)
+	var with_surprise := Economy.has_surprise()
+	if with_surprise:
+		dialog.body.add_child(SurpriseCard.new().setup(dialog))
+	dialog.add_button(UIKit.t("ui.continue"), not with_surprise)
+	for index in dialog.body.get_child_count():
+		Juice.enter(dialog.body.get_child(index), index)
 	return dialog
+
+
+static func _add_grown(dialog: ModalDialog, xp: int) -> void:
+	var grown := ParkService.grown_with(xp)
+	for kind: String in grown:
+		var count: int = grown[kind]
+		if count > 0:
+			var key := "summary.grew_%s" % kind
+			dialog.body.add_child(_centered(UIKit.fmt(key + "_one" if count == 1 else key, [count]), ""))
 
 
 static func _centered(text: String, variation: String) -> Label:
@@ -28,9 +39,9 @@ static func _centered(text: String, variation: String) -> Label:
 	return node
 
 
-static func _count_up(dialog: ModalDialog, line: Label, kind: String, target: int) -> void:
-	var render := func(value: float) -> void:
-		line.text = "+%d %s" % [int(value), UIKit.t("ui.res." + kind)]
-	render.call(float(target))
-	if target > 0 and not UIKit.reduce_motion():
-		dialog.create_tween().tween_method(render, 0.0, float(target), COUNT_UP_S)
+static func _reward_line(kind: String, amount: int) -> Label:
+	var format := "+%d " + UIKit.t("ui.res." + kind)
+	var line := _centered(format % amount, "HeaderLabel")
+	if not UIKit.reduce_motion():
+		line.ready.connect(UIKit.count_up.bind(line, 0, amount, format))
+	return line

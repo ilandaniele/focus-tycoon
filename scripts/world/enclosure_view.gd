@@ -1,7 +1,6 @@
 class_name EnclosureView
 extends Node2D
 
-const FLOOR_Z := -2
 const BACK_FENCE_Z := -1
 const FRONT_FENCE_Z := 0
 const EDGE_X := Vector2(32, 16)
@@ -15,6 +14,15 @@ var _item_id := ""
 static func decor_cells(item_id: String, size: Vector2i) -> Array[Vector2i]:
 	var corners: Array[Vector2i] = [Vector2i.ZERO, Vector2i(size.x - 1, 0), Vector2i(0, size.y - 1), size - Vector2i.ONE]
 	return corners.slice(0, _decor(item_id).size())
+
+
+static func details(layer: TileMapLayer, entry: Dictionary) -> Array[Dictionary]:
+	var origin := layer.map_to_local(entry["cell"])
+	var found: Array[Dictionary] = []
+	for detail: Array in Config.item(entry["item_id"]).get("details", []):
+		var at := origin + 2.0 * (EDGE_X * float(detail[1]) + EDGE_Y * float(detail[2]))
+		found.append({"key": detail[0], "at": at, "tint": Color.WHITE})
+	return found
 
 
 static func _decor(item_id: String) -> Array:
@@ -37,7 +45,6 @@ func place(layer: TileMapLayer, cell: Vector2i) -> void:
 	var cells := GameState.park.cells_of(uid)
 	for covered in cells:
 		var at := layer.map_to_local(covered) - position
-		_add_piece("objects/%s_floor" % _item_id, at, FLOOR_Z)
 		_add_fences(covered, cells, at)
 	var decor := _decor(_item_id)
 	var spots := decor_cells(_item_id, size)

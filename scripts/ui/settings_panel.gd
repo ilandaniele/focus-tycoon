@@ -13,7 +13,6 @@ const DAY_S := 86400
 
 var _hour_label: Label
 var _player_id_label: Label
-var _app_block: AppBlockCard
 
 
 func _ready() -> void:
@@ -22,17 +21,10 @@ func _ready() -> void:
 	_build_audio()
 	_build_comfort()
 	_build_reminders()
-	if Platform.app_blocker.is_supported():
-		_app_block = AppBlockCard.new()
-		_app_block.build(self)
+	add_child(AppBlockCard.new())
 	if SyncService.enabled():
 		_build_feedback()
 		_build_server_data()
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_IN and _app_block != null:
-		_app_block.refresh()
 
 
 func _build_language() -> void:
@@ -54,6 +46,7 @@ func _build_comfort() -> void:
 	var card := UIKit.card(self)
 	card.add_child(UIKit.switch_row(UIKit.t("profile.vibration"), _setting("vibration", true), _set_setting.bind("vibration")))
 	card.add_child(UIKit.switch_row(UIKit.t("profile.reduce_motion"), _setting("reduce_motion", false), _set_setting.bind("reduce_motion")))
+	card.add_child(UIKit.switch_row(UIKit.t("profile.battery_saver"), _setting("battery_saver", false), _set_setting.bind("battery_saver")))
 	card.add_child(UIKit.label(UIKit.t("profile.text_size"), "HeaderLabel"))
 	var options: Array = []
 	for scale in TEXT_SCALES:

@@ -4,6 +4,24 @@ extends RefCounted
 const TILE := Vector2i(128, 64)
 
 
+static func tile_set(tile: Vector2i = TILE) -> TileSet:
+	var grid := TileSet.new()
+	grid.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
+	grid.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
+	grid.tile_size = tile
+	return grid
+
+
+static func diamond(bounds: Rect2) -> PackedVector2Array:
+	var center := bounds.get_center()
+	return PackedVector2Array([
+		Vector2(center.x, bounds.position.y),
+		Vector2(bounds.end.x, center.y),
+		Vector2(center.x, bounds.end.y),
+		Vector2(bounds.position.x, center.y),
+	])
+
+
 static func cells_of(cell: Vector2i, size: Vector2i) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	for x in range(cell.x, cell.x + size.x):

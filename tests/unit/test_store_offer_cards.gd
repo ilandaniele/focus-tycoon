@@ -26,10 +26,11 @@ func test_native_store_only_sells_products_priced_by_the_store() -> void:
 		{"product_id": StoreService.PREMIUM, "one_time_purchase_offer_details_list": [{"formatted_price": STORE_PRICE}]},
 	]})
 	StoreOfferCards.fill(_column, func(_id: String) -> void: pass)
-	var prices := _texts("Label").filter(func(text: String) -> bool: return text == STORE_PRICE)
+	var texts := _texts("Label") + _texts("Button")
+	var prices := texts.filter(func(text: String) -> bool: return text.contains(STORE_PRICE))
 	assert_eq(prices.size(), 1)
 	assert_eq(_enabled_buttons(), 1)
-	assert_false(_texts("Label").any(func(text: String) -> bool: return text.contains(Config.store_offers["currency_symbol"])))
+	assert_false(texts.any(func(text: String) -> bool: return text.contains(Config.store_offers["currency_symbol"])))
 
 
 func _texts(type: String) -> Array:

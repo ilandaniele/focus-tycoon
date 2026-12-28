@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/park_world.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/placement_controller.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/world/camera_controller.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/world/island_edge.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/world/wild_props.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/world/ground_view.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/world/ground_cover.gd" id="7"]
 
 [node name="ParkWorld" type="Node2D"]
 script = ExtResource("1")
@@ -16,8 +18,16 @@ script = ExtResource("4")
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -3
 
-[node name="Paths" type="TileMapLayer" parent="."]
+[node name="GroundView" type="Node2D" parent="."]
+z_index = -3
+script = ExtResource("6")
+
+[node name="Beds" type="TileMapLayer" parent="."]
 z_index = -2
+
+[node name="GroundCover" type="Node2D" parent="."]
+z_index = -2
+script = ExtResource("7")
 
 [node name="GridOverlay" type="Node2D" parent="."]
 visible = false

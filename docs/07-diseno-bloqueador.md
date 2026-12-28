@@ -5,6 +5,12 @@ Estado (21/12/2026): implementado.
 - iOS: plugin en `native/ios/app-blocker` (ObjC++ y Swift, se compila en el workflow `iOS simulator`) y tres extensiones (monitor, pantalla de bloqueo y reporte de uso) que `add_extensions.rb` agrega al proyecto de Xcode exportado. En el simulador solo se comprueba que compila y arranca: probar el bloqueo de verdad requiere un iPhone real, la cuenta de Apple paga y el entitlement Family Controls.
 - En iOS, las ventanas de foco futuras de menos de 15 minutos no se bloquean, porque DeviceActivity no acepta intervalos más cortos. La ventana en curso se bloquea siempre.
 
+Límite diario (27/12/2026, solo Android):
+- La persona elige apps y un límite total por día (15 a 120 min). Al llegar, salta la pantalla aunque el juego esté cerrado. Avisa cuando quedan 5 min.
+- La pantalla ofrece volver al parque o "5 minutos más" (el botón se habilita a los 5 s). Nunca encierra: el botón de inicio del teléfono sigue funcionando.
+- `UsageTracker` suma el uso del día con los eventos de Android desde la medianoche. `BlockerService.sync` arranca o detiene el servicio y `BootReceiver` lo reanuda al reiniciar o actualizar.
+- iPhone: apagado en `NativeAppBlocker.is_supported()`. En iPhone y en la web la tarjeta dice "por ahora en Android, en iPhone muy pronto".
+
 Investigación de diciembre de 2026 (políticas de Play, documentación de Godot 4.7 y foros de Apple).
 
 ## Objetivo

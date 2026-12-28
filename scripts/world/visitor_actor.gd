@@ -1,6 +1,7 @@
 class_name VisitorActor
 extends AnimalActor
 
+const OUTFIT_MATERIAL := preload("res://shaders/outfit.tres")
 const SHADOW_SCALE := Vector2(0.45, 0.45)
 
 var _ground: TileMapLayer
@@ -11,11 +12,13 @@ var _previous := Vector2i.ZERO
 var _rng := RandomNumberGenerator.new()
 
 
-func setup_visitor(variant: String, ground: TileMapLayer, cells: Array[Vector2i], views: Array[Vector2i], spawns: Array[Vector2i]) -> void:
+func setup_visitor(variant: String, outfit: Color, ground: TileMapLayer, cells: Array[Vector2i], views: Array[Vector2i], spawns: Array[Vector2i]) -> void:
 	_ground = ground
 	_rng.randomize()
+	_rest_tint = outfit
 	_begin("visitors/" + variant, float(_tuning()["walk_px_per_second"]), 1.0)
 	_shadow.scale = SHADOW_SCALE
+	_sprite.material = OUTFIT_MATERIAL
 	_cells = cells
 	_views = views
 	_enter_at(spawns.pick_random())
@@ -56,3 +59,7 @@ func _tuning() -> Dictionary:
 
 func _eases_steps() -> bool:
 	return false
+
+
+func _gestures() -> Array:
+	return []

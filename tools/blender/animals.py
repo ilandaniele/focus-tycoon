@@ -3,10 +3,12 @@ import math
 import bpy
 from mathutils import Vector
 
+import colors
 import parts
 import proportions
 
 FACING_DEG = 90.0
+SPECKLE_SCALE = 14.0
 
 
 def load(path: str, spec: dict, shape: dict) -> bpy.types.Object:
@@ -67,6 +69,44 @@ def tint(factor: float) -> None:
         else:
             value = color.default_value
             color.default_value = (value[0] * factor, value[1] * factor, value[2] * factor, value[3])
+
+
+def dye(tones: dict) -> None:
+    for material in bpy.data.materials:
+        tone = tones.get(material.name.split(".")[0])
+        if tone is not None:
+            parts.principled(material).inputs["Base Color"].default_value = colors.linear(tone)
+
+
+def snowy() -> None:
+    for material in bpy.data.materials:
+        bsdf = parts.principled(material)
+        if bsdf is None or not bsdf.inputs["Base Color"].is_linked:
+            continue
+        nodes, links = material.node_tree.nodes, material.node_tree.links
+        color = bsdf.inputs["Base Color"]
+        pale = nodes.new("ShaderNodeHueSaturation")
+        pale.inputs["Saturation"].default_value = 0.06
+        lift = nodes.new("ShaderNodeGamma")
+        lift.inputs["Gamma"].default_value = 0.5
+        noise = nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = SPECKLE_SCALE
+        speckles = nodes.new("ShaderNodeValToRGB")
+        speckles.color_ramp.elements[0].position = 0.33
+        speckles.color_ramp.elements[0].color = (0.3, 0.27, 0.25, 1.0)
+        speckles.color_ramp.elements[1].position = 0.38
+        mix = nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1.0
+        coordinates = nodes.new("ShaderNodeTexCoord")
+        links.new(coordinates.outputs["Generated"], noise.inputs["Vector"])
+        links.new(color.links[0].from_socket, pale.inputs["Color"])
+        links.new(pale.outputs["Color"], lift.inputs["Color"])
+        links.new(noise.outputs["Fac"], speckles.inputs["Fac"])
+        links.new(lift.outputs["Color"], mix.inputs[6])
+        links.new(speckles.outputs["Color"], mix.inputs[7])
+        links.new(mix.outputs[2], color)
 
 
 def soften(levels: int, sheen: float) -> None:

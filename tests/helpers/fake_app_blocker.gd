@@ -1,0 +1,35 @@
+class_name FakeAppBlocker
+extends AppBlockerBackend
+
+var daily_limit: int = -1
+var limit_texts: Dictionary = {}
+var windows: Array = []
+
+
+func is_supported() -> bool:
+	return true
+
+
+func has_permissions() -> bool:
+	return true
+
+
+func selected_count() -> int:
+	return 2
+
+
+func start_blocking(new_windows: Array, _texts: Dictionary) -> void:
+	windows = new_windows
+
+
+func stop_blocking() -> void:
+	windows = []
+
+
+func set_daily_limit(minutes: int, texts: Dictionary) -> void:
+	daily_limit = minutes
+	limit_texts = texts
+
+
+func used_minutes_today() -> int:
+	return 12

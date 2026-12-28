@@ -3,6 +3,7 @@ extends RefCounted
 
 const ASSET_DIR := "res://assets/"
 const ASSET_SCALE := 2
+const THUMBNAIL_SIDE := 192
 const OBJECT_CANVAS := {
 	Vector2i(1, 1): Vector2i(128, 160),
 	Vector2i(2, 2): Vector2i(256, 256),
@@ -10,6 +11,7 @@ const OBJECT_CANVAS := {
 	Vector2i(4, 4): Vector2i(512, 384),
 }
 const ANIMAL_CANVAS := Vector2i(96, 96)
+const ANIMATION_FRAMES := 8
 const FOOT_MARGIN := 20.0
 const DEFAULT_ANIMAL_COLOR := Color("C9A27E")
 
@@ -26,8 +28,30 @@ static func get_texture(key: String) -> Texture2D:
 		_cache[key] = texture
 	return _cache[key]
 
+static func item_thumbnail(item_id: String) -> Texture2D:
+	return _thumbnail(item_key(item_id))
+
+static func species_thumbnail(species_id: String) -> Texture2D:
+	return _thumbnail("animals/" + species_id)
+
+static func _thumbnail(art_key: String) -> Texture2D:
+	var key := "thumbnail/" + art_key
+	if not _cache.has(key):
+		var image := _load_image(art_key)
+		if image == null:
+			image = get_texture(art_key).get_image()
+		image = image.get_region(image.get_used_rect())
+		var shrink := float(THUMBNAIL_SIDE) / maxi(image.get_width(), image.get_height())
+		if shrink < 1.0:
+			image.resize(maxi(1, roundi(image.get_width() * shrink)), maxi(1, roundi(image.get_height() * shrink)), Image.INTERPOLATE_LANCZOS)
+		_cache[key] = ImageTexture.create_from_image(image)
+	return _cache[key]
+
 static func item_key(item_id: String) -> String:
 	return ("paths/" if is_path(item_id) else "objects/") + item_id
+
+static func joined_key(item_id: String, mask: int) -> String:
+	return item_key(item_id) if mask == 0 else "%s_%d" % [item_key(item_id), mask]
 
 static func is_path(item_id: String) -> bool:
 	return Config.item(item_id).get("category", "") == "path"
@@ -41,8 +65,11 @@ static func canvas_size(size: Vector2i) -> Vector2i:
 static func object_pivot(texture: Texture2D, size: Vector2i) -> Vector2:
 	return Vector2(texture.get_width() / 2.0, texture.get_height() - (size.x + size.y) * 16.0)
 
-static func animal_pivot(frame_size: Vector2) -> Vector2:
-	return Vector2(frame_size.x / 2.0, frame_size.y - FOOT_MARGIN)
+static func animal_pivot(frame: Vector2) -> Vector2:
+	return Vector2(frame.x / 2.0, frame.y - FOOT_MARGIN)
+
+static func frame_size(strip: Texture2D) -> Vector2:
+	return Vector2(strip.get_width() / float(ANIMATION_FRAMES), strip.get_height())
 
 static func animation(art_key: String, anim: String) -> Texture2D:
 	var key := "%s_%s" % [art_key, anim]
@@ -50,45 +77,17 @@ static func animation(art_key: String, anim: String) -> Texture2D:
 		_cache[key] = _load_asset(key)
 	return _cache[key]
 
-static func tile_keys() -> Array[String]:
-	var path_ids: Array[String] = []
-	for item: Dictionary in Config.items_in("path"):
-		path_ids.append(item["id"])
-	path_ids.sort()
-	var keys := Scenery.ground_keys()
-	for item_id in path_ids:
-		keys.append("paths/" + item_id)
-	return keys
-
-static func build_tileset() -> TileSet:
-	var tile_set := TileSet.new()
-	tile_set.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
-	tile_set.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
-	tile_set.tile_size = IsoGrid.TILE
-	var keys := tile_keys()
-	for i in keys.size():
-		var source := TileSetAtlasSource.new()
-		source.texture = _at_logical_size(get_texture(keys[i]))
-		source.texture_region_size = IsoGrid.TILE
-		source.create_tile(Vector2i.ZERO)
-		tile_set.add_source(source, i)
-	return tile_set
-
-static func _at_logical_size(texture: Texture2D) -> Texture2D:
-	var image := texture.get_image()
-	if image.get_size() == Vector2i(texture.get_size()):
-		return texture
-	image.resize(texture.get_width(), texture.get_height(), Image.INTERPOLATE_LANCZOS)
-	return ImageTexture.create_from_image(image)
-
 static func _load_asset(key: String) -> Texture2D:
-	var path := "%s%s.png" % [ASSET_DIR, key]
-	if not ResourceLoader.exists(path):
+	var image := _load_image(key)
+	if image == null:
 		return null
-	var image := (load(path) as Texture2D).get_image()
 	var texture := ImageTexture.create_from_image(image)
 	texture.set_size_override(image.get_size() / ASSET_SCALE)
 	return texture
+
+static func _load_image(key: String) -> Image:
+	var path := "%s%s.png" % [ASSET_DIR, key]
+	return (load(path) as Texture2D).get_image() if ResourceLoader.exists(path) else null
 
 static func _generate(key: String) -> Texture2D:
 	var parts := key.split("/", true, 1)

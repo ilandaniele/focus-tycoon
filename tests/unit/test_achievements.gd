@@ -24,7 +24,9 @@ func test_evaluate_nothing_when_no_totals() -> void:
 func test_all_defined_achievements_reachable() -> void:
 	var totals := {"sessions_completed_total": 1, "focus_minutes_total": 600.0, "animals_total": 1,
 		"species_distinct": Config.species.size(), "meditation_days_distinct": 7, "level": 5}
-	assert_eq(Achievements.evaluate(Config.objectives["achievements"], totals, {}).size(), 6)
+	for id: String in Config.gardens:
+		totals[Gardens.METRIC_PREFIX + id] = Config.gardens[id].size()
+	assert_eq(Achievements.evaluate(Config.objectives["achievements"], totals, {}).size(), Config.objectives["achievements"].size())
 
 
 func test_all_species_needs_every_species() -> void:

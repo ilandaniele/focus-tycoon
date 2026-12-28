@@ -11,22 +11,30 @@ func _cells() -> Array[Vector2i]:
 	return cells
 
 
-func test_ground_key_is_stable_per_cell() -> void:
-	for cell in _cells():
-		assert_eq(Scenery.ground_key(cell, true), Scenery.ground_key(cell, true))
-
-
-func test_open_and_wild_ground_use_their_own_tiles() -> void:
-	for cell in _cells():
-		assert_true(Scenery.OPEN_GROUND.has(Scenery.ground_key(cell, true)), str(cell))
-		assert_true(Scenery.WILD_GROUND.has(Scenery.ground_key(cell, false)), str(cell))
-
-
-func test_open_ground_mixes_every_variant() -> void:
+func _cover_seen(unlocked: bool) -> Dictionary:
 	var seen := {}
 	for cell in _cells():
-		seen[Scenery.ground_key(cell, true)] = true
-	assert_eq(seen.size(), Scenery.OPEN_GROUND.size())
+		for piece in Scenery.cover_pieces(cell, unlocked, false):
+			seen[piece["key"]] = true
+	return seen
+
+
+func test_cover_is_stable_per_cell() -> void:
+	for cell in _cells():
+		assert_eq(Scenery.cover_pieces(cell, true, false), Scenery.cover_pieces(cell, true, false))
+
+
+func test_open_and_wild_ground_grow_their_own_cover() -> void:
+	assert_eq(_cover_seen(true).size(), Scenery.OPEN_COVER.size())
+	assert_eq(_cover_seen(false).size(), Scenery.WILD_COVER.size())
+	assert_false(_cover_seen(true).has("cover/toadstools"))
+
+
+func test_cover_stays_inside_its_cell() -> void:
+	for cell in _cells():
+		for piece in Scenery.cover_pieces(cell, true, true):
+			var offset: Vector2 = piece["offset"]
+			assert_true(absf(offset.x) / 64.0 + absf(offset.y) / 32.0 < 1.0, str(cell))
 
 
 func test_cells_near_open_ground_never_get_tall_props() -> void:
@@ -43,7 +51,6 @@ func test_wild_cells_get_a_mix_of_props_and_empty_ground() -> void:
 	assert_true(kinds.has("objects/fern"))
 
 
-func test_every_ground_key_is_a_tile() -> void:
-	var tiles := ArtRegistry.tile_keys()
-	for key in Scenery.ground_keys():
-		assert_true(tiles.has(key), key)
+func test_every_cover_key_has_art() -> void:
+	for key in Scenery.cover_keys():
+		assert_true(ResourceLoader.exists("res://assets/%s.png" % key), key)

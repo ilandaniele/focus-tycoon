@@ -52,6 +52,10 @@ func has_key(key: String) -> bool:
 	return _applied_keys.has(key)
 
 
+func count_keys(prefix: String) -> int:
+	return _applied_keys.keys().filter(func(key: String) -> bool: return key.begins_with(prefix)).size()
+
+
 func applied_count() -> int:
 	return _applied_keys.size()
 

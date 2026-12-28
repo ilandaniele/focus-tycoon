@@ -1,0 +1,6 @@
+{
+	"japanese": ["tree_cherry", "bamboo", "lily_pond", "bonsai", "tree_maple_red"],
+	"tropical": ["palm_tree", "tropical_plant", "plant_giant_leaf", "orchid", "water_lily"],
+	"desert": ["cactus", "cactus_flowering", "desert_shrub", "desert_rocks", "succulents"],
+	"rose": ["rose_bush", "rose_hedge", "garden_fence", "bench", "fountain"]
+}

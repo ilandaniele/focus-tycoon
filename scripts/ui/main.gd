@@ -5,9 +5,12 @@ const SCREEN_SCENES := {
 	"meditation": "res://scenes/ui/meditation_screen.tscn",
 	"build": "res://scenes/ui/build_catalog.tscn",
 	"stats": "res://scenes/ui/stats_screen.tscn",
+	"rewards": "res://scenes/ui/rewards_screen.tscn",
+	"shop": "res://scenes/ui/shop_screen.tscn",
 	"profile": "res://scenes/ui/profile_screen.tscn",
 }
-const FULLSCREEN_MAX_FPS := 30
+const PARK_MAX_FPS := 60
+const SAVER_MAX_FPS := 30
 const BENCHMARK_FLAG := "--benchmark"
 
 @onready var _world: Variant = $ParkWorld
@@ -19,10 +22,10 @@ const BENCHMARK_FLAG := "--benchmark"
 
 var _screen: ScreenBase
 var _sheet: ObjectSheet
+var _animal_tag: AnimalTag
 var _summary_buffer: Array[Dictionary] = []
 var _modal_queue: Array[Callable] = []
 var _modal_open: bool = false
-var _saved_max_fps: int = 0
 var _perf_overlay: PerfOverlay
 
 
@@ -31,6 +34,7 @@ func _ready() -> void:
 	_dialogs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_apply_theme()
 	_apply_safe_area()
+	_apply_frame_rate()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	GameState.settings_changed.connect(_on_setting_changed)
 	_hud.bind_world(_world)
@@ -38,6 +42,7 @@ func _ready() -> void:
 	_hud.photo_requested.connect(func() -> void: ParkSnapshot.take($UI))
 	_tutorial.bind(_hud)
 	_world.object_tapped.connect(_on_object_tapped)
+	_world.animal_tapped.connect(_on_animal_tapped)
 	_world.tap_resolved.connect(_on_tap_resolved)
 	Economy.level_up.connect(_on_level_up)
 	Economy.achievement_earned.connect(_on_achievement)
@@ -47,10 +52,9 @@ func _ready() -> void:
 	_collect_pending_summaries()
 	_resume_ambient()
 	_tutorial.start_if_needed()
-	RedeemLink.redeem_pending(self)
+	RedeemLink.redeem_pending(_dialogs)
 	if StoreLink.pending():
-		open_screen("build")
-		_screen.call("show_tab", "premium")
+		open_screen("shop")
 	GameState.state_loaded.connect(_sync_perf_overlay)
 	if OS.is_debug_build() and _benchmark_requested():
 		GameState.start_benchmark()
@@ -103,11 +107,12 @@ func _set_fullscreen_mode(open: bool) -> void:
 	_world.set_active(not open)
 	_hud.visible = not open
 	OS.low_processor_usage_mode = open
-	if open:
-		_saved_max_fps = Engine.max_fps
-		Engine.max_fps = FULLSCREEN_MAX_FPS
-	else:
-		Engine.max_fps = _saved_max_fps
+	_apply_frame_rate()
+
+
+func _apply_frame_rate() -> void:
+	var saving: bool = _screen != null or GameState.settings.get("battery_saver", false)
+	Engine.max_fps = SAVER_MAX_FPS if saving else PARK_MAX_FPS
 
 
 func _apply_theme() -> void:
@@ -123,8 +128,11 @@ func _apply_safe_area() -> void:
 
 
 func _on_setting_changed(key: String) -> void:
-	if key == "text_scale":
-		_apply_theme()
+	match key:
+		"text_scale":
+			_apply_theme()
+		"battery_saver":
+			_apply_frame_rate()
 
 
 func _begin_placement(item_id: String) -> void:
@@ -147,7 +155,14 @@ func _on_object_tapped(uid: String) -> void:
 	_sheet = ObjectSheet.open(_host, _world, uid)
 
 
+func _on_animal_tapped(uid: String, actor: AnimalActor) -> void:
+	_dismiss_sheet()
+	_animal_tag = AnimalTag.open(_host, actor, uid)
+
+
 func _dismiss_sheet() -> void:
+	if is_instance_valid(_animal_tag):
+		_animal_tag.queue_free()
 	if is_instance_valid(_sheet):
 		_sheet.queue_free()
 	_sheet = null
@@ -192,9 +207,8 @@ func _flush_summaries() -> void:
 
 
 func _resume_ambient() -> void:
-	var ambient: String = GameState.settings.get("ambient_id", "none")
-	if FocusService.is_active() and ambient != "none":
-		AudioService.play_ambient(ambient)
+	if FocusService.is_active():
+		AudioService.play_ambient(GameState.settings.get("ambient_id", "none"))
 
 
 func _enqueue_modal(builder: Callable) -> void:

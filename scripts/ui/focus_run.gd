@@ -9,6 +9,8 @@ var _ring: ProgressRing
 var _time: Label
 var _mode: Label
 var _cycle: Label
+var _prize: Label
+var _plant: GrowingPlant
 var _pause: Button
 var _skip: Button
 var _end: Button
@@ -31,7 +33,11 @@ func _ready() -> void:
 	_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_time.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_ring.add_child(_time)
-	add_child(UIKit.spacer())
+	_prize = UIKit.label("", "MutedLabel", true)
+	_prize.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_prize)
+	_plant = GrowingPlant.new(GrowingPlant.choose(Economy.level(), str(GameState.timer.to_dict()["session_id"])))
+	add_child(_plant)
 	_pause = UIKit.primary_button("", _toggle_pause)
 	_skip = UIKit.secondary_button(UIKit.t("focus.skip_break"), FocusService.skip_break)
 	_end = UIKit.button(UIKit.t("focus.end_now"), _confirm_end)
@@ -55,6 +61,8 @@ func _refresh(_state: int = 0) -> void:
 	_pause.visible = not in_break
 	_skip.visible = in_break
 	_ring.color = ThemeFactory.MINT if in_break else ThemeFactory.CORAL
+	_prize.visible = not in_break
+	_prize.text = _prize_text(plan)
 	tint_requested.emit(ThemeFactory.MINT.lightened(0.6) if in_break else ThemeFactory.SAND)
 	_on_ticked(FocusService.remaining_s())
 
@@ -62,12 +70,23 @@ func _refresh(_state: int = 0) -> void:
 func _on_ticked(remaining_s: int) -> void:
 	_time.text = UIKit.mmss(remaining_s)
 	_ring.progress = 1.0 - float(remaining_s) / float(maxi(_phase_total_s(), 1))
+	_plant.grow(1.0 if FocusService.state() == FocusTimer.State.BREAK else _ring.progress)
 
 
 func _phase_total_s() -> int:
 	var plan: Dictionary = GameState.timer.to_dict()
 	var minutes: int = plan.get("break_min" if FocusService.state() == FocusTimer.State.BREAK else "planned_min", 0)
 	return minutes * 60
+
+
+func _prize_text(plan: Dictionary) -> String:
+	var minutes: float = plan.get("planned_min", 0)
+	var rewarded: float = Economy.day_metrics(GameState.today())["focus_minutes"]
+	var reward := RewardCalculator.focus_reward(Config.economy, minutes, true, rewarded)
+	var text := UIKit.fmt("focus.prize", [UIKit.cost_text(reward)])
+	if minutes < float(Config.rewards["surprise"]["min_minutes"]):
+		return text
+	return "%s\n%s" % [text, UIKit.t("focus.prize_surprise")]
 
 
 func _toggle_pause() -> void:

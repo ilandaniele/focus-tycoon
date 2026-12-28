@@ -4,20 +4,33 @@ import os
 import bpy
 from mathutils import Vector
 
+import colors
+import flora
+import foliage
+
 ROUGHNESS = 0.9
 GLOW_STRENGTH = 1.2
 FOLIAGE_GLOW = 0.45
 CYLINDER_SEGMENTS = 24
+FULL_SPHERE = (32, 16)
+LOW_SPHERE = (12, 8)
 FENCE_JITTER = 0.004
+JOIN_TURNS = (0.0, 180.0, 90.0, -90.0)
 
 
 def build(parts: list, palette: dict, art_dir: str, flat: list, glow: list) -> None:
     for part in _expand(parts):
-        root = _model(part, palette, art_dir, flat, glow) if "m" in part else _shape(part)
+        root = _piece(part, palette, art_dir, flat, glow)
         at = part.get("at", [0.0, 0.0])
         root.location = (at[0], -at[1], float(part.get("y", 0.0)))
         root.rotation_euler.z = math.radians(float(part.get("r", 0.0)))
         root.scale = _scale(part.get("s", 1.0))
+
+
+def _piece(part: dict, palette: dict, art_dir: str, flat: list, glow: list) -> bpy.types.Object:
+    if foliage.handles(part):
+        return foliage.build(part)
+    return _model(part, palette, art_dir, flat, glow) if "m" in part else _shape(part)
 
 
 def add_shadow_catcher(width: float, depth: float) -> None:
@@ -39,17 +52,13 @@ def import_model(path: str) -> bpy.types.Object:
     return root
 
 
-def srgb_to_linear(hex_color: str) -> tuple:
-    channels = [int(hex_color[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
-    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
-    return (*linear, 1.0)
-
-
 def _expand(parts: list) -> list:
     expanded = []
     for part in parts:
         if "fence" in part:
             expanded.extend(_fence(part["fence"], int(part["span"])))
+        elif "flora" in part:
+            expanded.extend(flora.expand(part))
         else:
             expanded.append(part)
     return expanded
@@ -67,6 +76,19 @@ def _fence(model: str, span: int) -> list:
             at = [direction[0] + along[0] * offset, direction[1] + along[1] * offset]
             pieces.append({"m": model, "at": at, "r": rotation, "s": 1.0 + FENCE_JITTER * (len(pieces) % 2)})
     return pieces
+
+
+def joined(spec: dict, mask: int) -> list:
+    pieces = list(spec["parts"])
+    for bit, turns in enumerate(JOIN_TURNS):
+        if mask & (1 << bit):
+            pieces.extend(_turned(part, turns) for part in spec["arm"])
+    return pieces
+
+
+def _turned(part: dict, degrees: float) -> dict:
+    x, z = _rotate(tuple(part.get("at", [0.0, 0.0])), math.radians(degrees))
+    return {**part, "at": [x, z], "r": part.get("r", 0.0) - degrees}
 
 
 def _rotate(vector: tuple, angle: float) -> tuple:
@@ -110,7 +132,7 @@ def _restyle(material: bpy.types.Material, tints: dict, flat: list, glow: list) 
             material.node_tree.links.new(color, bsdf.inputs["Emission Color"])
             bsdf.inputs["Emission Strength"].default_value = FOLIAGE_GLOW
     elif tint is not None:
-        base.default_value = srgb_to_linear(tint)
+        base.default_value = colors.linear(tint)
         if name in glow:
             bsdf.inputs["Emission Color"].default_value = base.default_value
             bsdf.inputs["Emission Strength"].default_value = FOLIAGE_GLOW
@@ -127,7 +149,7 @@ def _link_texture(tree: bpy.types.NodeTree, base: bpy.types.NodeSocket, tint) ->
         gray = tree.nodes.new("ShaderNodeRGBToBW")
         tree.links.new(source, gray.inputs["Color"])
         tree.links.new(gray.outputs["Val"], _socket(mix.inputs, "A_Color"))
-        _socket(mix.inputs, "B_Color").default_value = srgb_to_linear(tint)
+        _socket(mix.inputs, "B_Color").default_value = colors.linear(tint)
         source = _socket(mix.outputs, "Result_Color")
     tree.links.new(source, base)
     return source
@@ -152,7 +174,8 @@ def _shape(part: dict) -> bpy.types.Object:
     elif kind == "cylinder":
         bpy.ops.mesh.primitive_cylinder_add(radius=dims[0], depth=dims[1], vertices=CYLINDER_SEGMENTS)
     else:
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=dims[0])
+        detail = LOW_SPHERE if part.get("low", False) else FULL_SPHERE
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=dims[0], segments=detail[0], ring_count=detail[1])
     body = bpy.context.active_object
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if kind != "box":
@@ -165,7 +188,7 @@ def _flat_material(part: dict) -> bpy.types.Material:
     material = bpy.data.materials.new("shape")
     material.use_nodes = True
     bsdf = principled(material)
-    color = srgb_to_linear(part.get("color", "FFFFFF"))
+    color = colors.linear(part.get("color", "FFFFFF"))
     bsdf.inputs["Base Color"].default_value = color
     bsdf.inputs["Roughness"].default_value = ROUGHNESS
     if part.get("glow", False):

@@ -8,10 +8,15 @@ var size := Vector2i.ONE
 func setup(layer: TileMapLayer, entry: Dictionary) -> void:
 	uid = entry["uid"]
 	size = entry["size"]
-	texture = ArtRegistry.get_texture(ArtRegistry.item_key(entry["item_id"]))
 	centered = false
-	offset = -ArtRegistry.object_pivot(texture, size)
+	show_art(ArtRegistry.item_key(entry["item_id"]))
+	flip_h = entry.get("flipped", false)
 	place(layer, entry["cell"])
+
+
+func show_art(key: String) -> void:
+	texture = ArtRegistry.get_texture(key)
+	offset = -ArtRegistry.object_pivot(texture, size)
 
 
 func place(layer: TileMapLayer, cell: Vector2i) -> void:

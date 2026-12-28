@@ -6,15 +6,17 @@ Textos listos para pegar en Play Console y en el pedido a Apple. Están en ingl�
 
 Dónde: Play Console › Supervisar y mejorar › Contenido de la app › Servicios en primer plano. Aparece después de subir un AAB que use el servicio.
 
-Video: `docs/store/app-blocker-demo.mp4` (1 min 38 s, grabado en el emulador con la app en inglés). Play pide un enlace, así que hay que subirlo a un lugar donde el revisor lo pueda abrir sin pedir acceso (por ejemplo, YouTube como "No listado").
+Video: `docs/store/app-blocker-demo.mp4` (2 min 45 s, versión 8, grabado en el emulador con la app en inglés). Play pide un enlace, así que hay que subirlo a un lugar donde el revisor lo pueda abrir sin pedir acceso (por ejemplo, YouTube como "No listado").
+
+**Pendiente:** lo enviado a Play describe solo el bloqueo durante el foco. Antes de subir la versión 8 hay que reenviar la declaración con este texto y el video nuevo.
 
 **Description of the functionality**
 
-> Focus Tycoon is a focus timer. The user can optionally choose apps that distract them and have those apps blocked while a focus session is running. The feature is off by default. The foreground service starts only when the user starts a focus session with the feature on, permissions granted and at least one app chosen. While the session runs, the service checks which app is in the foreground and, if it is one of the chosen apps, shows a full-screen notice with the time left and a button to return to the game. A visible notification, "Blocking the apps you chose", stays on while the service runs. The service stops when the session is paused, ends or is cancelled by the user. No app usage data leaves the device.
+> Focus Tycoon is a focus timer. The user can optionally choose apps that distract them and have those apps blocked while a focus session is running, after a daily time limit the user sets, or both. Both options are off by default. The foreground service runs only when the user has turned one of them on, granted the permissions and chosen at least one app: during a focus session, or all day while a daily limit is set (it resumes after a restart). The service checks which app is in the foreground and, if it is one of the chosen apps during a session or over the limit, shows a full-screen notice with a button to return to the game. The daily limit notice also offers five more minutes. A visible notification stays on while the service runs, showing the minutes used today when a daily limit is set. The service stops when the session is paused, ends or is cancelled, and when the user turns the daily limit off. No app usage data leaves the device.
 
 **Why no other foreground service type fits**
 
-> The service does not play media, track location, sync data, or use the camera, microphone or a connected device. It must run for the whole focus session, which can last longer than the limit of a short service.
+> The service does not play media, track location, sync data, or use the camera, microphone or a connected device. It must run for the whole focus session, or all day while the user keeps a daily limit, which is longer than a short service allows.
 
 **User impact if the task is deferred**
 
@@ -26,12 +28,13 @@ Video: `docs/store/app-blocker-demo.mp4` (1 min 38 s, grabado en el emulador con
 
 **What the video shows**
 
-> 1. Profile › Settings: the user turns on "Block during focus" and reads the in-app disclosure.
+> 1. Focus: the user opens the app blocking card and reads the in-app disclosure.
 > 2. The user grants Usage access and Display over other apps.
-> 3. The user chooses Chrome as the app to block.
-> 4. The user starts a focus session and the service notification appears.
-> 5. Opening Chrome shows the blocking notice; "Back to my park" returns to the game.
-> 6. The user ends the session and Chrome opens normally.
+> 3. The user chooses Chrome as the app to block and sets a daily limit.
+> 4. The service notification shows the minutes used today.
+> 5. When Chrome reaches the limit, the notice appears. "5 more minutes" lets the user continue; "Back to my park" returns to the game.
+> 6. The user turns on "Block during focus" and starts a session: opening Chrome shows the blocking notice.
+> 7. The user ends the session and turns the limit off: Chrome opens normally and the notification is gone.
 
 ## Apple: entitlement Family Controls (Distribution)
 

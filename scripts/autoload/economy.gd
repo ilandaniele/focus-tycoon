@@ -5,6 +5,9 @@ signal level_up(level: int, unlocked: Array)
 signal objectives_changed
 signal achievement_earned(id: String)
 
+const GIFT_PREFIX := "gift:"
+const SURPRISE_PREFIX := "surprise:"
+
 var _checking_achievements := false
 
 
@@ -102,6 +105,70 @@ func check_achievements() -> void:
 	_checking_achievements = false
 
 
+func achievements() -> Array:
+	var metrics := totals()
+	return Config.objectives["achievements"].map(func(def: Dictionary) -> Dictionary:
+		var entry := def.merged(DailyObjectives.progress(def, metrics))
+		entry["earned"] = GameState.progress["achievements"].has(def["id"])
+		return entry)
+
+
+func rewards() -> Dictionary:
+	var claims: Dictionary = {}
+	for kind: String in Config.rewards["bonus_points"]:
+		claims[kind] = GameState.ledger.count_keys(kind + ":")
+	var points := RewardsTrack.points(Config.rewards, balance("xp"), claims)
+	return RewardsTrack.progress(Config.rewards, points, GameState.ledger.count_keys(GIFT_PREFIX))
+
+
+func claim_gifts() -> Dictionary:
+	var track := rewards()
+	if track["pending"] == 0:
+		return {"ok": false, "error": "not_done"}
+	var total: Dictionary = {}
+	for number in range(track["claimed"] + 1, track["reached"] + 1):
+		var reward := RewardsTrack.gift(Config.rewards, number)
+		grant(GIFT_PREFIX + str(number), reward, "gift")
+		for resource: String in reward:
+			total[resource] = int(total.get(resource, 0)) + int(reward[resource])
+	return {"ok": true, "error": "", "reward": total}
+
+
+func has_surprise() -> bool:
+	return _surprise_sessions_today().any(_is_unopened)
+
+
+func sessions_until_better_surprise() -> int:
+	return SurpriseChest.sessions_until_boost(Config.rewards["surprise"], _surprise_sessions_today().size())
+
+
+func open_surprises() -> Dictionary:
+	var tuning: Dictionary = Config.rewards["surprise"]
+	var sessions := _surprise_sessions_today()
+	var rolls: Array = []
+	for index in sessions.size():
+		if _is_unopened(sessions[index]):
+			var opened := SurpriseChest.roll(tuning, sessions[index], index + 1)
+			grant(_surprise_key(sessions[index]), opened["reward"], "surprise")
+			rolls.append(opened)
+	return SurpriseChest.merge(tuning, rolls)
+
+
+func _surprise_sessions_today() -> Array:
+	var tz: int = GameState.clock.tz_offset_seconds()
+	var today := GameState.today()
+	return GameState.focus_sessions.filter(func(session: Dictionary) -> bool:
+		return DayKey.of(int(session["ended_at"]), tz) == today and SurpriseChest.is_eligible(Config.rewards["surprise"], session))
+
+
+func _is_unopened(session: Dictionary) -> bool:
+	return not GameState.ledger.has_key(_surprise_key(session))
+
+
+func _surprise_key(session: Dictionary) -> String:
+	return SURPRISE_PREFIX + str(session["id"])
+
+
 func totals() -> Dictionary:
 	var tz: int = GameState.clock.tz_offset_seconds()
 	var min_reward: float = float(Config.economy["focus"]["min_reward_minutes"])
@@ -116,7 +183,7 @@ func totals() -> Dictionary:
 	var species_ids: Dictionary = {}
 	for animal: Dictionary in GameState.park.animals.values():
 		species_ids[animal["species_id"]] = true
-	return {
+	var result := {
 		"sessions_completed_total": completed,
 		"focus_minutes_total": focus_minutes,
 		"animals_total": GameState.park.animals.size(),
@@ -125,6 +192,8 @@ func totals() -> Dictionary:
 		"meditation_days_distinct": Stats.distinct_meditation_days(GameState.meditation_sessions, tz, min_seconds),
 		"level": level(),
 	}
+	result.merge(Gardens.progress(Config.gardens, GameState.park))
+	return result
 
 
 func _apply(key: String, delta: Dictionary, reason: String) -> Dictionary:

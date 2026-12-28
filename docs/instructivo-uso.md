@@ -67,8 +67,22 @@ La primera vez que abrís la app, una guía corta te acompaña. Podés saltarla 
 
 **Al terminar** ves un resumen con monedas, naturaleza y experiencia ganadas.
 
+- Si la sesión fue de 15 minutos o más, aparece un **cofre sorpresa**. Puede ser común, raro o épico, y la tercera sesión del día nunca trae uno común. Es gratis; si lo cerrás sin abrir, el premio se suma igual.
 - Si la terminaste antes, cobrás la mitad por los minutos hechos.
 - Si hiciste menos de 5 minutos, no cobrás nada, pero la sesión queda registrada igual, sin reproches.
+
+### Bloquear apps que te distraen (Android)
+
+Está en la pantalla **Foco** y en **Perfil › Ajustes**, apagado por defecto. En iPhone llega pronto.
+
+1. Tocá **Elegir apps** y marcá las que te distraen.
+2. Elegí un **límite diario** (de 15 a 120 minutos, en total entre todas) o activá **Bloquear durante el foco**. Podés usar los dos.
+3. Aceptá el aviso y dale los dos permisos que pide Android: **acceso al uso** y **mostrar sobre otras apps**.
+
+- Con límite diario, funciona todo el día aunque el juego esté cerrado. Una notificación muestra cuánto usaste.
+- Cuando quedan 5 minutos te avisa. Al llegar, aparece una pantalla con **Volver a mi parque** y **5 minutos más**.
+- Para apagarlo, poné el límite en **No**.
+- Si el teléfono cierra el juego para ahorrar batería, el límite puede dejar de funcionar: sacale la optimización de batería en los ajustes de Android.
 
 > **Tope diario de bienestar:** hasta 4 h de foco por día cobrás completo; de 4 a 8 h, la mitad; más de 8 h ya no da recompensa y la app te sugiere descansar.
 
@@ -155,8 +169,8 @@ En **Progreso** ves:
 ## 10. Perfil y ajustes
 
 - **Colección de animales** y cantidad de objetos en tu parque.
-- **Idioma:** español o inglés.
-- **Sonido:** volumen general, música, ambiente y efectos.
+- **Idioma:** español, inglés, alemán o francés.
+- **Sonido:** volumen general, música, ambiente y efectos. La música suena en el parque y se apaga sola durante el foco y la meditación. Para no escucharla, poné **Música** en cero.
 - **Vibración**, **Reducir movimiento** y **Tamaño del texto** (100 a 150 %).
 - **Recordatorio diario:** apagado por defecto. Si lo activás, elegís la hora. Solo funciona en el teléfono.
 - **Restaurar compras:** si cambiaste de teléfono o reinstalaste la app.

@@ -9,7 +9,7 @@ signal animal_renamed(uid: String)
 signal park_expanded(size: int)
 
 
-func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
+func buy_and_place(item_id: String, cell: Vector2i, flipped: bool = false) -> Dictionary:
 	var item := Config.item(item_id)
 	if item.is_empty():
 		return _fail("invalid_item")
@@ -18,6 +18,8 @@ func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
 	var entitlement := Config.required_entitlement(item)
 	if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
 		return _fail("premium_required" if item["premium"] else "pack_required")
+	if Config.gift_number(item) > Economy.rewards()["reached"]:
+		return _fail("gift_locked")
 	var size := _size_of(item)
 	if not GameState.park.can_place(size, cell):
 		return _fail("invalid_cell")
@@ -25,6 +27,7 @@ func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
 		return _fail("insufficient_funds")
 	var uid := GameState.new_uid("o")
 	GameState.park.place(uid, item_id, size, cell)
+	GameState.park.set_flipped(uid, flipped)
 	_count_placement()
 	Economy.spend("buy:" + uid, item["cost"], "buy:" + item_id)
 	if _grows(item):
@@ -33,9 +36,10 @@ func buy_and_place(item_id: String, cell: Vector2i) -> Dictionary:
 	return {"ok": true, "error": "", "uid": uid}
 
 
-func move_object(uid: String, cell: Vector2i) -> bool:
+func move_object(uid: String, cell: Vector2i, flipped: bool = false) -> bool:
 	if not GameState.park.move(uid, cell):
 		return false
+	GameState.park.set_flipped(uid, flipped)
 	GameState.mark_dirty()
 	object_moved.emit(uid)
 	return true
@@ -48,9 +52,9 @@ func remove_object(uid: String) -> Dictionary:
 		return _fail("enclosure_not_empty")
 	var refund := refund_for(uid)
 	GameState.park.remove(uid)
+	object_removed.emit(uid)
 	Economy.grant("refund:" + uid, {"coins": refund}, "refund")
 	GameState.mark_dirty()
-	object_removed.emit(uid)
 	return {"ok": true, "error": "", "refund": refund}
 
 
@@ -68,6 +72,19 @@ func growth_of(uid: String) -> Dictionary:
 	var tuning: Dictionary = Config.economy["growth"][kind]
 	var gained := Economy.balance("xp") - start_xp
 	return {"kind": kind, "stage": Growth.stage(tuning, gained), "scale": Growth.scale(tuning, gained), "xp_left": Growth.xp_to_next(tuning, gained)}
+
+
+func grown_with(xp: int) -> Dictionary:
+	var counts := {"plant": 0, "animal": 0}
+	for uid: String in GameState.park.objects.keys() + GameState.park.animals.keys():
+		var growth := growth_of(uid)
+		if growth.is_empty():
+			continue
+		var kind: String = growth["kind"]
+		var gained_before := Economy.balance("xp") - GameState.park.start_xp(uid) - xp
+		if growth["stage"] > Growth.stage(Config.economy["growth"][kind], gained_before):
+			counts[kind] += 1
+	return counts
 
 
 func growth_scale(uid: String) -> float:

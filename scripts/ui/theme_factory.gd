@@ -79,19 +79,22 @@ static func _style_buttons(theme: Theme, scale: float) -> void:
 	theme.set_color("font_disabled_color", "Button", Color(INK, 0.5))
 	_button_variant(theme, "Button", SAND_DARK, SAND_DARK, RADIUS)
 	_button_variant(theme, "NavButton", CREAM, CREAM, RADIUS)
+	_button_variant(theme, "ShortcutButton", CREAM, CREAM, RADIUS)
+	_button_variant(theme, "ShortcutReadyButton", CORAL, CORAL, RADIUS)
 	_button_variant(theme, "PrimaryButton", CORAL, CORAL, RADIUS)
 	_button_variant(theme, "SecondaryButton", MINT, MINT, RADIUS)
 	_button_variant(theme, "ChipButton", SAND_DARK, MINT, RADIUS)
 	_button_variant(theme, "FocusButton", CORAL, CORAL, 90)
-	_compact_nav_button(theme)
+	for type_name in ["NavButton", "ShortcutButton", "ShortcutReadyButton"]:
+		_compact_button(theme, type_name)
 	_segment_button(theme)
 	_filter_chip(theme, scale)
 
 
-static func _compact_nav_button(theme: Theme) -> void:
-	theme.set_font_size("font_size", "NavButton", roundi(BASE_FONT * NAV_FONT_RATIO))
+static func _compact_button(theme: Theme, type_name: String) -> void:
+	theme.set_font_size("font_size", type_name, roundi(BASE_FONT * NAV_FONT_RATIO))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var box: StyleBoxFlat = theme.get_stylebox(state, "NavButton")
+		var box: StyleBoxFlat = theme.get_stylebox(state, type_name)
 		box.content_margin_left = 4
 		box.content_margin_right = 4
 
@@ -160,6 +163,8 @@ static func _style_panels(theme: Theme) -> void:
 	theme.set_stylebox("panel", "CardPanel", card)
 	theme.set_type_variation("PillPanel", "PanelContainer")
 	theme.set_stylebox("panel", "PillPanel", _box(CREAM, RADIUS, 14, 8))
+	theme.set_type_variation("InsetPanel", "PanelContainer")
+	theme.set_stylebox("panel", "InsetPanel", _box(SAND, RADIUS, 18, 16))
 	theme.set_type_variation("SegmentTrack", "PanelContainer")
 	theme.set_stylebox("panel", "SegmentTrack", _box(SAND_DARK, RADIUS, 6, 6))
 	theme.set_type_variation("MintCard", "PanelContainer")

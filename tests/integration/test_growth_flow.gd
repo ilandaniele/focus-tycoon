@@ -78,6 +78,31 @@ func test_things_that_are_not_alive_do_not_grow() -> void:
 		assert_near(ParkService.starting_scale(item_id), 1.0)
 
 
+func test_it_counts_what_grew_with_the_xp_of_a_session() -> void:
+	ParkService.buy_and_place("tree_oak", Vector2i(20, 20))
+	ParkService.buy_and_place("bench", Vector2i(12, 12))
+	_adopt_rabbit()
+	assert_eq(ParkService.grown_with(0), {"plant": 0, "animal": 0})
+	_grant({"xp": _first_stage_xp("plant")})
+	assert_eq(ParkService.grown_with(_first_stage_xp("plant")), {"plant": 1, "animal": 0})
+	_grant({"xp": _full_xp("animal")})
+	assert_eq(ParkService.grown_with(_full_xp("animal")), {"plant": 1, "animal": 1})
+	assert_eq(ParkService.grown_with(1), {"plant": 0, "animal": 0})
+
+
+func test_the_summary_says_what_grew() -> void:
+	ParkService.buy_and_place("tree_oak", Vector2i(20, 20))
+	var xp := _first_stage_xp("plant")
+	_grant({"xp": xp})
+	var host := Control.new()
+	Engine.get_main_loop().root.add_child(host)
+	var entry := {"kind": "focus", "record": {"status": "completed", "effective_min": float(xp)}, "reward": {"xp": xp}}
+	var texts := SummaryDialog.show_entries(host, [entry]).body.get_children().map(func(node: Node) -> String: return node.text if node is Label else "")
+	assert_true(texts.has(UIKit.fmt("summary.grew_plant_one", [1])))
+	assert_true(not texts.has(UIKit.fmt("summary.grew_animal", [0])))
+	host.free()
+
+
 func test_the_park_shows_the_grown_size() -> void:
 	var world: ParkWorld = load("res://scenes/world/park_world.tscn").instantiate()
 	Engine.get_main_loop().root.add_child(world)

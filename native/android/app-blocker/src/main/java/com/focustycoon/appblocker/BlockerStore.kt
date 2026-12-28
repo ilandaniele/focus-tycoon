@@ -21,9 +21,22 @@ class BlockerStore(context: Context) {
         get() = JSONObject(prefs.getString(KEY_TEXTS, "{}") ?: "{}")
         set(value) = prefs.edit().putString(KEY_TEXTS, value.toString()).apply()
 
+    var dailyLimitMinutes: Int
+        get() = prefs.getInt(KEY_LIMIT, 0)
+        set(value) = prefs.edit().putInt(KEY_LIMIT, value).apply()
+
+    var extendedUntil: Long
+        get() = prefs.getLong(KEY_EXTENDED, 0L)
+        set(value) = prefs.edit().putLong(KEY_EXTENDED, value).apply()
+
+    fun hasWork(now: Long): Boolean =
+        blockedPackages.isNotEmpty() && (dailyLimitMinutes > 0 || windows.any { it.end > now })
+
     companion object {
         private const val KEY_PACKAGES = "packages"
         private const val KEY_WINDOWS = "windows"
+        private const val KEY_LIMIT = "daily_limit"
+        private const val KEY_EXTENDED = "extended_until"
         private const val KEY_TEXTS = "texts"
 
         fun parseWindows(json: String): List<FocusWindow> {

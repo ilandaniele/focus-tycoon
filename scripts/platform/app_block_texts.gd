@@ -6,6 +6,8 @@ static func shield() -> Dictionary:
 	return _pick({
 		"title": "app_block.shield_title", "body": "app_block.shield_body", "remaining": "app_block.shield_remaining",
 		"button": "app_block.shield_button", "close": "app_block.shield_close", "notification": "app_block.notification", "channel": "app_block.channel",
+		"limit_title": "app_block.limit_title", "limit_body": "app_block.limit_body", "limit_status": "app_block.limit_status",
+		"limit_extend": "app_block.limit_extend", "limit_warning": "app_block.limit_warning",
 	})
 
 
