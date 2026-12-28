@@ -39,3 +39,9 @@ func _texts(type: String) -> Array:
 
 func _enabled_buttons() -> int:
 	return _column.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return not button.disabled).size()
+
+
+func test_offers_without_a_product_show_no_catalog_items() -> void:
+	StoreOfferCards.describe(_column, {"id": "pdf_guides"})
+	assert_eq(_column.find_children("*", "TextureRect", true, false).size(), 0)
+	assert_eq(Config.items_of_product(""), [])

@@ -45,6 +45,8 @@ func gift_items() -> Array:
 
 
 func items_of_product(product: String) -> Array:
+	if product.is_empty():
+		return []
 	return catalog.values().filter(func(definition: Dictionary) -> bool: return required_entitlement(definition) == product)
 
 
