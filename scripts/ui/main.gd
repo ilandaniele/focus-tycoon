@@ -43,7 +43,6 @@ func _ready() -> void:
 	_hud.open_requested.connect(open_screen)
 	_hud.start_requested.connect(_start_session)
 	_hud.adopt_requested.connect(_open_animals)
-	_hud.photo_requested.connect(func() -> void: ParkSnapshot.take($UI))
 	_tutorial.bind(_hud)
 	_world.object_tapped.connect(_on_object_tapped)
 	_world.animal_tapped.connect(_on_animal_tapped)

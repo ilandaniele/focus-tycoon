@@ -37,7 +37,7 @@ Tu progreso se guarda en el dispositivo. Sin publicidad, sin rastreadores y sin 
 
 **Compras opcionales**
 El juego se puede jugar completo gratis. Todas las compras son opcionales y ninguna vende recursos ni acelera el progreso:
-- Premium (pago único): sonidos extra, estadísticas ampliadas, decoraciones exclusivas, fotos del parque y nombres para tus animales.
+- Premium (pago único): sonidos extra, estadísticas ampliadas, decoraciones exclusivas y nombres para tus animales.
 - Focus Pro: plan de 30 días, modo examen o proyecto y un reporte semanal de tus mejores horas, calculado en tu teléfono.
 - Packs de decoración: solo estéticos.
 

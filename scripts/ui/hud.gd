@@ -2,7 +2,6 @@ class_name Hud
 extends Control
 
 signal open_requested(screen_name: String)
-signal photo_requested
 signal start_requested(mode: String)
 signal adopt_requested
 
@@ -91,7 +90,7 @@ func _build_top() -> VBoxContainer:
 	_level = UIKit.label("", "HeaderLabel")
 	_level.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	for node: Control in [_coins, _nature, _level, _photo_button()]:
+	for node: Control in [_coins, _nature, _level]:
 		row.add_child(node)
 	_xp = ProgressBar.new()
 	_xp.show_percentage = false
@@ -131,12 +130,6 @@ func _show_state(id: String, text: String, variation: String) -> void:
 	var button: Button = _buttons[id]
 	button.text = text
 	button.theme_type_variation = variation
-
-
-func _photo_button() -> Button:
-	var button := UIKit.icon_button("camera", UIKit.t("photo.take"), photo_requested.emit)
-	_buttons["photo"] = button
-	return button
 
 
 func _build_launcher() -> SessionLauncher:
