@@ -8,11 +8,11 @@ Dónde: Play Console › Supervisar y mejorar › Contenido de la app › Servic
 
 Video: `docs/store/app-blocker-demo.mp4` (2 min 45 s, versión 8, grabado en el emulador con la app en inglés). Play pide un enlace, así que hay que subirlo a un lugar donde el revisor lo pueda abrir sin pedir acceso (por ejemplo, YouTube como "No listado").
 
-**Enviado el 2026-12-27 con la versión 8**, con este texto y el video en https://www.youtube.com/watch?v=TsG4F8LML4g (no listado). La versión 9 suma los modos avisar, interrumpir y bloquear: revisar el texto y el video antes de subirla.
+**Enviado el 2026-12-27 con la versión 8**, con este texto y el video en https://www.youtube.com/watch?v=TsG4F8LML4g (no listado). Con la versión 9 (2026-12-27) se actualizó el texto para los modos avisar, interrumpir y bloquear; el campo admite unas 1000 letras, así que allí va una versión resumida. El video sigue siendo el de la versión 8.
 
 **Description of the functionality**
 
-> Focus Tycoon is a focus timer. The user can optionally choose apps that distract them and have those apps blocked while a focus session is running, after a daily time limit the user sets, or both. Both options are off by default. The foreground service runs only when the user has turned one of them on, granted the permissions and chosen at least one app: during a focus session, or all day while a daily limit is set (it resumes after a restart). The service checks which app is in the foreground and, if it is one of the chosen apps during a session or over the limit, shows a full-screen notice with a button to return to the game. The daily limit notice also offers five more minutes. A visible notification stays on while the service runs, showing the minutes used today when a daily limit is set. The service stops when the session is paused, ends or is cancelled, and when the user turns the daily limit off. No app usage data leaves the device.
+> Focus Tycoon is a focus timer. The user can optionally choose apps that distract them and have the game react when they open those apps while a focus session is running, after a daily time limit the user sets, or both. Both options are off by default. The user picks the reaction: a notification only, a full-screen notice that can also open the app for 5 minutes, or a full-screen notice with only a button back to the game. The foreground service runs only when the user has turned an option on, granted the permissions and chosen at least one app: during a focus session, or all day while a daily limit is set (it resumes after a restart). The service checks which app is in the foreground to know when to react. A visible notification stays on while the service runs, showing the minutes used today when a daily limit is set. The service stops when the session is paused, ends or is cancelled, and when the user turns the daily limit off. No app usage data leaves the device.
 
 **Why no other foreground service type fits**
 
@@ -20,11 +20,11 @@ Video: `docs/store/app-blocker-demo.mp4` (2 min 45 s, versión 8, grabado en el 
 
 **User impact if the task is deferred**
 
-> The user starts a session and expects the chosen apps to be blocked at that moment. If the start is deferred, those apps open normally and the feature fails at the time the user asked for it.
+> The user starts a session and expects the chosen apps to be paused at that moment. If the start is deferred, those apps open normally and the feature fails at the time the user asked for it.
 
 **User impact if the task is interrupted**
 
-> If the service is paused or restarted, the chosen apps are unblocked in the middle of the session the user started. The focus timer itself keeps working and no data is lost.
+> If the service is paused or restarted, the chosen apps open normally in the middle of the session the user started. The focus timer itself keeps working and no data is lost.
 
 **What the video shows**
 
