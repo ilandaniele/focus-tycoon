@@ -3,16 +3,24 @@ extends Control
 
 signal closed
 
+const GROUP := "modal_dialogs"
+
 var body: VBoxContainer
 
 
 static func open(from: Node, title: String) -> ModalDialog:
 	var dialog := ModalDialog.new()
 	dialog.top_level = true
+	dialog.add_to_group(GROUP)
 	from.add_child(dialog)
 	dialog._build(title)
 	UIKit.fade_in(dialog)
 	return dialog
+
+
+static func topmost(tree: SceneTree) -> ModalDialog:
+	var open_dialogs := tree.get_nodes_in_group(GROUP).filter(func(node: Node) -> bool: return not node.is_queued_for_deletion())
+	return null if open_dialogs.is_empty() else open_dialogs.back()
 
 
 func add_button(text: String, primary: bool, on_press: Callable = Callable()) -> Button:

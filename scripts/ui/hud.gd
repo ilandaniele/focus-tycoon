@@ -54,6 +54,16 @@ func button_for(id: String) -> Control:
 	return _buttons.get(id)
 
 
+func go_back() -> bool:
+	if _placement.visible:
+		_on_cancel_placement()
+	elif _objectives.visible:
+		_objectives.toggle()
+	else:
+		return false
+	return true
+
+
 func _build() -> void:
 	UIKit.clear(self)
 	_buttons.clear()

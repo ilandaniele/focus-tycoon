@@ -43,9 +43,15 @@ func _ready() -> void:
 	_end = UIKit.button(UIKit.t("focus.end_now"), _confirm_end)
 	for button: Button in [_pause, _skip, _end]:
 		add_child(button)
+	if not GameState.settings.get("battery_saver", false):
+		Platform.keep_screen_on(true)
 	FocusService.ticked.connect(_on_ticked)
 	FocusService.phase_changed.connect(_refresh)
 	_refresh()
+
+
+func _exit_tree() -> void:
+	Platform.keep_screen_on(false)
 
 
 func _refresh(_state: int = 0) -> void:
@@ -97,7 +103,4 @@ func _toggle_pause() -> void:
 
 
 func _confirm_end() -> void:
-	var dialog := ModalDialog.open(self, UIKit.t("focus.end_title"))
-	dialog.body.add_child(UIKit.label(UIKit.t("focus.end_body"), "", true))
-	dialog.add_button(UIKit.t("focus.end_confirm"), true, FocusService.interrupt)
-	dialog.add_button(UIKit.t("focus.keep_going"), false)
+	EndSessionDialog.open(self, FocusService.interrupt)

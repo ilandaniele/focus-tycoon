@@ -1,5 +1,7 @@
 extends Node
 
+const ANDROID_RUNTIME := "AndroidRuntime"
+
 var store: StoreService = MockStore.new()
 var app_blocker: AppBlockerBackend = AppBlockerBackend.new()
 var _notifications: NotificationBackend = NullNotificationBackend.new()
@@ -25,6 +27,15 @@ func haptic(ms: int) -> void:
 	if not DisplayServer.is_touchscreen_available():
 		return
 	Input.vibrate_handheld(ms)
+
+
+func keep_screen_on(enabled: bool) -> void:
+	DisplayServer.screen_set_keep_on(enabled)
+
+
+func move_to_background() -> void:
+	if Engine.has_singleton(ANDROID_RUNTIME):
+		Engine.get_singleton(ANDROID_RUNTIME).getActivity().moveTaskToBack(true)
 
 
 func schedule_notification(id: String, in_s: int, title: String, body: String, repeat_s: int = 0) -> void:

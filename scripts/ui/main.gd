@@ -12,6 +12,7 @@ const SCREEN_SCENES := {
 const PARK_MAX_FPS := 60
 const SAVER_MAX_FPS := 30
 const BENCHMARK_FLAG := "--benchmark"
+const REPEATED_BACK_MS := 200
 
 @onready var _world: Variant = $ParkWorld
 @onready var _hud: Hud = $UI/HUD
@@ -27,6 +28,7 @@ var _summary_buffer: Array[Dictionary] = []
 var _modal_queue: Array[Callable] = []
 var _modal_open: bool = false
 var _perf_overlay: PerfOverlay
+var _last_back_ms: int = -REPEATED_BACK_MS
 
 
 func _ready() -> void:
@@ -97,13 +99,35 @@ func close_screen() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _screen != null:
-		close_screen()
+	if event.is_action_pressed("ui_cancel"):
+		go_back()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		close_screen()
+		_on_system_back()
+
+
+func _on_system_back() -> void:
+	var is_repeat := Time.get_ticks_msec() - _last_back_ms < REPEATED_BACK_MS
+	if is_repeat:
+		return
+	if not go_back():
+		Platform.move_to_background()
+	_last_back_ms = Time.get_ticks_msec()
+
+
+func go_back() -> bool:
+	var dialog := ModalDialog.topmost(get_tree())
+	if dialog != null:
+		dialog.close()
+	elif _screen != null:
+		_screen.go_back()
+	elif is_instance_valid(_sheet) and not _sheet.is_queued_for_deletion():
+		_dismiss_sheet()
+	else:
+		return _hud.go_back()
+	return true
 
 
 func _set_fullscreen_mode(open: bool) -> void:

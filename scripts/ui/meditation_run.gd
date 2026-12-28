@@ -26,7 +26,8 @@ func _init(exercise_id: String, minutes: int) -> void:
 func _ready() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 18)
-	add_child(UIKit.label(UIKit.t("med.%s.name" % _exercise_id), "TitleLabel"))
+	add_child(UIKit.spacer())
+	_centered("TitleLabel").text = UIKit.t("med.%s.name" % _exercise_id)
 	_circle = BreathingCircle.new()
 	_circle.custom_minimum_size = Vector2(CIRCLE_SIZE, CIRCLE_SIZE)
 	_circle.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -35,9 +36,10 @@ func _ready() -> void:
 	_prompt = _centered("MutedLabel")
 	_countdown = _centered("HeaderLabel")
 	add_child(UIKit.spacer())
-	add_child(UIKit.button(UIKit.t("med.finish"), _finish_early))
+	add_child(UIKit.button(UIKit.t("med.finish"), confirm_end))
 	var warning_key: String = Config.meditations[_exercise_id].get("warning", "")
 	_warning = UIKit.t(warning_key) if warning_key != "" else ""
+	Platform.keep_screen_on(true)
 	AudioService.play_ambient(GameState.settings.get("meditation_ambient_id", "none"))
 	AudioService.play_sfx("bell")
 	_started_ms = Time.get_ticks_msec()
@@ -101,8 +103,8 @@ func _centered(variation: String) -> Label:
 	return label
 
 
-func _finish_early() -> void:
-	_end(false)
+func confirm_end() -> void:
+	EndSessionDialog.open(self, _end.bind(false))
 
 
 func _complete() -> void:
@@ -123,5 +125,6 @@ func _record(completed: bool) -> void:
 
 
 func _exit_tree() -> void:
+	Platform.keep_screen_on(false)
 	if not is_done:
 		_record(false)

@@ -3,6 +3,7 @@ extends ScreenBase
 
 var _minutes: Dictionary = {}
 var _running: bool = false
+var _run: MeditationRun
 
 
 func _build(_container: VBoxContainer) -> void:
@@ -48,6 +49,13 @@ func _start(id: String) -> void:
 		return
 	_running = true
 	_rebuild()
-	var run := MeditationRun.new(id, _minutes[id])
-	run.finished.connect(_request_close)
-	_root.add_child(run)
+	_run = MeditationRun.new(id, _minutes[id])
+	_run.finished.connect(_request_close)
+	_root.add_child(_run)
+
+
+func _request_close() -> void:
+	if is_instance_valid(_run) and not _run.is_done:
+		_run.confirm_end()
+	else:
+		super()

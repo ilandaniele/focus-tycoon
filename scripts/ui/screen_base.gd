@@ -28,6 +28,10 @@ func _ready() -> void:
 	_rebuild()
 
 
+func go_back() -> void:
+	_request_close()
+
+
 func set_tint(color: Color) -> void:
 	_bg.color = color
 

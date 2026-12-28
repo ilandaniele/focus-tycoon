@@ -64,9 +64,10 @@
 - [x] 6.47 Sonidos nuevos (2026-12-27): los 13 fondos y los 7 efectos son archivos estéreo hechos con `tools/audio/ambients.py` y `effects.py` (bucles de 48 s, 6 MB en total) y no se calculan más en el teléfono. `SoundLibrary` reemplaza a `AudioSynth`. El paquete web pasó de 25 MB, así que `tools/web/split_parts.mjs` ahora corta también `index.pck`. Aprobados por el dueño el 2026-12-28.
 - [x] 6.48 Pulido de pantallas (2026-12-28, en web; en Android con la versión 10): la tienda web ya no muestra el catálogo entero en "Pack del mes" y "Guías PDF"; Perfil con pestañas Colección (siluetas reales por bioma) y Ajustes; sonido de fondo plegado y con prueba al elegirlo (`AmbientPicker`); contadores que no pasan de su meta; Progreso vacío con botón para empezar; todas las pantallas entran a lo ancho con texto al 150% en los 4 idiomas (`test_layout_flow.gd`).
 - [x] 6.49 El tutorial solo se ve sobre el parque y el catálogo de construir (`TutorialOverlay.show_over`), ya no tapa la tienda ni otras pantallas. En la web desde el 2026-12-28; en Android con la versión 10.
+- [x] 6.50 Botón "atrás" y avisos (2026-12-28, solo local, sin publicar): "atrás" cierra el diálogo, después la pantalla, la ficha, la colocación o los objetivos, y en el parque manda la app al fondo (`main.gd`, Android entrega cada toque dos veces); la meditación pregunta antes de terminar (`EndSessionDialog`); al salir de la app se programa un aviso por cada fin de ronda y de descanso (`FocusTimer.phase_ends`); la pantalla solo queda encendida en meditación y foco (en foco no, con ahorro de batería). Probado en `focus_test`.
 
 ## Verificación actual
-- `godot --path . --headless -s res://tests/run_tests.gd`: 425 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
+- `godot --path . --headless -s res://tests/run_tests.gd`: 434 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
 - `cd server && npm run typecheck && npm test`: 53 tests, 0 fallos.
 - `godot --path . --headless --quit-after 120`: 0 `SCRIPT ERROR`.
 
