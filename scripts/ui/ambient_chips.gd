@@ -1,7 +1,6 @@
 class_name AmbientChips
 extends RefCounted
 
-const LOCK_PREFIX := "🔒 "
 const CURRENT_META := "ambient_id"
 
 
@@ -17,8 +16,8 @@ static func create(saved_id: String, on_select: Callable) -> ChipGroup:
 static func _options(has_premium: bool) -> Array:
 	var options: Array = [{"id": "none", "text": UIKit.t("focus.ambient.none")}]
 	for id in SoundLibrary.AMBIENT_IDS:
-		var prefix := LOCK_PREFIX if SoundLibrary.is_ambient_locked(id, has_premium) else ""
-		options.append({"id": id, "text": prefix + UIKit.t("focus.ambient." + id)})
+		var icon := "lock" if SoundLibrary.is_ambient_locked(id, has_premium) else ""
+		options.append({"id": id, "text": UIKit.t("focus.ambient." + id), "icon": icon})
 	return options
 
 

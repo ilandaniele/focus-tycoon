@@ -14,7 +14,7 @@ TARGET = Path(__file__).parents[2] / "assets/audio/ambient"
 LOOP_S = 48
 AUDIBLE_DB = -27
 LOUDEST_DB = -19
-QUALITY = 3
+QUALITY = 1
 
 
 def droplets(loop, per_second, low_hz, high_hz, fade_s, spread=0.8):

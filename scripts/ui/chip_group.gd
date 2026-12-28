@@ -1,6 +1,8 @@
 class_name ChipGroup
 extends HFlowContainer
 
+const ICON_WIDTH := 24
+
 signal selected(id: Variant)
 
 var selected_id: Variant = null
@@ -16,6 +18,9 @@ func setup(options: Array, initial: Variant, variation: String = "ChipButton", f
 		var button := Button.new()
 		button.text = option["text"]
 		button.theme_type_variation = variation
+		if option.get("icon", "") != "":
+			button.icon = UIKit.icon(option["icon"])
+			button.add_theme_constant_override("icon_max_width", ICON_WIDTH)
 		if fill:
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.toggle_mode = true
