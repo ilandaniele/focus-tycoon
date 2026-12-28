@@ -1,7 +1,9 @@
 extends TestCase
 
-const ANIMATIONS: Array[String] = ["idle", "walk"]
-const MAX_ANIMAL_TEXTURE_MB := 80.0
+const OPTIONAL_ANIMATIONS: Array[String] = ["eat"]
+const MAX_ANIMAL_TEXTURE_MB := 180.0
+const MAX_SMALL_PHONE_TEXTURE_MB := 80.0
+const GIBIBYTE := 1024 * 1024 * 1024
 
 
 func _items() -> Array:
@@ -27,16 +29,39 @@ func _assert_trimmed(image: Image, id: String) -> void:
 func test_every_species_still_matches_its_animation_frame() -> void:
 	for species_id: String in Config.species:
 		var key := "animals/" + species_id
-		assert_eq(ArtRegistry.get_texture(key).get_size(), ArtRegistry.frame_size(ArtRegistry.animation(key, "idle")), species_id)
+		assert_eq(ArtRegistry.get_texture(key).get_size(), ArtRegistry.frame_size(ArtRegistry.animation(key, "idle"), "idle"), species_id)
 
 
 func test_animal_sheets_stay_inside_the_mobile_budget() -> void:
+	var megabytes := _all_strips_mb()
+	assert_true(megabytes < MAX_ANIMAL_TEXTURE_MB, "%.1f MB" % megabytes)
+	var shrink := ArtRegistry.strip_shrink(2 * GIBIBYTE)
+	assert_true(megabytes / (shrink * shrink) < MAX_SMALL_PHONE_TEXTURE_MB, "small phone")
+
+
+func test_only_small_phones_get_half_resolution_strips() -> void:
+	assert_eq(ArtRegistry.strip_shrink(2 * GIBIBYTE), 2)
+	assert_eq(ArtRegistry.strip_shrink(6 * GIBIBYTE), 1)
+	assert_eq(ArtRegistry.strip_shrink(-1), 1, "unknown memory")
+
+
+func test_half_resolution_keeps_the_size_on_screen() -> void:
+	var full := ArtRegistry._load_asset("animals/fox_walk")
+	var half := ArtRegistry._load_asset("animals/fox_walk", 2)
+	assert_eq(half.get_size(), full.get_size())
+	assert_eq(half.get_image().get_width() * 2, full.get_image().get_width())
+
+
+func _all_strips_mb() -> float:
 	var bytes := 0
 	for species_id: String in Config.species:
-		for anim in ANIMATIONS:
-			var size := ArtRegistry.animation("animals/" + species_id, anim).get_image().get_size()
+		for anim: String in ArtRegistry.ANIMATION_FRAMES:
+			var strip := ArtRegistry.animation("animals/" + species_id, anim)
+			if strip == null:
+				continue
+			var size := strip.get_image().get_size()
 			bytes += size.x * size.y * 4
-	assert_true(bytes / 1048576.0 < MAX_ANIMAL_TEXTURE_MB, "%.1f MB" % (bytes / 1048576.0))
+	return bytes / 1048576.0
 
 
 func test_every_species_has_idle_and_walk_strips() -> void:
@@ -50,11 +75,14 @@ func test_every_visitor_has_idle_and_walk_strips() -> void:
 
 
 func _assert_strips(art_key: String) -> void:
-	var walk := ArtRegistry.animation(art_key, "walk")
-	var idle := ArtRegistry.animation(art_key, "idle")
-	assert_true(walk != null and idle != null, art_key)
-	assert_eq(walk.get_size(), idle.get_size(), art_key)
-	assert_eq(idle.get_image().get_width() % (ArtRegistry.ANIMATION_FRAMES * ArtRegistry.ASSET_SCALE), 0, art_key)
+	var frame := ArtRegistry.get_texture(art_key).get_size()
+	for anim: String in ArtRegistry.ANIMATION_FRAMES:
+		var strip := ArtRegistry.animation(art_key, anim)
+		if strip == null:
+			assert_true(OPTIONAL_ANIMATIONS.has(anim), "%s %s" % [art_key, anim])
+			continue
+		assert_eq(ArtRegistry.frame_size(strip, anim), frame, "%s %s" % [art_key, anim])
+		assert_eq(strip.get_image().get_width() % (int(ArtRegistry.ANIMATION_FRAMES[anim]) * ArtRegistry.ASSET_SCALE), 0, "%s %s" % [art_key, anim])
 
 
 func test_missing_animation_is_null() -> void:

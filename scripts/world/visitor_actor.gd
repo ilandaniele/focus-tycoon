@@ -57,9 +57,5 @@ func _tuning() -> Dictionary:
 	return Config.economy["visitors"]
 
 
-func _eases_steps() -> bool:
-	return false
-
-
 func _gestures() -> Array:
 	return []

@@ -1,8 +1,8 @@
 class_name AnimalWander
 extends RefCounted
 
-const MIN_FPS_RATIO := 0.45
-const MAX_FPS_RATIO := 1.25
+const MIN_WALK_FPS := 6.0
+const MAX_WALK_FPS := 18.0
 
 
 static func next_point(points: Array[Vector2], current: Vector2, max_step: float, rng: RandomNumberGenerator) -> Vector2:
@@ -15,8 +15,8 @@ static func next_point(points: Array[Vector2], current: Vector2, max_step: float
 	return near[rng.randi_range(0, near.size() - 1)]
 
 
-static func walk_fps(base_fps: float, speed_ratio: float) -> float:
-	return base_fps * clampf(sqrt(speed_ratio), MIN_FPS_RATIO, MAX_FPS_RATIO)
+static func walk_fps(pixels_per_second: float, stride_px: float, frames: int) -> float:
+	return clampf(pixels_per_second / stride_px * frames, MIN_WALK_FPS, MAX_WALK_FPS)
 
 
 static func _nearest(points: Array, current: Vector2) -> Vector2:

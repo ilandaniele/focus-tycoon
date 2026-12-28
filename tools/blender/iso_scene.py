@@ -56,7 +56,7 @@ def frame(stage: dict, canvas: tuple, anchor: tuple) -> None:
 
 def capture() -> np.ndarray:
     scene = bpy.context.scene
-    path = os.path.join(tempfile.gettempdir(), "focus_tycoon_iso_frame.png")
+    path = os.path.join(tempfile.gettempdir(), "focus_tycoon_iso_frame_%d.png" % os.getpid())
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
     image = bpy.data.images.load(path)

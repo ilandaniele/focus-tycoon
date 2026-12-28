@@ -12,11 +12,11 @@ const BOB_HEIGHT := 3.0
 const BOB_SECONDS := 0.35
 const SQUASH := Vector2(1.06, 0.94)
 const STRETCH := Vector2(0.94, 1.06)
-const ANIMATION_FPS := {"idle": 6.0, "walk": 10.0}
+const ANIMATION_FPS := {"idle": 4.0, "walk": 10.0, "walk_away": 10.0, "eat": 4.0}
+const CELL_EDGE_PX := 71.55
 const GESTURE_CHANCE := 0.55
+const EAT_CHANCE := 0.6
 const FLY_HEIGHT := 30.0
-const HOP_HEIGHT := 9.0
-const HOP_SECONDS := 0.17
 const RIPPLE_LIFT := 6.0
 const RIPPLE_SECONDS := 1.1
 const RIPPLE_SWELL := 1.18
@@ -41,7 +41,6 @@ var _rest_tint := Color.WHITE
 var _move_tween: Tween
 var _bob_tween: Tween
 var _frame_tween: Tween
-var _hop_tween: Tween
 var _ripple_tween: Tween
 var _gesture_tween: Tween
 
@@ -68,7 +67,7 @@ func _begin(art_key: String, pixels_per_second: float, art_scale: float) -> void
 		_sprite.texture = ArtRegistry.get_texture(art_key)
 		_sprite.offset = -ArtRegistry.animal_pivot(_sprite.texture.get_size())
 	else:
-		_sprite.offset = -ArtRegistry.animal_pivot(ArtRegistry.frame_size(_strips["idle"]))
+		_sprite.offset = -ArtRegistry.animal_pivot(ArtRegistry.frame_size(_strips["idle"], "idle"))
 	_rest_scale = Vector2.ONE * art_scale
 	_sprite.scale = _rest_scale
 	_shadow.texture = ArtRegistry.get_texture("fx/ripple" if _moves == "swim" else "fx/shadow")
@@ -92,12 +91,12 @@ func _exit_tree() -> void:
 
 
 func _load_strips() -> void:
-	for anim: String in ANIMATION_FPS:
+	for anim: String in ArtRegistry.ANIMATION_FRAMES:
 		var strip := ArtRegistry.animation(_art_key, anim)
-		if strip == null:
-			_strips.clear()
-			return
-		_strips[anim] = strip
+		if strip != null:
+			_strips[anim] = strip
+	if not _strips.has_all(ArtRegistry.BASE_ANIMATIONS):
+		_strips.clear()
 
 
 func _on_setting_changed(key: String) -> void:
@@ -121,7 +120,7 @@ func _restart() -> void:
 
 
 func _kill_tweens() -> void:
-	for tween in [_move_tween, _bob_tween, _frame_tween, _hop_tween, _ripple_tween]:
+	for tween in [_move_tween, _bob_tween, _frame_tween, _ripple_tween]:
 		if tween != null:
 			tween.kill()
 	_current_anim = ""
@@ -140,7 +139,7 @@ func _settle() -> void:
 
 func greet() -> void:
 	if not _reduce_motion:
-		_gesture("hop", 0.0)
+		_gesture("hop")
 
 
 func hits(world_pos: Vector2) -> bool:
@@ -154,16 +153,16 @@ func tag_height() -> float:
 	return (_sprite.get_rect().size.y - ArtRegistry.FOOT_MARGIN) * _sprite.scale.y - _rest_position.y
 
 
-func _gesture(gesture: String, pause: float) -> void:
+func _gesture(gesture: String) -> void:
 	_settle()
-	_gesture_tween = AnimalGestures.play(gesture, _sprite, pause)
+	_gesture_tween = AnimalGestures.play(gesture, _sprite)
 
 
-func _maybe_gesture(pause: float) -> void:
+func _maybe_gesture() -> void:
 	var gestures := _gestures()
 	if _reduce_motion or gestures.is_empty() or _wander_rng.randf() >= GESTURE_CHANCE:
 		return
-	_gesture(gestures[_wander_rng.randi_range(0, gestures.size() - 1)], pause)
+	_gesture(gestures[_wander_rng.randi_range(0, gestures.size() - 1)])
 
 
 func _gestures() -> Array:
@@ -174,19 +173,6 @@ func _start_ripple() -> void:
 	_ripple_tween = create_tween().set_loops()
 	_ripple_tween.tween_property(_shadow, "scale", _rest_scale * RIPPLE_SWELL, RIPPLE_SECONDS).set_trans(Tween.TRANS_SINE)
 	_ripple_tween.tween_property(_shadow, "scale", _rest_scale, RIPPLE_SECONDS).set_trans(Tween.TRANS_SINE)
-
-
-func _start_hops() -> void:
-	_settle()
-	_hop_tween = create_tween().set_loops()
-	_hop_tween.tween_property(_sprite, "position:y", _rest_position.y - HOP_HEIGHT, HOP_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_hop_tween.tween_property(_sprite, "position:y", _rest_position.y, HOP_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-
-
-func _stop_hops() -> void:
-	if _hop_tween != null:
-		_hop_tween.kill()
-	_settle()
 
 
 func _start_bob() -> void:
@@ -206,7 +192,7 @@ func _play(anim: String) -> void:
 	var strip: Texture2D = _strips[anim]
 	_sprite.frame = 0
 	_sprite.texture = strip
-	_sprite.hframes = ArtRegistry.ANIMATION_FRAMES
+	_sprite.hframes = ArtRegistry.ANIMATION_FRAMES[anim]
 	if anim == "idle" and _reduce_motion:
 		return
 	var frames := _sprite.hframes
@@ -215,8 +201,10 @@ func _play(anim: String) -> void:
 
 
 func _fps(anim: String) -> float:
-	var base: float = ANIMATION_FPS[anim]
-	return AnimalWander.walk_fps(base, _pixels_per_second / WALK_PX_PER_SECOND) if anim == "walk" else base
+	var stride: float = Config.animal_strides.get(_art_key.get_file(), 0.0)
+	if stride == 0.0 or not anim.begins_with("walk"):
+		return ANIMATION_FPS[anim]
+	return AnimalWander.walk_fps(_pixels_per_second, stride * CELL_EDGE_PX * _rest_scale.x, ArtRegistry.ANIMATION_FRAMES[anim])
 
 
 func _show_frame(value: float) -> void:
@@ -231,28 +219,35 @@ func _wander_step() -> void:
 		_move_tween.tween_callback(_play.bind("idle"))
 		_move_tween.tween_interval(TURN_SECONDS / _motion_factor)
 		_move_tween.tween_callback(_face.bind(target.x < position.x))
-	_move_tween.tween_callback(_play.bind("walk"))
-	if _moves == "hop" and not _reduce_motion:
-		_move_tween.tween_callback(_start_hops)
-	var walk := _move_tween.tween_property(self, "position", target, maxf(position.distance_to(target), 1.0) / (_pixels_per_second * _motion_factor))
-	if _eases_steps():
-		walk.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if _moves == "hop":
-		_move_tween.tween_callback(_stop_hops)
+	_move_tween.tween_callback(_play.bind(_walk_towards(target)))
+	_move_tween.tween_property(self, "position", target, maxf(position.distance_to(target), 1.0) / (_pixels_per_second * _motion_factor))
 	if pause > 0.0:
-		_move_tween.tween_callback(_play.bind("idle"))
-		_move_tween.tween_callback(_maybe_gesture.bind(pause))
-		_move_tween.tween_interval(pause / _motion_factor)
-		_move_tween.tween_callback(_settle)
+		_rest(pause)
 	_move_tween.tween_callback(_wander_step)
+
+
+func _walk_towards(target: Vector2) -> String:
+	return "walk_away" if target.y < position.y and _strips.has("walk_away") else "walk"
+
+
+func _rest(pause: float) -> void:
+	if _wants_to_eat():
+		var bite: float = ArtRegistry.ANIMATION_FRAMES["eat"] / ANIMATION_FPS["eat"]
+		_move_tween.tween_callback(_play.bind("eat"))
+		_move_tween.tween_interval(ceilf(pause / bite) * bite)
+		return
+	_move_tween.tween_callback(_play.bind("idle"))
+	_move_tween.tween_callback(_maybe_gesture)
+	_move_tween.tween_interval(pause / _motion_factor)
+	_move_tween.tween_callback(_settle)
+
+
+func _wants_to_eat() -> bool:
+	return _strips.has("eat") and not _reduce_motion and _wander_rng.randf() < EAT_CHANCE
 
 
 func _face(left: bool) -> void:
 	_sprite.flip_h = left
-
-
-func _eases_steps() -> bool:
-	return true
 
 
 func _pause_seconds() -> float:

@@ -35,8 +35,8 @@ func test_next_point_with_single_point_stays() -> void:
 	assert_eq(AnimalWander.next_point(points, Vector2(10, 10), STEP, _rng()), Vector2(10, 10))
 
 
-func test_walk_fps_follows_speed() -> void:
-	assert_eq(AnimalWander.walk_fps(10.0, 1.0), 10.0)
-	assert_true(AnimalWander.walk_fps(10.0, 0.3) < 10.0, "slow species step slower")
-	assert_true(AnimalWander.walk_fps(10.0, 0.05) >= 10.0 * AnimalWander.MIN_FPS_RATIO, "clamped low")
-	assert_true(AnimalWander.walk_fps(10.0, 5.0) <= 10.0 * AnimalWander.MAX_FPS_RATIO, "clamped high")
+func test_walk_fps_matches_the_ground_covered_so_feet_do_not_slide() -> void:
+	assert_eq(AnimalWander.walk_fps(30.0, 30.0, 12), 12.0)
+	assert_true(AnimalWander.walk_fps(30.0, 40.0, 12) < 12.0, "longer steps need fewer frames")
+	assert_eq(AnimalWander.walk_fps(1.0, 100.0, 12), AnimalWander.MIN_WALK_FPS)
+	assert_eq(AnimalWander.walk_fps(100.0, 1.0, 12), AnimalWander.MAX_WALK_FPS)

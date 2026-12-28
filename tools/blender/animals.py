@@ -4,20 +4,25 @@ import bpy
 from mathutils import Vector
 
 import colors
+import gaits
 import parts
 import proportions
+import skeleton
 
 FACING_DEG = 90.0
 SPECKLE_SCALE = 14.0
+FUR_ROUGHNESS = 0.7
+GRAZERS = ("quadruped", "trotter", "bird", "hopper")
 
 
-def load(path: str, spec: dict, shape: dict) -> bpy.types.Object:
+def load(path: str, spec: dict, shape: dict) -> tuple:
     root = parts.import_model(path)
     _drop_helpers(root)
+    if "rig" in spec:
+        return _rig(root, spec)
     root.rotation_euler.z = math.radians(FACING_DEG)
-    if rigged():
-        proportions.reshape(shape)
-        play(clip(spec, "idle"), 0.0)
+    proportions.reshape(shape)
+    play(clip(spec, "idle"), 0.0)
     low, high = _bounds()
     if "height" in spec:
         scale = spec["height"] / (high.z - low.z)
@@ -26,28 +31,30 @@ def load(path: str, spec: dict, shape: dict) -> bpy.types.Object:
     center = (low + high) / 2.0
     root.scale = (scale, scale, scale)
     root.location = (-center.x * scale, -center.y * scale, -low.z * scale)
-    motion = bpy.data.objects.new("motion", None)
-    bpy.context.scene.collection.objects.link(motion)
+    motion = _motion(0.0)
     root.parent = motion
-    return motion
+    return motion, None
 
 
-def rigged() -> bool:
-    return any(body.type == "ARMATURE" for body in bpy.data.objects)
-
-
-def sway(motion: bpy.types.Object, action: str, phase: float, style: dict) -> None:
-    wave = math.sin(2.0 * math.pi * phase)
-    if action == "idle":
-        breath = 1.0 + style["breath"] * wave
-        motion.scale = (1.0, 1.0, breath)
-        motion.location.z = 0.0
-        motion.rotation_euler.y = 0.0
-    else:
-        motion.scale = (1.0, 1.0, 1.0)
-        motion.location.z = style["bob"] * abs(wave)
-        motion.rotation_euler.y = math.radians(style["rock_deg"]) * wave
+def face(motion: bpy.types.Object, away: bool) -> None:
+    motion.rotation_euler.z = motion["facing"] + (math.pi / 2.0 if away else 0.0)
     bpy.context.view_layer.update()
+
+
+def _rig(root: bpy.types.Object, spec: dict) -> tuple:
+    bodies = [body for body in root.children_recursive if body.type == "MESH"]
+    skeleton.normalized(bodies, spec)
+    plan = gaits.build(bodies, spec["rig"])
+    motion = _motion(math.radians(FACING_DEG))
+    plan.rig.armature.parent = motion
+    return motion, plan
+
+
+def _motion(facing: float) -> bpy.types.Object:
+    motion = bpy.data.objects.new("motion", None)
+    motion["facing"] = facing
+    bpy.context.scene.collection.objects.link(motion)
+    return motion
 
 
 def tint(factor: float) -> None:
@@ -78,7 +85,7 @@ def dye(tones: dict) -> None:
             parts.principled(material).inputs["Base Color"].default_value = colors.linear(tone)
 
 
-def snowy() -> None:
+def whiten(speckled: bool) -> None:
     for material in bpy.data.materials:
         bsdf = parts.principled(material)
         if bsdf is None or not bsdf.inputs["Base Color"].is_linked:
@@ -89,28 +96,34 @@ def snowy() -> None:
         pale.inputs["Saturation"].default_value = 0.06
         lift = nodes.new("ShaderNodeGamma")
         lift.inputs["Gamma"].default_value = 0.5
-        noise = nodes.new("ShaderNodeTexNoise")
-        noise.inputs["Scale"].default_value = SPECKLE_SCALE
-        speckles = nodes.new("ShaderNodeValToRGB")
-        speckles.color_ramp.elements[0].position = 0.33
-        speckles.color_ramp.elements[0].color = (0.3, 0.27, 0.25, 1.0)
-        speckles.color_ramp.elements[1].position = 0.38
-        mix = nodes.new("ShaderNodeMix")
-        mix.data_type = "RGBA"
-        mix.blend_type = "MULTIPLY"
-        mix.inputs["Factor"].default_value = 1.0
-        coordinates = nodes.new("ShaderNodeTexCoord")
-        links.new(coordinates.outputs["Generated"], noise.inputs["Vector"])
         links.new(color.links[0].from_socket, pale.inputs["Color"])
         links.new(pale.outputs["Color"], lift.inputs["Color"])
-        links.new(noise.outputs["Fac"], speckles.inputs["Fac"])
-        links.new(lift.outputs["Color"], mix.inputs[6])
-        links.new(speckles.outputs["Color"], mix.inputs[7])
-        links.new(mix.outputs[2], color)
+        links.new(_speckled(nodes, links, lift.outputs["Color"]) if speckled else lift.outputs["Color"], color)
+
+
+def _speckled(nodes: bpy.types.Nodes, links: bpy.types.NodeLinks, base: bpy.types.NodeSocket) -> bpy.types.NodeSocket:
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = SPECKLE_SCALE
+    speckles = nodes.new("ShaderNodeValToRGB")
+    speckles.color_ramp.elements[0].position = 0.33
+    speckles.color_ramp.elements[0].color = (0.3, 0.27, 0.25, 1.0)
+    speckles.color_ramp.elements[1].position = 0.38
+    mix = nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    coordinates = nodes.new("ShaderNodeTexCoord")
+    links.new(coordinates.outputs["Generated"], noise.inputs["Vector"])
+    links.new(noise.outputs["Fac"], speckles.inputs["Fac"])
+    links.new(base, mix.inputs[6])
+    links.new(speckles.outputs["Color"], mix.inputs[7])
+    return mix.outputs[2]
 
 
 def soften(levels: int, sheen: float) -> None:
     for body in [body for body in bpy.data.objects if body.type == "MESH"]:
+        if "custom_normal" in body.data.attributes:
+            body.data.attributes.remove(body.data.attributes["custom_normal"])
         body.data.shade_smooth()
         body.modifiers.new("weld", "WELD")
         _crease_open_edges(body.data)
@@ -122,6 +135,7 @@ def soften(levels: int, sheen: float) -> None:
         if bsdf is not None:
             bsdf.inputs["Sheen Weight"].default_value = sheen
             bsdf.inputs["Metallic"].default_value = 0.0
+            bsdf.inputs["Roughness"].default_value = max(bsdf.inputs["Roughness"].default_value, FUR_ROUGHNESS)
 
 
 def _crease_open_edges(mesh: bpy.types.Mesh) -> None:
@@ -136,6 +150,12 @@ def _crease_open_edges(mesh: bpy.types.Mesh) -> None:
 
 def clip(spec: dict, action: str) -> str:
     return spec.get("actions", {}).get(action, action)
+
+
+def can(spec: dict, action: str) -> bool:
+    if "rig" in spec:
+        return action != "eat" or spec["rig"]["plan"] in GRAZERS and spec["rig"].get("eats", True)
+    return action != "eat" or action in spec.get("actions", {})
 
 
 def frame_range(name: str) -> tuple:

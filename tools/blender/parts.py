@@ -21,13 +21,15 @@ JOIN_TURNS = (0.0, 180.0, 90.0, -90.0)
 def build(parts: list, palette: dict, art_dir: str, flat: list, glow: list) -> None:
     for part in _expand(parts):
         root = _piece(part, palette, art_dir, flat, glow)
-        at = part.get("at", [0.0, 0.0])
+        at = [0.0, 0.0] if "flora" in part else part.get("at", [0.0, 0.0])
         root.location = (at[0], -at[1], float(part.get("y", 0.0)))
         root.rotation_euler.z = math.radians(float(part.get("r", 0.0)))
         root.scale = _scale(part.get("s", 1.0))
 
 
 def _piece(part: dict, palette: dict, art_dir: str, flat: list, glow: list) -> bpy.types.Object:
+    if "flora" in part:
+        return flora.build(part)
     if foliage.handles(part):
         return foliage.build(part)
     return _model(part, palette, art_dir, flat, glow) if "m" in part else _shape(part)
@@ -57,8 +59,6 @@ def _expand(parts: list) -> list:
     for part in parts:
         if "fence" in part:
             expanded.extend(_fence(part["fence"], int(part["span"])))
-        elif "flora" in part:
-            expanded.extend(flora.expand(part))
         else:
             expanded.append(part)
     return expanded
