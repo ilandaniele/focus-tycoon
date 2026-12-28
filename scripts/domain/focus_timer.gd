@@ -112,6 +112,17 @@ func focus_windows(now: int) -> Array:
 	return windows
 
 
+func phase_ends(now: int) -> Array[Dictionary]:
+	var ends: Array[Dictionary] = []
+	var windows := focus_windows(now)
+	for index in windows.size():
+		if _break_min > 0 and windows[index][0] > now:
+			ends.append({"at": windows[index][0], "next": "focus"})
+		var next_after_focus := "break" if _break_min > 0 else "focus"
+		ends.append({"at": windows[index][1], "next": "done" if index == windows.size() - 1 else next_after_focus})
+	return ends
+
+
 func elapsed_focus_s(now: int) -> int:
 	match state:
 		State.FOCUS:

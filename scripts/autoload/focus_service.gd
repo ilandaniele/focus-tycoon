@@ -5,7 +5,7 @@ signal ticked(remaining_s: int)
 signal phase_changed(state: int)
 signal focus_finished(record: Dictionary, reward: Dictionary)
 
-const NOTIFICATION_ID := "focus_phase"
+const NOTIFICATION_ID := "focus_phase_%d"
 
 var pending_summaries: Array = []
 
@@ -29,9 +29,9 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
 			tick_now()
 			GameState.save_now()
-			_schedule_phase_notification()
+			_schedule_phase_notifications()
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
-			_platform_call("cancel_notification", [NOTIFICATION_ID])
+			_cancel_phase_notifications()
 			tick_now()
 
 
@@ -138,9 +138,18 @@ func _phase_updated() -> void:
 	ticked.emit(remaining_s())
 
 
-func _schedule_phase_notification() -> void:
-	if is_active() and state() != FocusTimer.State.PAUSED:
-		_platform_call("schedule_notification", [NOTIFICATION_ID, remaining_s(), tr("focus.notify_title"), tr("focus.notify_body")])
+func _schedule_phase_notifications() -> void:
+	var now := GameState.now()
+	var ends := GameState.timer.phase_ends(now)
+	for index in ends.size():
+		var key: String = "focus.notify_" + ends[index]["next"]
+		_platform_call("schedule_notification", [NOTIFICATION_ID % index, ends[index]["at"] - now, tr(key + "_title"), tr(key + "_body")])
+
+
+func _cancel_phase_notifications() -> void:
+	var phases_per_cycle := 2
+	for index in int(GameState.timer.to_dict()["cycles"]) * phases_per_cycle:
+		_platform_call("cancel_notification", [NOTIFICATION_ID % index])
 
 
 func sync_app_block() -> void:
