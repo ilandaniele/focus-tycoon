@@ -16,8 +16,10 @@ const SHORTCUTS: Array[Dictionary] = [
 	{"id": "rewards", "key": "hud.rewards", "icon": "gift"},
 	{"id": "shop", "key": "hud.shop", "icon": "shop"},
 ]
-const FOCUS_SIZE := 150.0
-const NAV_HEIGHT := 104.0
+const FOCUS_SIZE := 160.0
+const NAV_HEIGHT := 112.0
+const NAV_ICON_SIDE := 56
+const FOCUS_ICON_SIDE := 58
 const SHORTCUT_ICON_WIDTH := 32
 
 var _world: Variant = null
@@ -159,7 +161,7 @@ func _build_bottom() -> VBoxContainer:
 func _nav_button(item: Dictionary) -> Button:
 	var id: String = item["id"]
 	var button := UIKit.button(UIKit.t(item["key"]), _on_nav_pressed.bind(id), "NavButton")
-	button.icon = UIKit.icon(item["icon"])
+	button.icon = UIKit.large_icon(item["icon"], FOCUS_ICON_SIDE if id == "focus" else NAV_ICON_SIDE)
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	if id == "focus":
@@ -175,10 +177,8 @@ func _nav_button(item: Dictionary) -> Button:
 
 
 func _margined(child: Control, vertical: int) -> MarginContainer:
-	var margin := MarginContainer.new()
+	var margin := SideMargins.new(SideMargins.PHONE_WIDTH, 16, 16)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
 	for side in ["top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, vertical)
 	margin.add_child(child)
@@ -233,6 +233,7 @@ func _on_focus_finished(_record: Dictionary, _reward: Dictionary) -> void:
 func _on_placement_changed(active: bool, valid: bool) -> void:
 	_nav.visible = not active
 	_placement.visible = active
+	_placement.show_buttons(not _world.is_shaping())
 	_placement.show_mirror(_world.can_mirror_placement())
 	_placement.set_valid(valid, _world.placement_hint(), _world.placement_confirm_key(), _world.placement_cancel_key())
 

@@ -7,10 +7,15 @@ signal adopt_requested(species_id: String)
 const TABS: Array[String] = ["build", "animals", "park"]
 const CATEGORIES: Array[String] = ["plant", "path", "decor", "building", "enclosure"]
 const LIST_FADE_SECONDS := 0.18
+const MAX_WIDTH := 1280.0
 
 var _tab: String = "build"
 var _category: String = "plant"
 var _animate_list := false
+
+
+func _max_width() -> float:
+	return MAX_WIDTH
 
 
 func _build(_container: VBoxContainer) -> void:
@@ -21,13 +26,14 @@ func _build(_container: VBoxContainer) -> void:
 	var column := _add_scroll_body()
 	if _animate_list:
 		_fade_in(column)
+	var cards := CatalogCard.grid(column)
 	match _tab:
 		"build":
-			_fill_build(column)
+			_fill_build(cards)
 		"animals":
-			_fill_animals(column)
+			_fill_animals(cards)
 		"park":
-			_fill_park(column)
+			_fill_park(cards)
 
 
 func _options(prefix: String, ids: Array[String]) -> Array:
@@ -67,7 +73,7 @@ func _choose_species(species_id: String) -> void:
 	adopt_requested.emit(species_id)
 
 
-func _fill_build(column: VBoxContainer) -> void:
+func _fill_build(cards: GridContainer) -> void:
 	var gifts_reached: int = Economy.rewards()["reached"]
 	for item: Dictionary in Config.items_in(_category):
 		var id: String = item["id"]
@@ -77,7 +83,7 @@ func _fill_build(column: VBoxContainer) -> void:
 			reason = UIKit.t("error.premium_required" if item["premium"] else "error.pack_required")
 		elif Config.gift_number(item) > gifts_reached:
 			reason = UIKit.fmt("rewards.gift", [Config.gift_number(item)])
-		CatalogCard.add(column, UIKit.t("item." + id), _item_detail(item), item["cost"], int(item["unlock_level"]), _choose_item.bind(id), reason, ArtRegistry.item_thumbnail(id))
+		CatalogCard.add(cards, UIKit.t("item." + id), _item_detail(item), item["cost"], int(item["unlock_level"]), _choose_item.bind(id), ArtRegistry.item_thumbnail(id), reason)
 
 
 func _item_detail(item: Dictionary) -> String:
@@ -88,22 +94,22 @@ func _item_detail(item: Dictionary) -> String:
 	return detail
 
 
-func _fill_animals(column: VBoxContainer) -> void:
+func _fill_animals(cards: GridContainer) -> void:
 	for species: Dictionary in Config.species_by_unlock():
 		var id: String = species["id"]
 		var reason := ""
 		if ParkService.enclosures_for(id).is_empty():
 			reason = UIKit.t("error.no_enclosure")
 		var detail := UIKit.t("biome." + str(species["biome"]))
-		CatalogCard.add(column, UIKit.t("species." + id), detail, species["cost"], int(species["unlock_level"]), _choose_species.bind(id), reason, ArtRegistry.species_thumbnail(id))
+		CatalogCard.add(cards, UIKit.t("species." + id), detail, species["cost"], int(species["unlock_level"]), _choose_species.bind(id), ArtRegistry.species_thumbnail(id), reason)
 
 
-func _fill_park(column: VBoxContainer) -> void:
+func _fill_park(cards: GridContainer) -> void:
 	for expansion: Dictionary in Config.expansions:
 		var id: String = expansion["id"]
 		var size: int = expansion["size"]
 		var reason := UIKit.t("build.owned") if size <= GameState.park.unlocked_size else ""
-		CatalogCard.add(column, UIKit.t("item." + id), "%dx%d" % [size, size], expansion["cost"], int(expansion["unlock_level"]), _buy_expansion.bind(id), reason)
+		CatalogCard.add(cards, UIKit.t("item." + id), "%dx%d" % [size, size], expansion["cost"], int(expansion["unlock_level"]), _buy_expansion.bind(id), ArtRegistry.get_texture("scenery/" + id), reason)
 
 
 func _buy_expansion(id: String) -> void:

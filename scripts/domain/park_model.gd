@@ -2,6 +2,10 @@ class_name ParkModel
 extends RefCounted
 
 const STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+const SHAPE_STEPS: Array[Vector2i] = [
+	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1),
+]
 const MAX_ANIMAL_NAME := 20
 const ALREADY_GROWN := -1
 
@@ -63,11 +67,16 @@ func shape_candidates(uid: String) -> Array[Vector2i]:
 	var cells := cells_of(uid)
 	var found: Array[Vector2i] = []
 	for covered in cells:
-		for step in STEPS:
+		for step in SHAPE_STEPS:
 			var next := covered + step
 			if not cells.has(next) and not found.has(next) and _can_cover([next] as Array[Vector2i], uid):
 				found.append(next)
 	return found
+
+
+func touches_shape(uid: String, cell: Vector2i) -> bool:
+	var cells := cells_of(uid)
+	return cells.has(cell) or SHAPE_STEPS.any(func(step: Vector2i) -> bool: return cells.has(cell + step))
 
 
 func is_flipped(uid: String) -> bool:
@@ -252,7 +261,7 @@ func _is_connected(cells: Array[Vector2i]) -> bool:
 	var reached: Array[Vector2i] = [cells[0]]
 	var index := 0
 	while index < reached.size():
-		for step in STEPS:
+		for step in SHAPE_STEPS:
 			var next := reached[index] + step
 			if cells.has(next) and not reached.has(next):
 				reached.append(next)

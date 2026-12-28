@@ -84,10 +84,10 @@ static func icon_button(icon_name: String, hint: String, on_press: Callable) -> 
 	return node
 
 
-static func add_press_feedback(node: BaseButton) -> void:
-	node.resized.connect(func() -> void: node.pivot_offset = node.size / 2.0)
-	node.button_down.connect(_tween_scale.bind(node, PRESS_SCALE))
-	node.button_up.connect(_tween_scale.bind(node, 1.0))
+static func add_press_feedback(node: BaseButton, target: Control = node) -> void:
+	target.resized.connect(func() -> void: target.pivot_offset = target.size / 2.0)
+	node.button_down.connect(_tween_scale.bind(target, PRESS_SCALE))
+	node.button_up.connect(_tween_scale.bind(target, 1.0))
 
 
 static func _tween_scale(node: Control, target: float) -> void:
@@ -155,6 +155,12 @@ static func scroll_body(parent: Node) -> ScrollContainer:
 
 static func icon(name: String) -> Texture2D:
 	return ArtRegistry.get_texture("ui/icon_" + name)
+
+
+static func large_icon(name: String, side: int) -> Texture2D:
+	var texture := ImageTexture.create_from_image(icon(name).get_image())
+	texture.set_size_override(Vector2i(side, side))
+	return texture
 
 
 static func icon_rect(name: String, side: float = ICON_SIZE) -> TextureRect:

@@ -86,10 +86,8 @@ func _render() -> void:
 	_card = PanelContainer.new()
 	_card.theme_type_variation = "CardPanel"
 	_card.visible = _is_guided_screen()
-	_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 24)
-	_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_card.offset_bottom = -200.0
 	add_child(_card)
+	SideMargins.pin_to_bottom(_card, 200.0)
 	var body := UIKit.vbox(10)
 	_card.add_child(body)
 	body.add_child(UIKit.label(UIKit.fmt("tut.step", [_step + 1, STEPS.size()]), "MutedLabel"))

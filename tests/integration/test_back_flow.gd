@@ -42,6 +42,31 @@ func test_back_cancels_a_placement() -> void:
 	assert_false(_main.get_node("UI/HUD")._placement.visible)
 
 
+func test_reshaping_an_enclosure_needs_no_confirm_button_and_a_tap_outside_ends_it() -> void:
+	GameState.ledger.balances["coins"] = 5000
+	var cell := Vector2i(12, 12)
+	var uid: String = ParkService.buy_and_place("enclosure_meadow", cell, false)["uid"]
+	var world: ParkWorld = _main.get_node("ParkWorld")
+	var bar: PlacementBar = _main.get_node("UI/HUD")._placement
+	world.begin_shape(uid)
+	assert_false(bar._confirm.is_visible_in_tree())
+	world._tap_shape(cell + Vector2i(3, 3))
+	assert_eq(GameState.park.object_at(cell + Vector2i(3, 3)), uid, "a diagonal cell joins on the first tap")
+	assert_true(world.is_shaping())
+	world._tap_shape(cell + Vector2i(6, 6))
+	assert_false(world.is_shaping())
+
+
+func test_a_tap_on_a_catalog_card_chooses_it() -> void:
+	Economy.grant("t", {"coins": 500}, "t")
+	_main.open_screen("build")
+	var chosen: Array = []
+	_main._screen.placement_requested.connect(func(item_id: String) -> void: chosen.append(item_id))
+	var areas: Array = _main._screen.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.theme_type_variation == "CardTapArea")
+	areas[0].pressed.emit()
+	assert_eq(chosen.size(), 1)
+
+
 func test_back_closes_the_goals_card() -> void:
 	_main.get_node("UI/HUD")._on_nav_pressed("objectives")
 	assert_true(_main.go_back())

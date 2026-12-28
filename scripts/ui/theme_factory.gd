@@ -66,11 +66,12 @@ static func _box(color: Color, radius: int, pad_h: int, pad_v: int) -> StyleBoxF
 
 static func _style_labels(theme: Theme, scale: float) -> void:
 	theme.set_color("font_color", "Label", INK)
-	var variations := {"TitleLabel": 1.4, "HeaderLabel": 1.15, "MutedLabel": 0.85, "BigLabel": 2.6}
+	var variations := {"TitleLabel": 1.4, "HeaderLabel": 1.15, "MutedLabel": 0.85, "ToastLabel": 0.9, "BigLabel": 2.6}
 	for type_name: String in variations:
 		theme.set_type_variation(type_name, "Label")
 		theme.set_font_size("font_size", type_name, roundi(BASE_FONT * float(variations[type_name]) * scale))
 	theme.set_color("font_color", "MutedLabel", Color(INK, 0.7))
+	theme.set_color("font_color", "ToastLabel", CREAM)
 
 
 static func _style_buttons(theme: Theme, scale: float) -> void:
@@ -90,6 +91,7 @@ static func _style_buttons(theme: Theme, scale: float) -> void:
 		_compact_button(theme, type_name, 12)
 	_segment_button(theme)
 	_filter_chip(theme, scale)
+	_card_tap_area(theme)
 
 
 static func _compact_button(theme: Theme, type_name: String, side_margin: int) -> void:
@@ -135,6 +137,17 @@ static func _filter_chip(theme: Theme, scale: float) -> void:
 		theme.set_color(state, "FilterChip", CREAM)
 
 
+static func _card_tap_area(theme: Theme) -> void:
+	theme.set_type_variation("CardTapArea", "Button")
+	for state in ["normal", "focus", "disabled"]:
+		theme.set_stylebox(state, "CardTapArea", StyleBoxEmpty.new())
+	for state in ["hover", "pressed", "hover_pressed"]:
+		var outline := _box(Color(MINT, 0.12), RADIUS, 0, 0)
+		outline.set_border_width_all(3)
+		outline.border_color = MINT
+		theme.set_stylebox(state, "CardTapArea", outline)
+
+
 static func _button_variant(theme: Theme, type_name: String, color: Color, pressed_color: Color, radius: int) -> void:
 	if type_name != "Button":
 		theme.set_type_variation(type_name, "Button")
@@ -162,6 +175,8 @@ static func _style_panels(theme: Theme) -> void:
 	card.shadow_offset = Vector2(0, 3)
 	theme.set_type_variation("CardPanel", "PanelContainer")
 	theme.set_stylebox("panel", "CardPanel", card)
+	theme.set_type_variation("ToastPanel", "PanelContainer")
+	theme.set_stylebox("panel", "ToastPanel", _box(INK, RADIUS, 20, 12))
 	theme.set_type_variation("PillPanel", "PanelContainer")
 	theme.set_stylebox("panel", "PillPanel", _box(CREAM, RADIUS, 14, 8))
 	theme.set_type_variation("InsetPanel", "PanelContainer")

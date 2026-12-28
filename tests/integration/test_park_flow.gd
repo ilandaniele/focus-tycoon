@@ -117,7 +117,7 @@ func test_shape_enclosure_spends_per_cell_and_refunds() -> void:
 	_fund(269)
 	var enclosure: String = ParkService.buy_and_place("enclosure_meadow", Vector2i(13, 13))["uid"]
 	assert_eq(ParkService.capacity_of(enclosure), 3)
-	for cell: Vector2i in [Vector2i(16, 13), Vector2i(17, 13), Vector2i(16, 14)]:
+	for cell: Vector2i in [Vector2i(16, 13), Vector2i(17, 13), Vector2i(16, 15)]:
 		assert_true(ParkService.add_enclosure_cell(enclosure, cell)["ok"], str(cell))
 	assert_eq(Economy.balance("coins"), 0)
 	assert_eq(ParkService.capacity_of(enclosure), 4)
