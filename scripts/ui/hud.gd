@@ -18,6 +18,7 @@ const SHORTCUTS: Array[Dictionary] = [
 ]
 const FOCUS_SIZE := 150.0
 const NAV_HEIGHT := 104.0
+const SHORTCUT_ICON_WIDTH := 32
 
 var _world: Variant = null
 var _coins: PanelContainer
@@ -100,6 +101,7 @@ func _build_shortcuts() -> HBoxContainer:
 		var button := UIKit.button(UIKit.t(item["key"]), _on_nav_pressed.bind(item["id"]))
 		button.clip_text = true
 		button.icon = UIKit.icon(item["icon"])
+		button.add_theme_constant_override("icon_max_width", SHORTCUT_ICON_WIDTH)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.theme_type_variation = "ShortcutButton"
 		_buttons[item["id"]] = button
@@ -155,6 +157,7 @@ func _nav_button(item: Dictionary) -> Button:
 		button.custom_minimum_size = Vector2(FOCUS_SIZE, FOCUS_SIZE)
 	else:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.size_flags_vertical = Control.SIZE_SHRINK_END
 		button.custom_minimum_size = Vector2(0, NAV_HEIGHT)
 		button.clip_text = true
 	_buttons[id] = button

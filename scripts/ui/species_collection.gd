@@ -1,45 +1,57 @@
 class_name SpeciesCollection
-extends HFlowContainer
+extends VBoxContainer
 
-const BADGE_SIZE := Vector2(72, 80)
+const PICTURE_SIZE := 92.0
+const CELL_WIDTH := 116.0
+const MISSING_TINT := Color(0.24, 0.2, 0.17, 0.28)
 
 
 func _ready() -> void:
-	add_theme_constant_override("h_separation", 8)
-	add_theme_constant_override("v_separation", 8)
-	var owned := _owned_species()
-	for id: String in Config.species:
-		add_child(_badge(id, id in owned))
+	add_theme_constant_override("separation", 12)
+	var owned := owned_species()
+	var groups := _species_by_biome()
+	for biome: String in groups:
+		_add_biome(biome, groups[biome], owned)
 
 
-func _owned_species() -> Array[String]:
-	var owned: Array[String] = []
+static func owned_species() -> Dictionary:
+	var owned: Dictionary = {}
 	for animal: Dictionary in GameState.park.animals.values():
-		owned.append(animal["species_id"])
+		owned[animal["species_id"]] = true
 	return owned
 
 
-func _badge(id: String, owned: bool) -> VBoxContainer:
-	var column := UIKit.vbox(4)
-	column.custom_minimum_size.x = BADGE_SIZE.x
-	var silhouette := Silhouette.new()
-	silhouette.color = Color(Config.species[id]["color"]) if owned else Color(ThemeFactory.INK, 0.25)
-	silhouette.custom_minimum_size = BADGE_SIZE
-	column.add_child(silhouette)
-	var name_label := UIKit.label(UIKit.t("species." + id) if owned else "?", "MutedLabel")
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.clip_text = true
-	column.add_child(name_label)
+func _species_by_biome() -> Dictionary:
+	var groups: Dictionary = {}
+	for species: Dictionary in Config.species_by_unlock():
+		groups.get_or_add(species["biome"], []).append(species)
+	return groups
+
+
+func _add_biome(biome: String, group: Array, owned: Dictionary) -> void:
+	var found := group.filter(func(species: Dictionary) -> bool: return owned.has(species["id"])).size()
+	var header := UIKit.hbox(12)
+	header.add_child(UIKit.label(UIKit.t("biome." + biome), "HeaderLabel", true))
+	header.add_child(UIKit.label(UIKit.progress_text(found, group.size()), "MutedLabel"))
+	add_child(header)
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 12)
+	for species: Dictionary in group:
+		flow.add_child(_badge(species, owned.has(species["id"])))
+	add_child(flow)
+
+
+func _badge(species: Dictionary, owned: bool) -> VBoxContainer:
+	var id: String = species["id"]
+	var column := UIKit.vbox(2)
+	column.custom_minimum_size.x = CELL_WIDTH * float(GameState.settings.get("text_scale", 1.0))
+	var picture := UIKit.picture(ArtRegistry.species_thumbnail(id), PICTURE_SIZE)
+	picture.self_modulate = Color.WHITE if owned else MISSING_TINT
+	column.add_child(picture)
+	var caption := UIKit.t("species." + id) if owned else UIKit.fmt("hud.level", [int(species["unlock_level"])])
+	var label := UIKit.label(caption, "MutedLabel")
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	column.add_child(label)
 	return column
-
-
-class Silhouette extends Control:
-	var color: Color = Color.WHITE
-
-	func _draw() -> void:
-		var center := size / 2.0
-		draw_set_transform(center + Vector2(0, 8), 0.0, Vector2(1.3, 1.0))
-		draw_circle(Vector2.ZERO, 22.0, color)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		draw_circle(center + Vector2(-16, -14), 10.0, color)
-		draw_circle(center + Vector2(16, -14), 10.0, color)

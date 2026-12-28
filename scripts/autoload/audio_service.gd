@@ -11,6 +11,7 @@ const SILENT_DB := -40.0
 var _ambient_player := AudioStreamPlayer.new()
 var _music_player := AudioStreamPlayer.new()
 var _in_session := false
+var _previewing := false
 var _ambient_fade: Tween
 var _sfx_players: Dictionary = {}
 
@@ -38,6 +39,7 @@ func set_volume(bus: String, linear: float) -> void:
 
 
 func play_ambient(requested_id: String) -> void:
+	_previewing = false
 	_in_session = true
 	_refresh_music()
 	var id := SoundLibrary.playable_ambient(requested_id, Platform.store.has_entitlement(StoreService.PREMIUM))
@@ -51,9 +53,25 @@ func play_ambient(requested_id: String) -> void:
 
 
 func stop_ambient() -> void:
+	_previewing = false
 	_silence_ambient()
 	_in_session = false
 	_refresh_music()
+
+
+func preview_ambient(id: String) -> void:
+	if _in_session and not _previewing:
+		return
+	if id == "none":
+		end_preview()
+		return
+	play_ambient(id)
+	_previewing = true
+
+
+func end_preview() -> void:
+	if _previewing:
+		stop_ambient()
 
 
 func wants_music() -> bool:

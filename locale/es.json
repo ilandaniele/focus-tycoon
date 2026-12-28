@@ -1,4 +1,10 @@
 {
+	"focus.ambient.change": "Cambiar",
+	"profile.tab.collection": "Colección",
+	"profile.tab.settings": "Ajustes",
+	"profile.species_found": "Especies en tu parque: %d de %d",
+	"stats.empty_body": "Cada minuto de foco hace crecer tu parque. Con una sesión corta ya verás tus datos.",
+	"stats.empty_action": "Empezar una sesión",
 	"ui.back": "Volver",
 	"ui.cancel": "Cancelar",
 	"ui.close": "Cerrar",
@@ -206,7 +212,6 @@
 	"profile.restore": "Restaurar compras",
 	"profile.restored": "Compras restauradas.",
 	"profile.objects": "Objetos en tu parque: %d",
-	"profile.collection": "Colección de animales",
 	"profile.credits": "Créditos",
 	"profile.credits_body": "Focus Tycoon. Tu tiempo real hace crecer tu parque. Hecho con cariño.",
 	"profile.credits_art": "Modelos de animales de Poly by Google, Хмара Сергей, jeremy, madtrollstudio y Anonymous (poly.pizza), CC-BY 3.0. Otros modelos de Quaternius, Gobkit y Kenney (CC0). Fuente Nunito (SIL OFL).",

@@ -5,11 +5,11 @@ signal placement_requested(item_id: String)
 signal adopt_requested(species_id: String)
 
 const TABS: Array[String] = ["build", "animals", "park"]
-const CATEGORIES: Array[String] = ["path", "plant", "decor", "building", "enclosure"]
+const CATEGORIES: Array[String] = ["plant", "path", "decor", "building", "enclosure"]
 const LIST_FADE_SECONDS := 0.18
 
 var _tab: String = "build"
-var _category: String = "path"
+var _category: String = "plant"
 var _animate_list := false
 
 

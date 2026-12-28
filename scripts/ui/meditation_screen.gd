@@ -11,15 +11,9 @@ func _build(_container: VBoxContainer) -> void:
 		return
 	var column := _add_scroll_body()
 	column.add_child(UIKit.label(UIKit.t("med.disclaimer"), "MutedLabel", true))
-	_add_ambient_card(column)
+	column.add_child(AmbientPicker.new(GameState.settings.get("meditation_ambient_id", "none"), _set_ambient))
 	for id: String in Config.meditations:
 		_add_exercise_card(column, Config.meditations[id])
-
-
-func _add_ambient_card(parent: Node) -> void:
-	var card := UIKit.card(parent)
-	card.add_child(UIKit.section_title(UIKit.t("focus.ambient")))
-	card.add_child(AmbientChips.create(GameState.settings.get("meditation_ambient_id", "none"), _set_ambient))
 
 
 func _set_ambient(id: String) -> void:

@@ -76,6 +76,7 @@ func open_screen(screen_name: String) -> void:
 	var scene: PackedScene = load(SCREEN_SCENES[screen_name])
 	_screen = scene.instantiate()
 	_screen.close_requested.connect(close_screen)
+	_screen.open_requested.connect(open_screen)
 	if screen_name == "build":
 		_screen.connect("placement_requested", _begin_placement)
 		_screen.connect("adopt_requested", _begin_adopt)

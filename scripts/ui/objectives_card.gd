@@ -52,7 +52,7 @@ func _mission_text(mission: Dictionary) -> String:
 
 
 func _progress_text(entry: Dictionary) -> String:
-	return "%d/%d" % [int(entry.get("current", 0)), int(entry.get("target", 1))]
+	return UIKit.progress_text(int(entry.get("current", 0)), int(entry.get("target", 1)))
 
 
 func _row(text: String, entry: Dictionary, on_claim: Callable) -> HBoxContainer:

@@ -3,6 +3,8 @@ extends ScreenBase
 
 const DAYS := 7
 const CHART_HEIGHT := 340.0
+const EMPTY_PICTURE_ITEM := "tree_small"
+const EMPTY_PICTURE_SIZE := 200.0
 
 
 func _build(_container: VBoxContainer) -> void:
@@ -10,10 +12,9 @@ func _build(_container: VBoxContainer) -> void:
 	var tz: int = GameState.clock.tz_offset_seconds()
 	var today: String = GameState.today()
 	if GameState.focus_sessions.is_empty() and GameState.meditation_sessions.is_empty():
-		var empty := UIKit.label(UIKit.t("stats.empty"), "HeaderLabel", true)
-		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_root.add_child(empty)
-		FocusProCard.add(_add_scroll_body(), today, tz, _rebuild)
+		var body := _add_scroll_body()
+		_add_empty(body)
+		FocusProCard.add(body, today, tz, _rebuild)
 		return
 	var first_day := DayKey.add_days(today, 1 - DAYS)
 	var column := _add_scroll_body()
@@ -22,6 +23,15 @@ func _build(_container: VBoxContainer) -> void:
 	_add_meditation(column, first_day, tz)
 	StatsProCard.add(column, today, tz)
 	FocusProCard.add(column, today, tz, _rebuild)
+
+
+func _add_empty(column: VBoxContainer) -> void:
+	var card := UIKit.card(column)
+	card.add_child(UIKit.picture(ArtRegistry.item_thumbnail(EMPTY_PICTURE_ITEM), EMPTY_PICTURE_SIZE))
+	for text: Label in [UIKit.label(UIKit.t("stats.empty"), "HeaderLabel", true), UIKit.label(UIKit.t("stats.empty_body"), "MutedLabel", true)]:
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card.add_child(text)
+	card.add_child(UIKit.primary_button(UIKit.t("stats.empty_action"), open_requested.emit.bind("focus")))
 
 
 func _add_chart(column: VBoxContainer, today: String, tz: int) -> void:

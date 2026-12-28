@@ -1,4 +1,10 @@
 {
+	"focus.ambient.change": "Change",
+	"profile.tab.collection": "Collection",
+	"profile.tab.settings": "Settings",
+	"profile.species_found": "Species in your park: %d of %d",
+	"stats.empty_body": "Every minute of focus makes your park grow. One short session is enough to see your data.",
+	"stats.empty_action": "Start a session",
 	"ui.back": "Back",
 	"ui.cancel": "Cancel",
 	"ui.close": "Close",
@@ -206,7 +212,6 @@
 	"profile.restore": "Restore purchases",
 	"profile.restored": "Purchases restored.",
 	"profile.objects": "Objects in your park: %d",
-	"profile.collection": "Animal collection",
 	"profile.credits": "Credits",
 	"profile.credits_body": "Focus Tycoon. Every real minute grows your park. Made with care.",
 	"profile.credits_art": "Animal models by Poly by Google, Хмара Сергей, jeremy, madtrollstudio and Anonymous (poly.pizza), CC-BY 3.0. Other models by Quaternius, Gobkit and Kenney (CC0). Nunito font (SIL OFL).",

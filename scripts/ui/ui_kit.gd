@@ -8,6 +8,7 @@ const PRESS_SCALE := 0.97
 const PRESS_SECONDS := 0.12
 const COUNT_SECONDS := 0.6
 const COST_ICON_SIZE := 28.0
+const SWITCH_LABEL_RATIO := 1.6
 
 
 static func t(key: String) -> String:
@@ -55,7 +56,7 @@ static func label(text: String, variation: String = "", wrap: bool = false) -> L
 
 
 static func section_title(text: String) -> Label:
-	return label(text, "HeaderLabel")
+	return label(text, "HeaderLabel", true)
 
 
 static func button(text: String, on_press: Callable, variation: String = "") -> Button:
@@ -65,8 +66,14 @@ static func button(text: String, on_press: Callable, variation: String = "") -> 
 	node.custom_minimum_size = Vector2(ThemeFactory.MIN_TOUCH, ThemeFactory.MIN_TOUCH)
 	node.mouse_filter = Control.MOUSE_FILTER_PASS
 	node.pressed.connect(on_press)
+	node.ready.connect(_wrap_full_width.bind(node))
 	add_press_feedback(node)
 	return node
+
+
+static func _wrap_full_width(node: Button) -> void:
+	if node.get_parent() is VBoxContainer:
+		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 static func icon_button(icon_name: String, hint: String, on_press: Callable) -> Button:
@@ -225,10 +232,18 @@ static func labeled_slider(text: String, value: float, on_change: Callable) -> V
 
 static func switch_row(text: String, value: bool, on_change: Callable) -> HBoxContainer:
 	var row := hbox(12)
-	row.add_child(label(text, "", true))
+	var caption := label(text, "", true)
+	caption.size_flags_stretch_ratio = SWITCH_LABEL_RATIO
+	row.add_child(caption)
 	var options := [{"id": true, "text": t("ui.on")}, {"id": false, "text": t("ui.off")}]
-	row.add_child(chips(options, value, on_change))
+	var toggle := chips(options, value, on_change)
+	toggle.alignment = FlowContainer.ALIGNMENT_END
+	row.add_child(toggle)
 	return row
+
+
+static func progress_text(current: int, target: int) -> String:
+	return "%d/%d" % [mini(current, target), target]
 
 
 static func cost_text(cost: Dictionary) -> String:

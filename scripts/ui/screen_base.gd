@@ -2,6 +2,7 @@ class_name ScreenBase
 extends Control
 
 signal close_requested
+signal open_requested(screen_name: String)
 
 var _bg: ColorRect
 var _root: VBoxContainer
