@@ -41,6 +41,10 @@ func set_daily_limit(_minutes: int, _texts: Dictionary) -> void:
 	pass
 
 
+func set_reminder(_minutes: int, _texts: Dictionary) -> void:
+	pass
+
+
 func used_minutes_today() -> int:
 	return 0
 

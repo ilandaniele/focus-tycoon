@@ -65,6 +65,14 @@ class AppBlockerPlugin(godot: Godot) : GodotPlugin(godot) {
     }
 
     @UsedByGodot
+    fun setReminder(minutes: Int, textsJson: String) {
+        val context = activity?.applicationContext ?: return
+        store.reminderMinutes = minutes
+        store.texts = JSONObject(textsJson)
+        BlockerService.sync(context)
+    }
+
+    @UsedByGodot
     fun usedMinutesToday(): Int {
         val context = activity?.applicationContext ?: return 0
         if (!Permissions.hasUsageAccess(context)) return 0

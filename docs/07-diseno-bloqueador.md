@@ -81,6 +81,9 @@ No disponible. La opción no aparece.
 - **Pantalla de foco:** un candado pequeño cuando el bloqueo está activo.
 - **Textos:** nuevas claves en `locale/{en,es,de,fr}.json`.
 
+### Recordatorio para cerrar la app
+Ajuste `app_reminder_min` (0, 1, 5, 10 o 15; apagado por defecto). El servicio avisa "Cierra <app>" con los minutos de hoy al entrar a una app elegida y repite mientras siga abierta, con o sin sesión y sin límite diario. No bloquea nada. En iPhone todavía no existe; en la web no es posible.
+
 ## Fases y costo
 1. **Android, solo medir** (permiso de uso, lista de apps, "Ver mi uso"): 2 a 3 días. No exige declaraciones especiales en Play.
 2. **Android, bloquear** (servicio `specialUse` y pantalla superpuesta): 3 a 4 días, más la declaración en Play con video.

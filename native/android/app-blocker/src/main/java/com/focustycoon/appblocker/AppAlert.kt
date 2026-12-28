@@ -14,8 +14,8 @@ class AppAlert(private val context: Context) {
     private var lastShownS = 0L
     private var insideApp = false
 
-    fun remind(title: String, body: String, texts: JSONObject, nowS: Long) {
-        val pause = if (insideApp) REPEAT_S else REENTRY_S
+    fun remind(title: String, body: String, texts: JSONObject, nowS: Long, repeatS: Long = REPEAT_S) {
+        val pause = if (insideApp) repeatS else REENTRY_S
         insideApp = true
         if (nowS - lastShownS < pause) return
         lastShownS = nowS

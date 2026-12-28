@@ -30,6 +30,22 @@ func test_daily_limit_reaches_the_phone_without_a_focus_session() -> void:
 		assert_true(blocker.limit_texts.has(key), key)
 
 
+func test_reminders_are_off_by_default() -> void:
+	FocusService.sync_app_block()
+	assert_eq(blocker.reminder, 0)
+
+
+func test_reminders_reach_the_phone_without_a_session_or_a_limit() -> void:
+	GameState.set_setting("app_reminder_min", 5)
+	FocusService.sync_app_block()
+	assert_eq(blocker.reminder, 5)
+	assert_eq(blocker.daily_limit, 0)
+	assert_true(blocker.windows.is_empty())
+	for key: String in ["remind_title", "remind_body", "remind_notification", "alert_channel"]:
+		assert_true(blocker.reminder_texts.has(key), key)
+		assert_false(String(blocker.reminder_texts[key]).begins_with("app_block."), key)
+
+
 func test_focus_block_and_daily_limit_work_together() -> void:
 	GameState.set_setting("app_limit_min", 15)
 	GameState.set_setting("app_block", true)

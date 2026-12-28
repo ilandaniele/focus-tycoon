@@ -3,6 +3,8 @@ extends AppBlockerBackend
 
 var daily_limit: int = -1
 var limit_texts: Dictionary = {}
+var reminder: int = -1
+var reminder_texts: Dictionary = {}
 var windows: Array = []
 var mode: String = ""
 var focus_texts: Dictionary = {}
@@ -36,6 +38,11 @@ func stop_blocking() -> void:
 func set_daily_limit(minutes: int, texts: Dictionary) -> void:
 	daily_limit = minutes
 	limit_texts = texts
+
+
+func set_reminder(minutes: int, texts: Dictionary) -> void:
+	reminder = minutes
+	reminder_texts = texts
 
 
 func used_minutes_today() -> int:

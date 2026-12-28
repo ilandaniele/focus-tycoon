@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
@@ -76,13 +77,31 @@ class BlockerService : Service() {
         val notifyOnly = store.mode == BlockerStore.MODE_NOTIFY
         val allowedForNow = store.mode == BlockerStore.MODE_INTERRUPT && now < store.extendedUntil
         if (shield == null || notifyOnly || allowedForNow) overlay.hide() else overlay.show(shield)
-        if (shield == null || !notifyOnly) return alert.leave()
         val texts = store.texts
+        if (shield == null) return remindToClose(texts, now)
+        if (!notifyOnly) return alert.leave()
         if (focusing) {
             alert.remind(texts.optString("alert_title"), texts.optString("alert_body"), texts, now)
         } else {
             alert.remind(shield.title, shield.status, texts, now)
         }
+    }
+
+    private fun remindToClose(texts: JSONObject, now: Long) {
+        val app = tracker.foregroundApp
+        if (store.reminderMinutes == 0 || app == null || app !in store.blockedPackages) return alert.leave()
+        val usedMinutes = (tracker.usedMs(setOf(app)) / 60000).toInt()
+        alert.remind(
+            texts.optString("remind_title", "%s").format(labelOf(app)),
+            texts.optString("remind_body", "%d").format(usedMinutes),
+            texts, now, store.reminderMinutes * 60L,
+        )
+    }
+
+    private fun labelOf(app: String): String = try {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(app, 0)).toString()
+    } catch (error: PackageManager.NameNotFoundException) {
+        app
     }
 
     private fun shieldFor(focus: FocusWindow?, usedMinutes: Int): Shield? {
@@ -123,10 +142,10 @@ class BlockerService : Service() {
     }
 
     private fun refreshNotification(focusing: Boolean, usedMinutes: Int) {
-        val text = if (focusing || store.dailyLimitMinutes == 0) {
-            store.texts.optString("notification")
-        } else {
-            store.texts.optString("limit_status", "%d/%d").format(usedMinutes, store.dailyLimitMinutes)
+        val text = when {
+            focusing -> store.texts.optString("notification")
+            store.dailyLimitMinutes > 0 -> store.texts.optString("limit_status", "%d/%d").format(usedMinutes, store.dailyLimitMinutes)
+            else -> store.texts.optString("remind_notification")
         }
         if (text == notificationText) return
         notificationText = text

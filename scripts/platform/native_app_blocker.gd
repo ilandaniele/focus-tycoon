@@ -55,6 +55,11 @@ func set_daily_limit(minutes: int, texts: Dictionary) -> void:
 		_native.setDailyLimit(minutes, JSON.stringify(texts))
 
 
+func set_reminder(minutes: int, texts: Dictionary) -> void:
+	if is_supported():
+		_native.setReminder(minutes, JSON.stringify(texts))
+
+
 func used_minutes_today() -> int:
 	return _native.usedMinutesToday()
 

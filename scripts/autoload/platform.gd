@@ -53,6 +53,7 @@ func request_notification_permission() -> void:
 func sync_app_block(windows: Array) -> void:
 	app_blocker.set_mode(GameState.settings["app_block_mode"])
 	app_blocker.set_daily_limit(int(GameState.settings["app_limit_min"]), AppBlockTexts.shield())
+	app_blocker.set_reminder(int(GameState.settings["app_reminder_min"]), AppBlockTexts.shield())
 	if app_block_ready() and not windows.is_empty():
 		app_blocker.start_blocking(windows, AppBlockTexts.shield())
 	else:

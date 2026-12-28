@@ -2,6 +2,7 @@ class_name AppBlockCard
 extends VBoxContainer
 
 const LIMITS_MIN: Array[int] = [0, 15, 30, 60, 90, 120]
+const REMINDERS_MIN: Array[int] = [0, 1, 5, 10, 15]
 const MODES: Array[String] = ["notify", "interrupt", "strict"]
 
 var _status: Label
@@ -21,6 +22,7 @@ func _ready() -> void:
 	card.add_child(UIKit.label(UIKit.t("app_block.section_body"), "MutedLabel", true))
 	_pick_button = UIKit.button("", func() -> void: Platform.app_blocker.pick_apps(AppBlockTexts.picker()))
 	card.add_child(_pick_button)
+	_build_reminder(card)
 	_build_limit(card)
 	card.add_child(UIKit.switch_row(UIKit.t("app_block.enabled"), GameState.settings["app_block"], _set_focus_block))
 	_build_mode(card)
@@ -62,12 +64,21 @@ func _status_key(granted: bool, selected: int) -> String:
 	return "app_block.no_apps" if selected == 0 else "app_block.permission_ok"
 
 
+func _build_reminder(card: VBoxContainer) -> void:
+	card.add_child(UIKit.section_title(UIKit.t("app_block.remind")))
+	card.add_child(UIKit.label(UIKit.t("app_block.remind_help"), "MutedLabel", true))
+	card.add_child(UIKit.chips(_minute_options(REMINDERS_MIN, "app_block.remind_every"), GameState.settings["app_reminder_min"], _set_reminder))
+
+
+func _minute_options(choices: Array[int], text_key: String) -> Array:
+	return choices.map(func(minutes: int) -> Dictionary:
+		return {"id": minutes, "text": UIKit.t("ui.off") if minutes == 0 else UIKit.fmt(text_key, [minutes])})
+
+
 func _build_limit(card: VBoxContainer) -> void:
 	card.add_child(UIKit.section_title(UIKit.t("app_block.limit")))
 	card.add_child(UIKit.label(UIKit.t("app_block.limit_help"), "MutedLabel", true))
-	var options := LIMITS_MIN.map(func(minutes: int) -> Dictionary:
-		return {"id": minutes, "text": UIKit.t("ui.off") if minutes == 0 else UIKit.fmt("ui.minutes", [minutes])})
-	card.add_child(UIKit.chips(options, GameState.settings["app_limit_min"], _set_limit))
+	card.add_child(UIKit.chips(_minute_options(LIMITS_MIN, "ui.minutes"), GameState.settings["app_limit_min"], _set_limit))
 	_usage = UIKit.label("", "", true)
 	card.add_child(_usage)
 	_usage_bar = ProgressBar.new()
@@ -95,6 +106,12 @@ func _set_mode(mode: String) -> void:
 
 func _set_limit(minutes: int) -> void:
 	_apply("app_limit_min", minutes, minutes > 0)
+
+
+func _set_reminder(minutes: int) -> void:
+	if minutes > 0:
+		Platform.request_notification_permission()
+	_apply("app_reminder_min", minutes, minutes > 0)
 
 
 func _set_focus_block(enabled: bool) -> void:

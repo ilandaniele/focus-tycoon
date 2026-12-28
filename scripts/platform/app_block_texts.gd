@@ -10,6 +10,7 @@ static func shield() -> Dictionary:
 		"limit_extend": "app_block.limit_extend", "limit_warning": "app_block.limit_warning",
 		"pass": "app_block.pass", "alert_title": "app_block.alert_title", "alert_body": "app_block.alert_body",
 		"alert_channel": "app_block.alert_channel",
+		"remind_title": "app_block.remind_title", "remind_body": "app_block.remind_body", "remind_notification": "app_block.remind_notification",
 	})
 
 
