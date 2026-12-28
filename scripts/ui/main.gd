@@ -81,6 +81,7 @@ func open_screen(screen_name: String) -> void:
 		_screen.connect("placement_requested", _begin_placement)
 		_screen.connect("adopt_requested", _begin_adopt)
 	_host.add_child(_screen)
+	_tutorial.show_over(screen_name)
 	UIKit.fade_in(_screen)
 	_set_fullscreen_mode(true)
 
@@ -91,6 +92,7 @@ func close_screen() -> void:
 	_host.remove_child(_screen)
 	_screen.queue_free()
 	_screen = null
+	_tutorial.show_over("")
 	_set_fullscreen_mode(false)
 
 

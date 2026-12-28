@@ -11,10 +11,12 @@ const STEPS: Array[Dictionary] = [
 ]
 const STEP_ITEMS: Dictionary = {3: "tree_oak", 4: "enclosure_meadow"}
 const TRIAL_MINUTES := 15
+const GUIDED_SCREENS: Array[String] = ["", "build"]
 
 var _hud: Hud
 var _step: int = 0
 var _card: PanelContainer
+var _open_screen: String = ""
 
 
 func _ready() -> void:
@@ -38,6 +40,20 @@ func start_if_needed() -> void:
 	_step = clampi(int(GameState.progress.get("tutorial_step", 0)), 0, STEPS.size() - 1)
 	visible = true
 	_render()
+
+
+func show_over(screen_name: String) -> void:
+	_open_screen = screen_name
+	if _card != null:
+		_card.visible = _is_guided_screen()
+
+
+func is_card_visible() -> bool:
+	return _card != null and _card.is_visible_in_tree()
+
+
+func _is_guided_screen() -> bool:
+	return _open_screen in GUIDED_SCREENS
 
 
 func _process(_delta: float) -> void:
@@ -69,6 +85,7 @@ func _render() -> void:
 		_card.queue_free()
 	_card = PanelContainer.new()
 	_card.theme_type_variation = "CardPanel"
+	_card.visible = _is_guided_screen()
 	_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 24)
 	_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_card.offset_bottom = -200.0
