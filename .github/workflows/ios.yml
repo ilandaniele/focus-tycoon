@@ -81,7 +81,7 @@ jobs:
           xcrun simctl bootstatus "$DEVICE"
           APP=$(find build/ios/derived/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "*.app" | head -n 1)
           ls "$APP/PlugIns" "$APP/Extensions"
-          test -d "$APP/PlugIns/FocusMonitor.appex" && test -d "$APP/PlugIns/FocusShield.appex" && test -d "$APP/Extensions/FocusReport.appex"
+          test -d "$APP/PlugIns/FocusMonitor.appex" && test -d "$APP/PlugIns/FocusShield.appex" && test -d "$APP/PlugIns/FocusShieldAction.appex" && test -d "$APP/Extensions/FocusReport.appex"
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
           echo "Installing $APP ($BUNDLE_ID)"
           xcrun simctl install "$DEVICE" "$APP"

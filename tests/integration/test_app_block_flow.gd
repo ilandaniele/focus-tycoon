@@ -40,6 +40,27 @@ func test_focus_block_and_daily_limit_work_together() -> void:
 	assert_eq(blocker.daily_limit, 15)
 
 
+func test_opening_a_chosen_app_interrupts_by_default() -> void:
+	FocusService.sync_app_block()
+	assert_eq(blocker.mode, "interrupt")
+
+
+func test_chosen_mode_reaches_the_phone_with_its_texts() -> void:
+	GameState.set_setting("app_block_mode", "notify")
+	GameState.set_setting("app_block", true)
+	FocusService.start(25, "study")
+	assert_eq(blocker.mode, "notify")
+	for key: String in ["pass", "alert_title", "alert_body", "alert_channel"]:
+		assert_true(blocker.focus_texts.has(key), key)
+		assert_false(String(blocker.focus_texts[key]).begins_with("app_block."), key)
+
+
+func test_every_mode_has_a_name_and_an_explanation() -> void:
+	for mode: String in AppBlockCard.MODES:
+		for key: String in ["app_block.mode_" + mode, "app_block.mode_%s_help" % mode]:
+			assert_false(String(TranslationServer.translate(key)).begins_with("app_block."), key)
+
+
 func test_daily_limit_survives_a_reload() -> void:
 	GameState.set_setting("app_limit_min", 60)
 	GameState.save_now()

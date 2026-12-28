@@ -21,14 +21,21 @@ class FocusShield: ShieldConfigurationDataSource {
 
     private func make() -> ShieldConfiguration {
         let texts = AppBlockerShared.texts
-        let ink = UIColor(red: 0.18, green: 0.23, blue: 0.18, alpha: 1)
+        let prefix = AppBlockerShared.isFocusing() ? "" : "limit_"
+        let passKey = AppBlockerShared.isFocusing() ? "pass" : "limit_extend"
+        let pass = AppBlockerShared.mode == .interrupt ? label(texts[passKey]) : nil
         return ShieldConfiguration(
             backgroundBlurStyle: .systemUltraThinMaterialLight,
-            backgroundColor: UIColor(red: 0.96, green: 0.93, blue: 0.88, alpha: 1),
-            title: ShieldConfiguration.Label(text: texts["title"] ?? "", color: ink),
-            subtitle: ShieldConfiguration.Label(text: texts["body"] ?? "", color: ink),
-            primaryButtonLabel: ShieldConfiguration.Label(text: texts["close"] ?? "OK", color: .white),
-            primaryButtonBackgroundColor: UIColor(red: 0.31, green: 0.54, blue: 0.36, alpha: 1)
+            backgroundColor: GameColors.cream,
+            title: label(texts[prefix + "title"]),
+            subtitle: label(texts[prefix + "body"]),
+            primaryButtonLabel: label(texts["close"] ?? "OK"),
+            primaryButtonBackgroundColor: GameColors.coral,
+            secondaryButtonLabel: pass
         )
+    }
+
+    private func label(_ text: String?) -> ShieldConfiguration.Label {
+        ShieldConfiguration.Label(text: text ?? "", color: GameColors.ink)
     }
 }

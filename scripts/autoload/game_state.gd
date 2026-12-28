@@ -11,7 +11,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"reminders_enabled": false, "reminder_hour": 9, "ambient_id": "none", "meditation_ambient_id": "none",
 	"default_minutes": 25, "default_mode": "study", "break_min": 5, "cycles": 1,
 	"pro_plan_start": "", "exam_day": "", "exam_hours": 10,
-	"app_block": false, "app_limit_min": 0,
+	"app_block": false, "app_block_mode": "interrupt", "app_limit_min": 0,
 }
 
 var clock: Clock = Clock.new()

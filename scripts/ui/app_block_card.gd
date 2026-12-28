@@ -2,9 +2,11 @@ class_name AppBlockCard
 extends VBoxContainer
 
 const LIMITS_MIN: Array[int] = [0, 15, 30, 60, 90, 120]
+const MODES: Array[String] = ["notify", "interrupt", "strict"]
 
 var _status: Label
 var _usage: Label
+var _mode_help: Label
 var _usage_bar: ProgressBar
 var _grant_button: Button
 var _pick_button: Button
@@ -21,6 +23,7 @@ func _ready() -> void:
 	card.add_child(_pick_button)
 	_build_limit(card)
 	card.add_child(UIKit.switch_row(UIKit.t("app_block.enabled"), GameState.settings["app_block"], _set_focus_block))
+	_build_mode(card)
 	_status = UIKit.label("", "", true)
 	card.add_child(_status)
 	_grant_button = UIKit.primary_button(UIKit.t("app_block.grant"), _confirm_permissions)
@@ -41,12 +44,13 @@ func refresh() -> void:
 	var granted := blocker.has_permissions()
 	var limit: int = GameState.settings["app_limit_min"]
 	_status.text = UIKit.t(_status_key(granted, blocker.selected_count()))
+	_mode_help.text = UIKit.t("app_block.mode_%s_help" % GameState.settings["app_block_mode"])
 	_grant_button.visible = not granted
 	_pick_button.text = UIKit.fmt("app_block.pick", [blocker.selected_count()])
-	_usage.visible = limit > 0 and granted
+	var used := blocker.used_minutes_today()
+	_usage.visible = limit > 0 and granted and used >= 0
 	_usage_bar.visible = _usage.visible
 	if _usage.visible:
-		var used := blocker.used_minutes_today()
 		_usage.text = UIKit.fmt("app_block.limit_status", [used, limit])
 		_usage_bar.value = minf(used / float(limit), 1.0)
 	FocusService.sync_app_block()
@@ -72,6 +76,21 @@ func _build_limit(card: VBoxContainer) -> void:
 	_usage_bar.step = 0.01
 	_usage_bar.custom_minimum_size = Vector2(0, 16)
 	card.add_child(_usage_bar)
+
+
+func _build_mode(card: VBoxContainer) -> void:
+	card.add_child(UIKit.section_title(UIKit.t("app_block.mode")))
+	var options := MODES.map(func(mode: String) -> Dictionary: return {"id": mode, "text": UIKit.t("app_block.mode_" + mode)})
+	card.add_child(UIKit.segmented(options, GameState.settings["app_block_mode"], _set_mode))
+	_mode_help = UIKit.label("", "MutedLabel", true)
+	card.add_child(_mode_help)
+
+
+func _set_mode(mode: String) -> void:
+	GameState.set_setting("app_block_mode", mode)
+	if mode == "notify":
+		Platform.request_notification_permission()
+	refresh()
 
 
 func _set_limit(minutes: int) -> void:

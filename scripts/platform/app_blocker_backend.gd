@@ -25,6 +25,10 @@ func pick_apps(_texts: Dictionary) -> void:
 	pass
 
 
+func set_mode(_mode: String) -> void:
+	pass
+
+
 func start_blocking(_windows: Array, _texts: Dictionary) -> void:
 	pass
 

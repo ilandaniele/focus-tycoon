@@ -37,6 +37,11 @@ func pick_apps(texts: Dictionary) -> void:
 	_native.pickApps(JSON.stringify(texts))
 
 
+func set_mode(mode: String) -> void:
+	if is_supported():
+		_native.setMode(mode)
+
+
 func start_blocking(windows: Array, texts: Dictionary) -> void:
 	_native.startBlocking(JSON.stringify(windows), JSON.stringify(texts))
 

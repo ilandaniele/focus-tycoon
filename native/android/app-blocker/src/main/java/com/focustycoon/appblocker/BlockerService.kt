@@ -22,6 +22,7 @@ class BlockerService : Service() {
     private lateinit var store: BlockerStore
     private lateinit var tracker: UsageTracker
     private lateinit var overlay: ShieldOverlay
+    private lateinit var alert: AppAlert
     private lateinit var power: PowerManager
     private var notificationText = ""
     private var warned = false
@@ -36,6 +37,7 @@ class BlockerService : Service() {
         super.onCreate()
         store = BlockerStore(this)
         tracker = UsageTracker(this)
+        alert = AppAlert(this)
         overlay = ShieldOverlay(this) { store.extendedUntil = nowSeconds() + EXTENSION_S }
         power = getSystemService(Context.POWER_SERVICE) as PowerManager
     }
@@ -65,16 +67,29 @@ class BlockerService : Service() {
         val focus = store.windows.firstOrNull { now >= it.start && now < it.end }
         val usedMinutes = (tracker.usedMs(store.blockedPackages) / 60000).toInt()
         refreshNotification(focus != null, usedMinutes)
-        val shield = if (tracker.foregroundApp in store.blockedPackages) shieldFor(focus, usedMinutes, now) else null
-        if (shield != null) overlay.show(shield) else overlay.hide()
+        val shield = if (tracker.foregroundApp in store.blockedPackages) shieldFor(focus, usedMinutes) else null
+        interrupt(shield, focus != null, now)
         return true
     }
 
-    private fun shieldFor(focus: FocusWindow?, usedMinutes: Int, now: Long): Shield? {
+    private fun interrupt(shield: Shield?, focusing: Boolean, now: Long) {
+        val notifyOnly = store.mode == BlockerStore.MODE_NOTIFY
+        val allowedForNow = store.mode == BlockerStore.MODE_INTERRUPT && now < store.extendedUntil
+        if (shield == null || notifyOnly || allowedForNow) overlay.hide() else overlay.show(shield)
+        if (shield == null || !notifyOnly) return alert.leave()
         val texts = store.texts
-        if (focus != null) return focusShield(texts, focus.end - now)
+        if (focusing) {
+            alert.remind(texts.optString("alert_title"), texts.optString("alert_body"), texts, now)
+        } else {
+            alert.remind(shield.title, shield.status, texts, now)
+        }
+    }
+
+    private fun shieldFor(focus: FocusWindow?, usedMinutes: Int): Shield? {
+        val texts = store.texts
+        if (focus != null) return focusShield(texts, focus.end - nowSeconds())
         val limit = store.dailyLimitMinutes
-        if (limit == 0 || now < store.extendedUntil) return null
+        if (limit == 0) return null
         if (usedMinutes >= limit) return limitShield(texts, usedMinutes, limit)
         warnWhenClose(texts, limit - usedMinutes)
         return null
@@ -85,6 +100,7 @@ class BlockerService : Service() {
         body = texts.optString("body"),
         status = texts.optString("remaining", "%s").format("%d:%02d".format(remainingS / 60, remainingS % 60)),
         button = texts.optString("button"),
+        extendButton = extendLabel(texts, "pass"),
     )
 
     private fun limitShield(texts: JSONObject, usedMinutes: Int, limit: Int) = Shield(
@@ -92,8 +108,11 @@ class BlockerService : Service() {
         body = texts.optString("limit_body"),
         status = texts.optString("limit_status", "%d/%d").format(usedMinutes, limit),
         button = texts.optString("button"),
-        extendButton = texts.optString("limit_extend"),
+        extendButton = extendLabel(texts, "limit_extend"),
     )
+
+    private fun extendLabel(texts: JSONObject, key: String): String? =
+        if (store.mode == BlockerStore.MODE_INTERRUPT) texts.optString(key) else null
 
     private fun warnWhenClose(texts: JSONObject, minutesLeft: Int) {
         val close = minutesLeft <= WARNING_MINUTES

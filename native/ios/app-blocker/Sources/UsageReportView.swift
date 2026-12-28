@@ -16,11 +16,15 @@ struct UsageReportView: View {
             DeviceActivityReport(DeviceActivityReport.Context("today"), filter: filter)
                 .navigationTitle(texts["title"] ?? "")
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbarBackground(Color(GameColors.cream), for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button(texts["close"] ?? "") { onClose() }
                     }
                 }
         }
+        .tint(Color(GameColors.coral))
+        .preferredColorScheme(.light)
     }
 }

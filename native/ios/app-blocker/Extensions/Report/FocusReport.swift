@@ -44,11 +44,19 @@ struct TodayUsageView: View {
     var body: some View {
         let texts = AppBlockerShared.usageTexts
         if rows.isEmpty {
-            Text(texts["empty"] ?? "").padding()
+            Text(texts["empty"] ?? "")
+                .font(.system(.body, design: .rounded))
+                .foregroundStyle(Color(GameColors.ink))
+                .padding()
         } else {
             List(rows) { row in
                 Text(String(format: texts["line"] ?? "%@: %d", row.name, row.minutes))
+                    .font(.system(.body, design: .rounded).weight(.semibold))
+                    .foregroundStyle(Color(GameColors.ink))
+                    .listRowBackground(Color(GameColors.cream))
             }
+            .scrollContentBackground(.hidden)
+            .background(Color(GameColors.sand))
         }
     }
 }
