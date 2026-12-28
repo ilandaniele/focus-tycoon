@@ -92,12 +92,12 @@ jobs:
           echo "Installing $APP ($BUNDLE_ID)"
           xcrun simctl install "$DEVICE" "$APP"
           xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
-          sleep 30
+          sleep 150
           xcrun simctl io "$DEVICE" screenshot ios-simulator.png
-          xcrun simctl spawn "$DEVICE" log show --last 5m --info --debug             --predicate 'process == "focus-tycoon"' > app-full.log || true
+          xcrun simctl spawn "$DEVICE" log show --last 10m --info --debug             --predicate 'process == "focus-tycoon"' > app-full.log || true
           mkdir -p crashes && cp ~/Library/Logs/DiagnosticReports/*focus* crashes/ 2>/dev/null || true
           xcrun simctl spawn "$DEVICE" launchctl list | grep "$BUNDLE_ID"
-          xcrun simctl spawn "$DEVICE" log show --last 5m --info --debug \
+          xcrun simctl spawn "$DEVICE" log show --last 10m --info --debug \
             --predicate 'eventMessage CONTAINS "Platform backends"' > app.log
           cat app.log
           grep -q "Platform backends: AppleStore, PluginNotificationBackend, NativeAppBlocker" app.log
