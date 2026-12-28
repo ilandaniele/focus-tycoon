@@ -70,7 +70,7 @@ class ValidityIcon extends Control:
 
 	func _draw() -> void:
 		var ink := ThemeFactory.INK
-		draw_circle(size / 2.0, size.x / 2.0, ThemeFactory.MINT if valid else ThemeFactory.SAND_DARK)
+		draw_circle(size / 2.0, size.x / 2.0, ThemeFactory.LAVENDER if valid else ThemeFactory.SAND_DARK)
 		if valid:
 			draw_polyline(PackedVector2Array([size * Vector2(0.25, 0.52), size * Vector2(0.43, 0.7), size * Vector2(0.76, 0.32)]), ink, 4.0, true)
 		else:

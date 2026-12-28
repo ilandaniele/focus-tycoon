@@ -41,6 +41,8 @@ func _ready() -> void:
 	GameState.settings_changed.connect(_on_setting_changed)
 	_hud.bind_world(_world)
 	_hud.open_requested.connect(open_screen)
+	_hud.start_requested.connect(_start_session)
+	_hud.adopt_requested.connect(_open_animals)
 	_hud.photo_requested.connect(func() -> void: ParkSnapshot.take($UI))
 	_tutorial.bind(_hud)
 	_world.object_tapped.connect(_on_object_tapped)
@@ -86,6 +88,16 @@ func open_screen(screen_name: String) -> void:
 	_tutorial.show_over(screen_name)
 	UIKit.fade_in(_screen)
 	_set_fullscreen_mode(true)
+
+
+func _start_session(mode: String) -> void:
+	open_screen(mode)
+	_screen.call("start_saved")
+
+
+func _open_animals() -> void:
+	open_screen("build")
+	_screen.call("show_animals")
 
 
 func close_screen() -> void:
@@ -180,6 +192,9 @@ func _on_tap_resolved(result: Dictionary) -> void:
 func _on_object_tapped(uid: String) -> void:
 	_dismiss_sheet()
 	_sheet = ObjectSheet.open(_host, _world, uid)
+	var reason := "sheet%d" % _sheet.get_instance_id()
+	_hud.launcher.set_hidden(reason, true)
+	_sheet.tree_exited.connect(_hud.launcher.set_hidden.bind(reason, false))
 
 
 func _on_animal_tapped(uid: String, actor: AnimalActor) -> void:

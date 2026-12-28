@@ -39,6 +39,7 @@ func start_if_needed() -> void:
 		return
 	_step = clampi(int(GameState.progress.get("tutorial_step", 0)), 0, STEPS.size() - 1)
 	visible = true
+	_hud.launcher.set_hidden("tutorial", true)
 	_render()
 
 
@@ -67,7 +68,7 @@ func _draw() -> void:
 	var rect := target.get_global_rect().grow(8.0)
 	rect.position -= global_position
 	var pulse := 0.55 + 0.45 * sin(Time.get_ticks_msec() / 250.0)
-	draw_rect(rect, Color(ThemeFactory.CORAL, pulse), false, 6.0)
+	draw_rect(rect, Color(ThemeFactory.SUN, pulse), false, 6.0)
 
 
 func _highlight_target() -> Control:
@@ -132,6 +133,7 @@ func _finish() -> void:
 	GameState.progress["tutorial_done"] = true
 	GameState.mark_dirty()
 	visible = false
+	_hud.launcher.set_hidden("tutorial", false)
 	set_process(false)
 
 

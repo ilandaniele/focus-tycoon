@@ -666,5 +666,14 @@
 	"purchase.unlocked": "Tu as débloqué : %s.",
 	"purchase.also": "Cela pourrait aussi te plaire :",
 	"purchase.buy": "Acheter pour %s",
-	"purchase.no_thanks": "Non, merci"
+	"purchase.no_thanks": "Non, merci",
+	"home.start_focus": "Commencer le focus",
+	"home.start_meditation": "Commencer à méditer",
+	"home.options": "Plus d'options",
+	"home.next_animal": "Prochain animal : %s",
+	"home.next_ready": "Prêt pour le parc : %s",
+	"home.bring": "L'amener au parc",
+	"home.missing": "Il te manque",
+	"home.earn": "%d min rapportent",
+	"home.rounds": "%d séries"
 }

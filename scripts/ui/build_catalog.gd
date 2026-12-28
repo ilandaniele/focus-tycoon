@@ -43,6 +43,10 @@ func _options(prefix: String, ids: Array[String]) -> Array:
 	return options
 
 
+func show_animals() -> void:
+	_set_tab("animals")
+
+
 func _set_tab(tab: String) -> void:
 	_tab = tab
 	_rebuild_animated()

@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"locale": "", "vol_master": 1.0, "vol_music": 0.7, "vol_ambient": 0.7, "vol_sfx": 0.8,
 	"vibration": true, "reduce_motion": false, "battery_saver": false, "text_scale": 1.0,
 	"reminders_enabled": false, "reminder_hour": 9, "ambient_id": "none", "meditation_ambient_id": "none",
+	"meditation_id": "box", "meditation_minutes": 2,
 	"default_minutes": 25, "default_mode": "study", "break_min": 5, "cycles": 1,
 	"pro_plan_start": "", "exam_day": "", "exam_hours": 10,
 	"app_block": false, "app_block_mode": "interrupt", "app_limit_min": 0, "app_reminder_min": 0,

@@ -666,5 +666,14 @@
 	"purchase.unlocked": "You unlocked: %s.",
 	"purchase.also": "You might also like this:",
 	"purchase.buy": "Buy for %s",
-	"purchase.no_thanks": "No, thanks"
+	"purchase.no_thanks": "No, thanks",
+	"home.start_focus": "Start focus",
+	"home.start_meditation": "Start meditating",
+	"home.options": "More options",
+	"home.next_animal": "Next animal: %s",
+	"home.next_ready": "Ready to bring: %s",
+	"home.bring": "Bring it to the park",
+	"home.missing": "You need",
+	"home.earn": "%d min earn",
+	"home.rounds": "%d rounds"
 }

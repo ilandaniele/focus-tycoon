@@ -7,7 +7,7 @@ const LEAVE_S := 0.15
 const ENTER_SCALE := 0.95
 const MAX_TEXT_WIDTH := 480.0
 const SIDE := 40.0
-const ABOVE_NAV := 250.0
+const ABOVE_NAV := 430.0
 const WIDE_BOTTOM := 32.0
 const BAND_HEIGHT := 110.0
 

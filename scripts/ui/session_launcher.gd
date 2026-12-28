@@ -1,0 +1,62 @@
+class_name SessionLauncher
+extends VBoxContainer
+
+signal start_requested(mode: String)
+signal open_requested(screen_name: String)
+signal adopt_requested
+
+var _tiles: HBoxContainer
+var _card: StartCard
+var _hidden_by: Dictionary = {}
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tiles = UIKit.hbox(12)
+	_tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_tiles)
+	for mode in SessionModes.ALL:
+		_tiles.add_child(SessionTile.new(mode, choose.bind(mode)))
+
+
+func choose(mode: String) -> void:
+	if mode == SessionModes.FOCUS and FocusService.is_active():
+		open_requested.emit(mode)
+		return
+	close_card()
+	_card = StartCard.new(mode)
+	_card.start_requested.connect(func() -> void: start_requested.emit(mode))
+	_card.options_requested.connect(func() -> void: open_requested.emit(mode))
+	_card.adopt_requested.connect(adopt_requested.emit)
+	_card.closed.connect(close_card)
+	add_child(_card)
+	_tiles.visible = false
+
+
+func close_card() -> bool:
+	if _card == null:
+		return false
+	_card.queue_free()
+	remove_child(_card)
+	_card = null
+	_tiles.visible = true
+	refresh()
+	return true
+
+
+func refresh() -> void:
+	for tile: SessionTile in _tiles.get_children():
+		tile.refresh()
+
+
+func hide_like(other: SessionLauncher) -> void:
+	_hidden_by = other._hidden_by
+	visible = _hidden_by.is_empty()
+
+
+func set_hidden(reason: String, is_hidden: bool) -> void:
+	if is_hidden:
+		_hidden_by[reason] = true
+	else:
+		_hidden_by.erase(reason)
+	visible = _hidden_by.is_empty()

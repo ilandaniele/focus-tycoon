@@ -3,24 +3,24 @@ extends Control
 
 signal open_requested(screen_name: String)
 signal photo_requested
+signal start_requested(mode: String)
+signal adopt_requested
 
 const NAV_ITEMS: Array[Dictionary] = [
-	{"id": "meditation", "key": "hud.meditate", "icon": "meditate"},
 	{"id": "build", "key": "hud.build", "icon": "build"},
-	{"id": "focus", "key": "hud.focus", "icon": "focus"},
+	{"id": "rewards", "key": "hud.rewards", "icon": "gift"},
 	{"id": "stats", "key": "hud.stats", "icon": "stats"},
 	{"id": "profile", "key": "hud.profile", "icon": "profile"},
 ]
 const SHORTCUTS: Array[Dictionary] = [
 	{"id": "objectives", "key": "hud.objectives", "icon": "goals"},
-	{"id": "rewards", "key": "hud.rewards", "icon": "gift"},
 	{"id": "shop", "key": "hud.shop", "icon": "shop"},
 ]
-const FOCUS_SIZE := 160.0
 const NAV_HEIGHT := 112.0
 const NAV_ICON_SIDE := 56
-const FOCUS_ICON_SIDE := 58
 const SHORTCUT_ICON_WIDTH := 32
+
+var launcher: SessionLauncher
 
 var _world: Variant = null
 var _coins: PanelContainer
@@ -28,7 +28,7 @@ var _nature: PanelContainer
 var _level: Label
 var _xp: ProgressBar
 var _objectives: ObjectivesCard
-var _nav: HBoxContainer
+var _nav: PanelContainer
 var _placement: PlacementBar
 var _buttons: Dictionary = {}
 
@@ -41,10 +41,10 @@ func _ready() -> void:
 	Economy.resources_changed.connect(_on_resources_changed)
 	Economy.objectives_changed.connect(_refresh_shortcuts)
 	Economy.level_up.connect(_on_level_up)
-	FocusService.started.connect(_refresh_focus_button)
-	FocusService.ticked.connect(_on_ticked)
-	FocusService.phase_changed.connect(_on_phase_changed)
-	FocusService.focus_finished.connect(_on_focus_finished)
+	FocusService.started.connect(_refresh_launcher)
+	FocusService.ticked.connect(func(_remaining_s: int) -> void: _refresh_launcher())
+	FocusService.phase_changed.connect(func(_state: int) -> void: _refresh_launcher())
+	FocusService.focus_finished.connect(func(_record: Dictionary, _reward: Dictionary) -> void: _refresh_launcher())
 
 
 func bind_world(world: Variant) -> void:
@@ -62,7 +62,7 @@ func go_back() -> bool:
 	elif _objectives.visible:
 		_objectives.toggle()
 	else:
-		return false
+		return launcher.close_card()
 	return true
 
 
@@ -77,7 +77,6 @@ func _build() -> void:
 	root.add_child(UIKit.spacer())
 	root.add_child(_margined(_build_bottom(), 20))
 	_on_resources_changed(GameState.ledger.balances)
-	_refresh_focus_button()
 	_refresh_shortcuts()
 
 
@@ -124,20 +123,32 @@ func _build_shortcuts() -> HBoxContainer:
 func _refresh_shortcuts() -> void:
 	var pending: int = Economy.rewards()["pending"]
 	var rewards_text := UIKit.fmt("hud.rewards_ready", [pending]) if pending > 0 else UIKit.t("hud.rewards")
-	_show_shortcut("rewards", rewards_text, pending > 0)
-	_show_shortcut("objectives", ObjectivesCard.summary(), ObjectivesCard.has_claimable())
+	_show_state("rewards", rewards_text, "NavReadyButton" if pending > 0 else "NavButton")
+	_show_state("objectives", ObjectivesCard.summary(), "ShortcutReadyButton" if ObjectivesCard.has_claimable() else "ShortcutButton")
 
 
-func _show_shortcut(id: String, text: String, ready: bool) -> void:
+func _show_state(id: String, text: String, variation: String) -> void:
 	var button: Button = _buttons[id]
 	button.text = text
-	button.theme_type_variation = "ShortcutReadyButton" if ready else "ShortcutButton"
+	button.theme_type_variation = variation
 
 
 func _photo_button() -> Button:
 	var button := UIKit.icon_button("camera", UIKit.t("photo.take"), photo_requested.emit)
 	_buttons["photo"] = button
 	return button
+
+
+func _build_launcher() -> SessionLauncher:
+	var panel := SessionLauncher.new()
+	if launcher != null:
+		panel.hide_like(launcher)
+	panel.start_requested.connect(func(mode: String) -> void:
+		panel.close_card()
+		start_requested.emit(mode))
+	panel.open_requested.connect(open_requested.emit)
+	panel.adopt_requested.connect(adopt_requested.emit)
+	return panel
 
 
 func _build_bottom() -> VBoxContainer:
@@ -149,29 +160,27 @@ func _build_bottom() -> VBoxContainer:
 	_placement.cancelled.connect(_on_cancel_placement)
 	_placement.mirrored.connect(_on_mirror_placement)
 	stack.add_child(_placement)
-	_nav = UIKit.hbox(10)
-	_nav.alignment = BoxContainer.ALIGNMENT_CENTER
-	_nav.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	launcher = _build_launcher()
+	stack.add_child(launcher)
+	_nav = PanelContainer.new()
+	_nav.theme_type_variation = "NavPanel"
 	stack.add_child(_nav)
+	var row := UIKit.hbox(4)
+	_nav.add_child(row)
 	for item in NAV_ITEMS:
-		_nav.add_child(_nav_button(item))
+		row.add_child(_nav_button(item))
 	return stack
 
 
 func _nav_button(item: Dictionary) -> Button:
 	var id: String = item["id"]
 	var button := UIKit.button(UIKit.t(item["key"]), _on_nav_pressed.bind(id), "NavButton")
-	button.icon = UIKit.large_icon(item["icon"], FOCUS_ICON_SIDE if id == "focus" else NAV_ICON_SIDE)
+	button.icon = UIKit.large_icon(item["icon"], NAV_ICON_SIDE)
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	if id == "focus":
-		button.theme_type_variation = "FocusButton"
-		button.custom_minimum_size = Vector2(FOCUS_SIZE, FOCUS_SIZE)
-	else:
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.size_flags_vertical = Control.SIZE_SHRINK_END
-		button.custom_minimum_size = Vector2(0, NAV_HEIGHT)
-		button.clip_text = true
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0, NAV_HEIGHT)
+	button.clip_text = true
 	_buttons[id] = button
 	return button
 
@@ -213,25 +222,13 @@ func _xp_fraction(xp: int) -> float:
 	return clampf(float(xp - low) / float(maxi(high - low, 1)), 0.0, 1.0)
 
 
-func _refresh_focus_button() -> void:
-	var button: Button = _buttons["focus"]
-	button.text = UIKit.mmss(FocusService.remaining_s()) if FocusService.is_active() else UIKit.t("hud.focus")
-
-
-func _on_ticked(_remaining_s: int) -> void:
-	_refresh_focus_button()
-
-
-func _on_phase_changed(_state: int) -> void:
-	_refresh_focus_button()
-
-
-func _on_focus_finished(_record: Dictionary, _reward: Dictionary) -> void:
-	_refresh_focus_button()
+func _refresh_launcher() -> void:
+	launcher.refresh()
 
 
 func _on_placement_changed(active: bool, valid: bool) -> void:
 	_nav.visible = not active
+	launcher.set_hidden("placement", active)
 	_placement.visible = active
 	_placement.show_buttons(not _world.is_shaping())
 	_placement.show_mirror(_world.can_mirror_placement())

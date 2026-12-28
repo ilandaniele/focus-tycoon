@@ -6,6 +6,12 @@ var _running: bool = false
 var _run: MeditationRun
 
 
+func start_saved() -> void:
+	var id: String = GameState.settings["meditation_id"]
+	_minutes[id] = int(GameState.settings["meditation_minutes"])
+	_start(id)
+
+
 func _build(_container: VBoxContainer) -> void:
 	_add_header(UIKit.t("hud.meditate"))
 	if _running:
@@ -47,6 +53,8 @@ func _start(id: String) -> void:
 	if not result.get("ok", true):
 		UIKit.toast_error(self, result.get("error", "session_active"))
 		return
+	GameState.set_setting("meditation_id", id)
+	GameState.set_setting("meditation_minutes", _minutes[id])
 	_running = true
 	_rebuild()
 	_run = MeditationRun.new(id, _minutes[id])

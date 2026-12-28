@@ -37,6 +37,12 @@ func _ready() -> void:
 	add_child(UIKit.primary_button(UIKit.t("focus.start"), _on_start))
 
 
+static func saved_plan() -> Dictionary:
+	var settings: Dictionary = GameState.settings
+	var cycles: int = settings["cycles"]
+	return {"minutes": settings["default_minutes"], "mode": settings["default_mode"], "cycles": cycles, "break_min": settings["break_min"] if cycles > 1 else 0}
+
+
 func _load_defaults() -> void:
 	var settings: Dictionary = GameState.settings
 	_minutes = settings.get("default_minutes", 25)
@@ -157,5 +163,4 @@ func _on_start() -> void:
 	GameState.set_setting("cycles", _cycles)
 	GameState.set_setting("break_min", _break_min)
 	GameState.set_setting("ambient_id", _ambient)
-	var plan := {"minutes": _minutes, "mode": _mode, "cycles": _cycles, "break_min": _break_min if _cycles > 1 else 0}
-	start_requested.emit(plan)
+	start_requested.emit(saved_plan())

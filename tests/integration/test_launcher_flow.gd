@@ -1,0 +1,75 @@
+extends TestCase
+
+const MAIN_SCENE := preload("res://scenes/main.tscn")
+
+var _main: Node
+var _launcher: SessionLauncher
+
+
+func before_each() -> void:
+	MeditationService.finish(false)
+	GameState.reset_for_tests("user://test_launcher_flow/", FakeClock.new())
+	GameState.progress["tutorial_done"] = true
+	_open_main()
+
+
+func after_each() -> void:
+	_main.free()
+	FocusService.interrupt()
+	MeditationService.finish(false)
+
+
+func _open_main() -> void:
+	_main = MAIN_SCENE.instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(_main)
+	_launcher = _main.get_node("UI/HUD").launcher
+
+
+func test_a_tile_opens_its_card_and_back_returns_to_the_tiles() -> void:
+	for mode in SessionModes.ALL:
+		_launcher.choose(mode)
+		assert_eq(_launcher._card.mode, mode)
+		assert_false(_launcher._tiles.visible)
+		assert_true(_main.go_back())
+		assert_true(_launcher._card == null)
+		assert_true(_launcher._tiles.visible)
+	assert_false(_main.go_back())
+
+
+func test_focus_starts_with_the_minutes_chosen_on_the_card() -> void:
+	_launcher.choose(SessionModes.FOCUS)
+	_launcher._card._set_minutes(45)
+	_launcher._card.start_requested.emit()
+	assert_true(FocusService.is_active())
+	assert_eq(FocusService.remaining_s(), 45 * 60)
+	assert_true(_main._screen is FocusScreen)
+
+
+func test_meditation_starts_the_last_exercise() -> void:
+	GameState.set_setting("meditation_id", "mindful")
+	GameState.set_setting("meditation_minutes", 3)
+	_launcher.choose(SessionModes.MEDITATION)
+	_launcher._card._set_minutes(5)
+	_launcher._card.start_requested.emit()
+	assert_eq(MeditationService._exercise["id"], "mindful")
+	assert_eq(MeditationService._minutes, 5)
+
+
+func test_a_running_session_opens_directly() -> void:
+	FocusService.start(25, "study")
+	_launcher.choose(SessionModes.FOCUS)
+	assert_true(_launcher._card == null)
+	assert_true(_main._screen is FocusScreen)
+
+
+func test_the_tutorial_and_open_sheets_hide_the_tiles() -> void:
+	_launcher.set_hidden("a", true)
+	_launcher.set_hidden("b", true)
+	_launcher.set_hidden("a", false)
+	assert_false(_launcher.visible)
+	_launcher.set_hidden("b", false)
+	assert_true(_launcher.visible)
+	_main.free()
+	GameState.progress["tutorial_done"] = false
+	_open_main()
+	assert_false(_launcher.visible)
