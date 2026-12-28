@@ -70,7 +70,7 @@ func _update() -> void:
 
 
 func _play_cue(phase_name: String) -> void:
-	var cue := AudioSynth.cue_for(phase_name)
+	var cue := SoundLibrary.cue_for(phase_name)
 	if cue != "":
 		AudioService.play_sfx(cue)
 

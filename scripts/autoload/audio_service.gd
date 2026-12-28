@@ -2,26 +2,21 @@ extends Node
 
 const EXTRA_BUSES: Array[String] = ["Music", "Ambient", "SFX"]
 const VOLUME_BUSES := {"vol_master": "Master", "vol_music": "Music", "vol_ambient": "Ambient", "vol_sfx": "SFX"}
-const GENERATOR_BUFFER_S := 0.3
 const MUSIC_PATH := "res://assets/audio/park_music.ogg"
 const MUSIC_FADE_S := 2.0
+const AMBIENT_FADE_IN_S := 1.5
+const AMBIENT_FADE_OUT_S := 0.6
 const SILENT_DB := -40.0
 
-var _synth := AudioSynth.new()
 var _ambient_player := AudioStreamPlayer.new()
 var _music_player := AudioStreamPlayer.new()
 var _in_session := false
-var _playback: AudioStreamGeneratorPlayback
-var _sampler: Callable
+var _ambient_fade: Tween
 var _sfx_players: Dictionary = {}
 
 
 func _ready() -> void:
 	_ensure_buses()
-	var generator := AudioStreamGenerator.new()
-	generator.mix_rate = AudioSynth.MIX_RATE
-	generator.buffer_length = GENERATOR_BUFFER_S
-	_ambient_player.stream = generator
 	_ambient_player.bus = "Ambient"
 	add_child(_ambient_player)
 	var music: AudioStreamOggVorbis = load(MUSIC_PATH)
@@ -29,16 +24,9 @@ func _ready() -> void:
 	_music_player.stream = music
 	_music_player.bus = "Music"
 	add_child(_music_player)
-	set_process(false)
 	GameState.state_loaded.connect(_apply_volumes)
 	GameState.settings_changed.connect(_on_setting_changed)
 	_apply_volumes()
-
-
-func _process(_delta: float) -> void:
-	var frames := _playback.get_frames_available()
-	if frames > 0:
-		_playback.push_buffer(_synth.fill(_sampler, frames))
 
 
 func set_volume(bus: String, linear: float) -> void:
@@ -50,16 +38,16 @@ func set_volume(bus: String, linear: float) -> void:
 
 
 func play_ambient(requested_id: String) -> void:
-	_silence_ambient()
 	_in_session = true
 	_refresh_music()
-	var id := AudioSynth.playable_ambient(requested_id, Platform.store.has_entitlement(StoreService.PREMIUM))
-	if id not in AudioSynth.AMBIENT_IDS or _is_headless():
+	var id := SoundLibrary.playable_ambient(requested_id, Platform.store.has_entitlement(StoreService.PREMIUM))
+	if id not in SoundLibrary.AMBIENT_IDS or _is_headless():
+		_silence_ambient()
 		return
-	_sampler = _synth.sampler_for(id)
+	_ambient_player.stream = SoundLibrary.ambient(id)
+	_ambient_player.volume_db = SILENT_DB
 	_ambient_player.play()
-	_playback = _ambient_player.get_stream_playback() as AudioStreamGeneratorPlayback
-	set_process(true)
+	_fade_ambient(0.0, AMBIENT_FADE_IN_S)
 
 
 func stop_ambient() -> void:
@@ -73,11 +61,11 @@ func wants_music() -> bool:
 
 
 func play_sfx(id: String) -> void:
-	if id not in AudioSynth.SFX_IDS or _is_headless():
+	if id not in SoundLibrary.SFX_IDS or _is_headless():
 		return
 	if not _sfx_players.has(id):
 		var player := AudioStreamPlayer.new()
-		player.stream = AudioSynth.sfx(id)
+		player.stream = SoundLibrary.sfx(id)
 		player.bus = "SFX"
 		add_child(player)
 		_sfx_players[id] = player
@@ -85,8 +73,16 @@ func play_sfx(id: String) -> void:
 
 
 func _silence_ambient() -> void:
-	set_process(false)
-	_ambient_player.stop()
+	if _ambient_player.playing:
+		_fade_ambient(SILENT_DB, AMBIENT_FADE_OUT_S).tween_callback(_ambient_player.stop)
+
+
+func _fade_ambient(volume_db: float, seconds: float) -> Tween:
+	if _ambient_fade:
+		_ambient_fade.kill()
+	_ambient_fade = create_tween()
+	_ambient_fade.tween_property(_ambient_player, "volume_db", volume_db, seconds).set_trans(Tween.TRANS_SINE)
+	return _ambient_fade
 
 
 func _refresh_music() -> void:

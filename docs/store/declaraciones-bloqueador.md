@@ -8,7 +8,7 @@ Dónde: Play Console › Supervisar y mejorar › Contenido de la app › Servic
 
 Video: `docs/store/app-blocker-demo.mp4` (2 min 45 s, versión 8, grabado en el emulador con la app en inglés). Play pide un enlace, así que hay que subirlo a un lugar donde el revisor lo pueda abrir sin pedir acceso (por ejemplo, YouTube como "No listado").
 
-**Pendiente:** lo enviado a Play describe solo el bloqueo durante el foco. Antes de subir la versión 8 hay que reenviar la declaración con este texto y el video nuevo.
+**Enviado el 2026-12-27 con la versión 8**, con este texto y el video en https://www.youtube.com/watch?v=TsG4F8LML4g (no listado). La versión 9 suma los modos avisar, interrumpir y bloquear: revisar el texto y el video antes de subirla.
 
 **Description of the functionality**
 
