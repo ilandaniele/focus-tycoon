@@ -57,6 +57,10 @@ func setup(new_species_id: String, new_enclosure_uid: String, points: Array[Vect
 	set_points(points)
 
 
+func can_roam() -> bool:
+	return _moves != "swim"
+
+
 func _begin(art_key: String, pixels_per_second: float, art_scale: float) -> void:
 	_art_key = art_key
 	_wander_rng.randomize()
@@ -82,7 +86,8 @@ func _begin(art_key: String, pixels_per_second: float, art_scale: float) -> void
 
 func set_points(points: Array[Vector2]) -> void:
 	_points = points
-	position = _points.pick_random()
+	if not _points.any(func(point: Vector2) -> bool: return point.distance_to(position) < CELL_EDGE_PX):
+		position = _points.pick_random()
 	_restart()
 
 

@@ -52,6 +52,8 @@ func _ready() -> void:
 	FocusService.focus_finished.connect(_on_focus_finished)
 	FocusService.phase_changed.connect(_on_phase_changed)
 	MeditationService.finished.connect(_on_meditation_finished)
+	for service: Node in [FocusService, MeditationService]:
+		service.started.connect(AwayPause.offer_once.bind(_dialogs))
 	_collect_pending_summaries()
 	_resume_ambient()
 	_tutorial.start_if_needed()
@@ -188,9 +190,11 @@ func _on_tap_resolved(result: Dictionary) -> void:
 		UIKit.toast_error(self, str(result.get("error", "")))
 
 
-func _on_object_tapped(uid: String) -> void:
+func _on_object_tapped(uid: String, part: String) -> void:
 	_dismiss_sheet()
-	_sheet = ObjectSheet.open(_host, _world, uid)
+	_world.select(uid, part)
+	_sheet = ObjectSheet.open(_host, _world, uid, part)
+	_sheet.part_requested.connect(_on_object_tapped.bind(EnclosureParts.WHOLE))
 	var reason := "sheet%d" % _sheet.get_instance_id()
 	_hud.launcher.set_hidden(reason, true)
 	_sheet.tree_exited.connect(_hud.launcher.set_hidden.bind(reason, false))
@@ -206,6 +210,7 @@ func _dismiss_sheet() -> void:
 		_animal_tag.queue_free()
 	if is_instance_valid(_sheet):
 		_sheet.queue_free()
+		_world.deselect()
 	_sheet = null
 
 

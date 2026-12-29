@@ -90,6 +90,10 @@ func set_flipped(uid: String, flipped: bool) -> void:
 		objects[uid].erase("flipped")
 
 
+func move_part(uid: String, part: String, cell: Vector2i) -> void:
+	objects[uid].get_or_add("parts", {})[part] = cell - objects[uid]["cell"]
+
+
 func add_cell(uid: String, cell: Vector2i) -> bool:
 	if not objects.has(uid) or not shape_candidates(uid).has(cell):
 		return false
@@ -112,7 +116,15 @@ func remove_cell(uid: String, cell: Vector2i) -> bool:
 		extra.append(offset)
 		return false
 	_occupancy.erase(cell)
+	_reset_parts_at(uid, offset)
 	return true
+
+
+func _reset_parts_at(uid: String, offset: Vector2i) -> void:
+	var parts: Dictionary = objects[uid].get("parts", {})
+	for part: String in parts.keys():
+		if parts[part] == offset:
+			parts.erase(part)
 
 
 func _can_cover(cells: Array[Vector2i], ignore_uid: String) -> bool:
@@ -211,6 +223,9 @@ func to_dict() -> Dictionary:
 			saved_objects[uid]["flipped"] = true
 		if not entry["extra"].is_empty():
 			saved_objects[uid]["extra"] = entry["extra"].map(func(offset: Vector2i) -> Array: return [offset.x, offset.y])
+		for part: String in entry.get("parts", {}):
+			var offset: Vector2i = entry["parts"][part]
+			saved_objects[uid].get_or_add("parts", {})[part] = [offset.x, offset.y]
 	return {"map_size": map_size, "unlocked_size": unlocked_size, "objects": saved_objects, "animals": animals.duplicate(true)}
 
 
@@ -228,6 +243,9 @@ static func from_dict(d: Dictionary) -> ParkModel:
 		if entry.has("start_xp"):
 			park.set_start_xp(uid, int(entry["start_xp"]))
 		park.set_flipped(uid, entry.get("flipped", false))
+		for part: String in entry.get("parts", {}):
+			var offset: Array = entry["parts"][part]
+			park.move_part(uid, part, cell + Vector2i(int(offset[0]), int(offset[1])))
 		park._occupy(uid)
 	park.animals = d.get("animals", {}).duplicate(true)
 	return park

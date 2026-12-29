@@ -3,7 +3,7 @@ extends Node
 
 signal changed(active: bool, valid: bool)
 
-enum Mode { NONE, PLACE, MOVE, ADOPT, SHAPE }
+enum Mode { NONE, PLACE, MOVE, ADOPT, SHAPE, PART }
 
 const UNMIRRORED: Array[String] = ["enclosure", "path"]
 const VALID_TINT := Color(0.45, 1.0, 0.55, 0.7)
@@ -15,6 +15,7 @@ const MARKER_LIFT := Vector2(0, -56)
 var mode := Mode.NONE
 var item_id := ""
 var uid := ""
+var part := EnclosureParts.WHOLE
 var cell := Vector2i.ZERO
 var size := Vector2i.ONE
 var valid := false
@@ -56,6 +57,23 @@ func begin_item(new_mode: Mode, new_item_id: String, new_size: Vector2i, new_uid
 	_scale_ghost(ParkService.growth_scale(uid) if mode == Mode.MOVE else ParkService.starting_scale(item_id))
 	_show()
 	move_to(start_cell)
+
+
+func begin_part(enclosure_uid: String, new_part: String) -> void:
+	mode = Mode.PART
+	painted = false
+	uid = enclosure_uid
+	part = new_part
+	size = Vector2i.ONE
+	adopt_targets.clear()
+	_set_flipped(false)
+	var entry: Dictionary = GameState.park.objects[uid]
+	item_id = entry["item_id"]
+	_ghost.texture = ArtRegistry.get_texture(EnclosureParts.art_key(Config.item(item_id), part))
+	_ghost.offset = -ArtRegistry.object_pivot(_ghost.texture, size)
+	_scale_ghost(1.0)
+	_show()
+	move_to(entry["cell"] + Vector2i(EnclosureParts.offset(Config.item(item_id), entry, part)))
 
 
 func begin_adopt(species_id: String, targets: Array[String]) -> void:
@@ -105,7 +123,7 @@ func paint_next() -> void:
 
 func can_mirror() -> bool:
 	var item := Config.item(item_id)
-	return is_placing() and item["category"] not in UNMIRRORED and not item.has("joins")
+	return is_placing() and mode != Mode.PART and item["category"] not in UNMIRRORED and not item.has("joins")
 
 
 func mirror() -> void:
@@ -131,7 +149,7 @@ func cancel() -> void:
 
 
 func is_placing() -> bool:
-	return mode == Mode.PLACE or mode == Mode.MOVE
+	return mode in [Mode.PLACE, Mode.MOVE, Mode.PART]
 
 
 func hits_ghost(world_pos: Vector2) -> bool:
@@ -150,6 +168,8 @@ func _show() -> void:
 
 
 func _is_valid() -> bool:
+	if mode == Mode.PART:
+		return ParkService.can_move_part(uid, part, cell)
 	return GameState.park.can_move(uid, cell) if mode == Mode.MOVE else GameState.park.can_place(size, cell)
 
 
@@ -170,6 +190,9 @@ func _draw_overlay() -> void:
 		for y in park.map_size:
 			if park.is_cell_unlocked(Vector2i(x, y)):
 				_draw_cell(texture, Vector2i(x, y), GRID_TINT)
+	if mode == Mode.PART:
+		for covered in park.cells_of(uid):
+			_draw_cell(texture, covered, CANDIDATE_TINT)
 	if is_placing():
 		for footprint_cell in _footprint():
 			_draw_cell(texture, footprint_cell, VALID_TINT if valid else INVALID_TINT)

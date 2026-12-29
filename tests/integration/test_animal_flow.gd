@@ -27,7 +27,7 @@ func _adopt(species_id: String, enclosure_id: String) -> AnimalActor:
 
 func test_tapping_an_animal_greets_it_instead_of_opening_the_enclosure() -> void:
 	var opened: Array[String] = []
-	_world.object_tapped.connect(func(uid: String) -> void: opened.append(uid))
+	_world.object_tapped.connect(func(uid: String, _part: String) -> void: opened.append(uid))
 	var rabbit := _adopt("rabbit", "enclosure_meadow")
 	_world._on_tapped(rabbit.position + Vector2(0, -10))
 	assert_eq(_tapped.size(), 1)

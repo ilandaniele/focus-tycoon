@@ -45,6 +45,20 @@ func move_object(uid: String, cell: Vector2i, flipped: bool = false) -> bool:
 	return true
 
 
+func can_move_part(uid: String, part: String, cell: Vector2i) -> bool:
+	var entry: Dictionary = GameState.park.objects[uid]
+	return EnclosureParts.can_move(_item_of(uid), entry, part, cell - entry["cell"])
+
+
+func move_part(uid: String, part: String, cell: Vector2i) -> bool:
+	if not _is_enclosure(uid) or not can_move_part(uid, part, cell):
+		return false
+	GameState.park.move_part(uid, part, cell)
+	GameState.mark_dirty()
+	object_resized.emit(uid)
+	return true
+
+
 func remove_object(uid: String) -> Dictionary:
 	if not GameState.park.objects.has(uid):
 		return _fail("invalid_uid")

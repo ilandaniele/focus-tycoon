@@ -191,6 +191,7 @@ def _flat_material(part: dict) -> bpy.types.Material:
     color = colors.linear(part.get("color", "FFFFFF"))
     bsdf.inputs["Base Color"].default_value = color
     bsdf.inputs["Roughness"].default_value = ROUGHNESS
+    bsdf.inputs["Alpha"].default_value = part.get("alpha", 1.0)
     if part.get("glow", False):
         bsdf.inputs["Emission Color"].default_value = color
         bsdf.inputs["Emission Strength"].default_value = GLOW_STRENGTH

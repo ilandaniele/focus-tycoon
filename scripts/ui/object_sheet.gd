@@ -2,14 +2,17 @@ class_name ObjectSheet
 extends PanelContainer
 
 signal dismissed
+signal part_requested(uid: String)
 
 var _uid: String = ""
+var _part: String = EnclosureParts.WHOLE
 var _world: Variant = null
 
 
-static func open(parent: Control, world: Variant, uid: String) -> ObjectSheet:
+static func open(parent: Control, world: Variant, uid: String, part: String = EnclosureParts.WHOLE) -> ObjectSheet:
 	var sheet := ObjectSheet.new()
 	sheet._uid = uid
+	sheet._part = part
 	sheet._world = world
 	parent.add_child(sheet)
 	return sheet
@@ -22,7 +25,10 @@ func _ready() -> void:
 	var item_id: String = entry.get("item_id", "")
 	var column := UIKit.vbox(10)
 	add_child(column)
-	column.add_child(UIKit.label(UIKit.t("item." + item_id), "HeaderLabel"))
+	if _part != EnclosureParts.WHOLE:
+		_add_part(column, Config.item(item_id))
+		return
+	column.add_child(UIKit.label(UIKit.fmt("part.selected", [UIKit.t("item." + item_id)]), "HeaderLabel"))
 	_add_growth_stage(column, _uid)
 	if Config.item(item_id)["category"] == "enclosure":
 		_add_enclosure(column)
@@ -32,6 +38,31 @@ func _ready() -> void:
 	var remove_label := UIKit.fmt("sheet.remove", [ParkService.refund_for(_uid)])
 	row.add_child(UIKit.button(remove_label, _remove))
 	column.add_child(UIKit.button(UIKit.t("ui.close"), _dismiss))
+
+
+func _add_part(column: VBoxContainer, item: Dictionary) -> void:
+	column.add_child(UIKit.label(UIKit.fmt("part.selected", [_part_name(item)]), "HeaderLabel"))
+	column.add_child(UIKit.label(UIKit.t("item." + str(item["id"])), "MutedLabel"))
+	var row := UIKit.hbox(10)
+	column.add_child(row)
+	if _part == EnclosureParts.BORDER:
+		row.add_child(UIKit.secondary_button(UIKit.t("sheet.shape"), _shape))
+		row.add_child(UIKit.button(UIKit.t("part.whole"), _move))
+	else:
+		row.add_child(UIKit.secondary_button(UIKit.t("sheet.move"), _move_part))
+		row.add_child(UIKit.button(UIKit.t("part.show_all"), part_requested.emit.bind(_uid)))
+	column.add_child(UIKit.button(UIKit.t("ui.close"), _dismiss))
+
+
+func _part_name(item: Dictionary) -> String:
+	if EnclosureParts.kind_of(_part) in [EnclosureParts.BORDER, EnclosureParts.SIGN]:
+		return UIKit.t("part." + _part)
+	return UIKit.t("item." + EnclosureParts.art_key(item, _part).get_file())
+
+
+func _move_part() -> void:
+	_world.begin_move_part(_uid, _part)
+	_dismiss()
 
 
 func _add_enclosure(column: VBoxContainer) -> void:
@@ -82,5 +113,7 @@ func _remove() -> void:
 
 
 func _dismiss() -> void:
+	if _world != null:
+		_world.deselect()
 	dismissed.emit()
 	queue_free()

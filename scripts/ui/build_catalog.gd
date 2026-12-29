@@ -6,6 +6,7 @@ signal adopt_requested(species_id: String)
 
 const TABS: Array[String] = ["build", "animals", "park"]
 const CATEGORIES: Array[String] = ["plant", "path", "decor", "building", "enclosure"]
+const PARK_STYLES: Array[String] = ["zoo", "forest"]
 const LIST_FADE_SECONDS := 0.18
 const MAX_WIDTH := 1280.0
 
@@ -24,6 +25,8 @@ func _build(_container: VBoxContainer) -> void:
 	if _tab == "build":
 		_root.add_child(UIKit.chips(_options("cat.", CATEGORIES), _category, _set_category, "FilterChip"))
 	var column := _add_scroll_body()
+	if _tab == "park":
+		_add_style(column)
 	if _animate_list:
 		_fade_in(column)
 	var cards := CatalogCard.grid(column)
@@ -106,6 +109,19 @@ func _fill_animals(cards: GridContainer) -> void:
 			reason = UIKit.t("error.no_enclosure")
 		var detail := UIKit.t("biome." + str(species["biome"]))
 		CatalogCard.add(cards, UIKit.t("species." + id), detail, species["cost"], int(species["unlock_level"]), _choose_species.bind(id), ArtRegistry.species_thumbnail(id), reason)
+
+
+func _add_style(column: VBoxContainer) -> void:
+	var style: String = GameState.settings["park_style"]
+	var card := UIKit.card(column)
+	card.add_child(UIKit.label(UIKit.t("park_style.title"), "HeaderLabel"))
+	card.add_child(UIKit.segmented(_options("park_style.", PARK_STYLES), style, _set_style))
+	card.add_child(UIKit.label(UIKit.t("park_style.%s_help" % style), "MutedLabel", true))
+
+
+func _set_style(style: String) -> void:
+	GameState.set_setting("park_style", style)
+	_rebuild()
 
 
 func _fill_park(cards: GridContainer) -> void:
