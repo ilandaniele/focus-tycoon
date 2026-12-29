@@ -2,8 +2,9 @@ import math
 import os
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
+import coat
 import colors
 import gaits
 import parts
@@ -14,6 +15,7 @@ import skeleton
 FACING_DEG = 90.0
 SPECKLE_SCALE = 14.0
 FUR_ROUGHNESS = 0.7
+TAIL = Vector((0.0, 1.0, 0.0))
 GRAZERS = ("quadruped", "trotter", "bird", "hopper")
 
 
@@ -48,10 +50,20 @@ def face(motion: bpy.types.Object, away: bool) -> None:
 def _rig(root: bpy.types.Object, spec: dict) -> tuple:
     bodies = [body for body in root.children_recursive if body.type == "MESH"]
     skeleton.normalized(bodies, spec)
+    if "fin" in spec:
+        _thicken_fin(bodies, spec["fin"])
     plan = gaits.build(bodies, spec["rig"])
     motion = _motion(math.radians(FACING_DEG))
     plan.rig.armature.parent = motion
     return motion, plan
+
+
+def _thicken_fin(bodies: list, fin: dict) -> None:
+    """Some back fins are paper thin and their two sides cross once smoothed."""
+    for body in bodies:
+        for vertex in body.data.vertices:
+            if vertex.co.z > fin["above"]:
+                vertex.co.x *= fin["by"]
 
 
 def _motion(facing: float) -> bpy.types.Object:
@@ -124,8 +136,10 @@ def _speckled(nodes: bpy.types.Nodes, links: bpy.types.NodeLinks, base: bpy.type
     return mix.outputs[2]
 
 
-def soften(levels: int, sheen: float) -> None:
+def soften(levels: int, sheen: float, welded: bool) -> None:
     for body in [body for body in bpy.data.objects if body.type == "MESH"]:
+        if welded:
+            coat.weld(body)
         if "custom_normal" in body.data.attributes:
             body.data.attributes.remove(body.data.attributes["custom_normal"])
         body.data.shade_smooth()
@@ -150,6 +164,12 @@ def _crease_open_edges(mesh: bpy.types.Mesh) -> None:
     crease = mesh.attributes.new("crease_edge", "FLOAT", "EDGE")
     for edge in mesh.edges:
         crease.data[edge.index].value = 1.0 if faces_per_edge.get(edge.key) == 1 else 0.0
+
+
+def dress(look: dict, rigged: bool) -> None:
+    """Rigged models still face -Y at this point; the others were turned while loading."""
+    turn = 0.0 if rigged else math.radians(FACING_DEG)
+    coat.cover(look, Matrix.Rotation(turn, 3, "Z") @ TAIL)
 
 
 def clip(spec: dict, action: str) -> str:

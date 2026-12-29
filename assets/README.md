@@ -18,7 +18,7 @@ The ground is one shader (`shaders/ground.gdshader`) fed by a small map of the p
 
 UI icons, placement marks and the contact shadow are hand-written SVGs in `art/ui/` and `art/fx/`, rendered by `godot --path . --headless -s res://tools/render_art.gd`.
 
-`art/` holds a `.gdignore`, so Godot does not import the sources. PNGs are rendered at `ArtRegistry.ASSET_SCALE` (2x) and loaded at their logical size, so the canvas sizes below stay the contract while zoomed-in views stay sharp. Animal sprites have no ground shadow because `fx/shadow` is drawn under them; objects draw their own. Animal strips have 8 frames each for `idle` and `walk`, sampled from the model's own animations; static models (`"size"` in `art_specs.json`) get a procedural breath and walk bob from `stage.static_motion`.
+`art/` holds a `.gdignore`, so Godot does not import the sources. PNGs are rendered at `ArtRegistry.ASSET_SCALE` (2x) and loaded at their logical size, so the canvas sizes below stay the contract while zoomed-in views stay sharp. Animal sprites have no ground shadow because `fx/shadow` is drawn under them; objects draw their own. Animal strips have 8 frames each for `idle` and `walk`, sampled from the model's own animations; static models (`"size"` in `art_specs.json`) get a procedural breath and walk bob from `stage.static_motion`. Fur, feathers, scales and skin are added at render time by `tools/blender/coat.py` (`coat` in `art_specs.json`).
 
 ## Credits
 

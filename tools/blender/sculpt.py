@@ -18,6 +18,7 @@ from mathutils import Vector, kdtree, noise
 import colors
 
 SHAPES_PATH = os.path.join(os.path.dirname(__file__), "sculpts.json")
+TONE = "tone"
 SIDES = 28
 STEPS = 6
 DOME = (0.35, 0.7, 1.0, 1.25, 1.45)
@@ -275,8 +276,11 @@ def _step(values: np.ndarray, soft: float) -> np.ndarray:
 
 
 def _painted(body: bpy.types.Object, tones: np.ndarray) -> bpy.types.Object:
-    layer = body.data.color_attributes.new("tone", "FLOAT_COLOR", "POINT")
-    layer.data.foreach_set("color", tones.astype(np.float32).ravel())
+    """Strands of fur can only read colours stored as bytes per face corner."""
+    corners = np.empty(len(body.data.loops), dtype=np.int32)
+    body.data.loops.foreach_get("vertex_index", corners)
+    layer = body.data.color_attributes.new(TONE, "BYTE_COLOR", "CORNER")
+    layer.data.foreach_set("color", np.clip(tones, 0.0, 1.0)[corners].astype(np.float32).ravel())
     return body
 
 
@@ -285,7 +289,7 @@ def _material() -> bpy.types.Material:
     material.use_nodes = True
     nodes = material.node_tree.nodes
     tone = nodes.new("ShaderNodeVertexColor")
-    tone.layer_name = "tone"
+    tone.layer_name = TONE
     bsdf = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
     material.node_tree.links.new(tone.outputs["Color"], bsdf.inputs["Base Color"])
     return material

@@ -10,6 +10,7 @@ CAMERA_DISTANCE = 20.0
 CAMERA_PITCH = math.radians(30.0)
 CAMERA_YAW = math.radians(45.0)
 TRANSPARENT_BOUNCES = 128
+GPU_BACKEND = "OPTIX"
 
 
 def reset(stage: dict) -> None:
@@ -19,6 +20,7 @@ def reset(stage: dict) -> None:
     scene.cycles.samples = stage["samples"]
     scene.cycles.use_denoising = True
     scene.cycles.transparent_max_bounces = TRANSPARENT_BOUNCES
+    _use_gpu(scene)
     scene.render.film_transparent = True
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
@@ -27,6 +29,19 @@ def reset(stage: dict) -> None:
     _add_world(stage)
     _add_sun(stage)
     _add_camera()
+
+
+def _use_gpu(scene: bpy.types.Scene) -> None:
+    """Without a compatible card Cycles keeps rendering on the processor."""
+    settings = bpy.context.preferences.addons["cycles"].preferences
+    cards = settings.get_devices_for_type(GPU_BACKEND)
+    if not cards:
+        return
+    settings.compute_device_type = GPU_BACKEND
+    for card in cards:
+        card.use = True
+    scene.cycles.device = "GPU"
+    scene.cycles.denoising_use_gpu = True
 
 
 def pixels_per_unit(stage: dict) -> float:
