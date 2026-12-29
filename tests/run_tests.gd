@@ -17,7 +17,7 @@ func _run() -> void:
 	var filter := OS.get_environment("TEST_FILTER")
 	for dir_path in TEST_DIRS:
 		for file_name in _test_files(dir_path):
-			if filter != "" and not file_name.contains(filter):
+			if filter != "" and not file_name.contains(filter) or not _in_shard(file_name):
 				continue
 			var script: GDScript = load(dir_path.path_join(file_name))
 			if script == null or not script.can_instantiate():
@@ -53,3 +53,8 @@ func _test_files(dir_path: String) -> PackedStringArray:
 			result.append(file_name)
 	result.sort()
 	return result
+
+
+func _in_shard(file_name: String) -> bool:
+	var shard := OS.get_environment("TEST_SHARD").split("/")
+	return shard.size() != 2 or file_name.hash() % shard[1].to_int() == shard[0].to_int()

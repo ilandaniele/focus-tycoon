@@ -25,6 +25,10 @@ func pick_apps(_texts: Dictionary) -> void:
 	pass
 
 
+func set_mode(_mode: String) -> void:
+	pass
+
+
 func start_blocking(_windows: Array, _texts: Dictionary) -> void:
 	pass
 
@@ -34,6 +38,10 @@ func stop_blocking() -> void:
 
 
 func set_daily_limit(_minutes: int, _texts: Dictionary) -> void:
+	pass
+
+
+func set_reminder(_minutes: int, _texts: Dictionary) -> void:
 	pass
 
 

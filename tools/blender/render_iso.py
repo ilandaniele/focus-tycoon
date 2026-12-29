@@ -15,7 +15,9 @@ PROJECT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."
 ART_DIR = os.path.join(PROJECT_DIR, "art")
 TARGET_DIR = os.path.join(PROJECT_DIR, "assets")
 JOIN_MASKS = 16
-ACTIONS = ("idle", "walk")
+FRAME_STEP = {"idle": 2, "eat": 2}
+STRIPS = (("idle", False), ("walk", False), ("walk", True), ("eat", False))
+STRIDES_DIR = os.path.join(PROJECT_DIR, "build", "strides")
 TILE_GROUPS = ("paths/", "beds/")
 SPECS_PATH = os.path.join(os.path.dirname(__file__), "art_specs.json")
 
@@ -65,31 +67,40 @@ def render_actor(stage: dict, key: str, spec: dict) -> None:
     count = stage["animal_frames"]
     iso_scene.reset({**stage, "ambient": stage["animal_ambient"]})
     shape = {**stage["animal_shape"], **spec.get("shape", {})}
-    motion = animals.load(os.path.join(ART_DIR, spec["model"]), spec, shape)
-    rigged = animals.rigged()
-    if rigged:
-        look = stage["animal_look"]
-        animals.soften(look["subdivision"], look["sheen"])
+    motion, plan = animals.load(os.path.join(ART_DIR, spec["model"]), spec, shape)
+    look = {**stage["animal_look"], **spec.get("look", {})}
+    animals.soften(look["subdivision"], look["sheen"])
     animals.tint(spec.get("tint", 1.0))
     animals.dye(spec.get("dye", {}))
-    if spec.get("snowy", False):
-        animals.snowy()
+    if "white" in spec:
+        animals.whiten(spec["white"] == "speckled")
     iso_scene.frame(stage, canvas, anchor)
+    strips = [strip for strip in STRIPS if animals.can(spec, strip[0])]
     frames = []
-    for action in ACTIONS:
+    for action, away in strips:
+        animals.face(motion, away)
         for index in range(count):
-            if rigged:
+            if plan is not None:
+                plan.show(action, index / count)
+            else:
                 clip = animals.clip(spec, action)
                 start, end = animals.frame_range(clip)
                 animals.play(clip, start + (end - start) * index / count)
-            else:
-                animals.sway(motion, action, index / count, stage["static_motion"])
             frames.append(iso_scene.capture())
     frames = _trimmed(frames)
     iso_scene.save(frames[0], _target(key))
-    for order, action in enumerate(ACTIONS):
-        strip = frames[order * count:(order + 1) * count]
-        iso_scene.save(np.concatenate(strip, axis=1), _target("%s_%s" % (key, action)))
+    for order, (action, away) in enumerate(strips):
+        strip = frames[order * count:(order + 1) * count:FRAME_STEP.get(action, 1)]
+        name = action + ("_away" if away else "")
+        iso_scene.save(np.concatenate(strip, axis=1), _target("%s_%s" % (key, name)))
+    if plan is not None and plan.stride > 0.0:
+        _note_stride(key, plan.stride)
+
+
+def _note_stride(key: str, stride: float) -> None:
+    os.makedirs(STRIDES_DIR, exist_ok=True)
+    with open(os.path.join(STRIDES_DIR, key.split("/")[1] + ".json"), "w", encoding="utf-8") as handle:
+        json.dump({key.split("/")[1]: round(stride, 4)}, handle)
 
 
 def _trimmed(frames: list) -> list:

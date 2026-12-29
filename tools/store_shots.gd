@@ -3,7 +3,8 @@ extends SceneTree
 const OUT_DIR := "res://build/store/"
 const LOCALE_FLAG := "--locale="
 const PHONE_SIZES := {"play": Vector2i(1080, 1920), "appstore": Vector2i(1290, 2796)}
-const SCREENS: Array[String] = ["focus", "meditation", "build", "stats"]
+const START_CARDS: Array[String] = ["focus", "meditation"]
+const SCREENS: Array[String] = ["build", "stats"]
 const FEATURE_SIZE := Vector2i(1024, 500)
 const ICON_SIZE := 512
 const ICON_SOURCE := "res://assets/icon/icon.svg"
@@ -55,6 +56,7 @@ func _apply_requested_locale() -> void:
 
 func _hide_debug_layers() -> void:
 	_main.get_node("UI/TutorialOverlay").visible = false
+	_launcher().set_hidden("tutorial", false)
 	for child in _main.get_children():
 		if _is_a(child, "PerfOverlay"):
 			child.visible = false
@@ -64,12 +66,24 @@ func _phone_set(store: String, size: Vector2i) -> void:
 	_resize_stage(size)
 	_focus_camera()
 	await _save_clearest_park("%s_1_park" % store)
+	for index in START_CARDS.size():
+		_launcher().choose(START_CARDS[index])
+		await _save_settled("%s_%d_%s" % [store, index + 2, START_CARDS[index]])
+	_launcher().close_card()
 	for index in SCREENS.size():
 		_main.open_screen(SCREENS[index])
-		OS.low_processor_usage_mode = false
-		await create_timer(SETTLE_SECONDS).timeout
-		await _save("%s_%d_%s" % [store, index + 2, SCREENS[index]])
+		await _save_settled("%s_%d_%s" % [store, index + 2 + START_CARDS.size(), SCREENS[index]])
 	_main.close_screen()
+
+
+func _launcher() -> Node:
+	return _main.get_node("UI/HUD").launcher
+
+
+func _save_settled(file_name: String) -> void:
+	OS.low_processor_usage_mode = false
+	await create_timer(SETTLE_SECONDS).timeout
+	await _save(file_name)
 
 
 func _resize_stage(size: Vector2i) -> float:

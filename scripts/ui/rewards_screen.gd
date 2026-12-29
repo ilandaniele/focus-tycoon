@@ -79,7 +79,7 @@ func _add_achievements(card: VBoxContainer) -> void:
 func _achievement_state(entry: Dictionary) -> String:
 	if entry["earned"]:
 		return UIKit.t("rewards.earned")
-	var progress := "%d/%d" % [int(entry["current"]), int(entry["target"])]
+	var progress := UIKit.progress_text(int(entry["current"]), int(entry["target"]))
 	return progress + " min" if entry["metric"] == "focus_minutes_total" else progress
 
 

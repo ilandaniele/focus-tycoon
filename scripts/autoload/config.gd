@@ -6,6 +6,7 @@ var economy: Dictionary = {}
 var catalog: Dictionary = {}
 var expansions: Array = []
 var species: Dictionary = {}
+var animal_strides: Dictionary = {}
 var meditations: Dictionary = {}
 var objectives: Dictionary = {}
 var store_offers: Dictionary = {}
@@ -20,6 +21,7 @@ func _ready() -> void:
 	catalog = _by_id(catalog_file["items"])
 	expansions = catalog_file["expansions"]
 	species = _by_id(ConfigLoader.load_json(DATA_DIR + "species.json")["species"])
+	animal_strides = ConfigLoader.load_json(DATA_DIR + "animal_strides.json")
 	meditations = _by_id(ConfigLoader.load_json(DATA_DIR + "meditations.json")["exercises"])
 	objectives = ConfigLoader.load_json(DATA_DIR + "objectives.json")
 	store_offers = ConfigLoader.load_json(DATA_DIR + "store_offers.json")
@@ -45,6 +47,8 @@ func gift_items() -> Array:
 
 
 func items_of_product(product: String) -> Array:
+	if product.is_empty():
+		return []
 	return catalog.values().filter(func(definition: Dictionary) -> bool: return required_entitlement(definition) == product)
 
 

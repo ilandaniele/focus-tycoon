@@ -190,6 +190,13 @@ func buy_expansion(id: String) -> Dictionary:
 	return _fail("invalid_expansion")
 
 
+func next_animal() -> Dictionary:
+	var species: Array = Config.species.values()
+	var owned: Array = GameState.park.animals.values().map(func(animal: Dictionary) -> String: return animal["species_id"])
+	var homes: Array = Config.species.keys().filter(func(id: String) -> bool: return not enclosures_for(id).is_empty())
+	return NextAnimal.pick(species, owned, Economy.level(), homes)
+
+
 func enclosures_for(species_id: String) -> Array:
 	var species: Dictionary = Config.species.get(species_id, {})
 	var result: Array = []

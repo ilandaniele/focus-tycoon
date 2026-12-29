@@ -173,3 +173,20 @@ func test_focus_windows_include_paused_time_after_resume() -> void:
 	timer.pause(T0 + 600)
 	timer.resume(T0 + 900)
 	assert_eq(timer.focus_windows(T0 + 900), [[T0 + 900, T0 + 1800]])
+
+
+func test_phase_ends_announce_every_break_and_the_end_of_the_plan() -> void:
+	var timer := FocusTimer.new()
+	timer.start(T0, "s", 25, "study", 2, 5)
+	assert_eq(timer.phase_ends(T0 + 60), [
+		{"at": T0 + 1500, "next": "break"}, {"at": T0 + 1800, "next": "focus"}, {"at": T0 + 3300, "next": "done"}])
+	timer.tick(T0 + 1600)
+	assert_eq(timer.phase_ends(T0 + 1600), [{"at": T0 + 1800, "next": "focus"}, {"at": T0 + 3300, "next": "done"}])
+
+
+func test_phase_ends_without_breaks_or_while_paused() -> void:
+	var timer := FocusTimer.new()
+	timer.start(T0, "s", 25, "study", 2, 0)
+	assert_eq(timer.phase_ends(T0), [{"at": T0 + 1500, "next": "focus"}, {"at": T0 + 3000, "next": "done"}])
+	timer.pause(T0 + 60)
+	assert_true(timer.phase_ends(T0 + 60).is_empty())

@@ -1,0 +1,25 @@
+import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const PART_BYTES = 20 * 1024 * 1024;
+const LARGE_FILES = ["index.wasm", "index.pck"];
+const buildDir = process.argv[2] ?? "build/web";
+
+function split(file) {
+	const path = join(buildDir, file);
+	const content = readFileSync(path);
+	const [name, extension] = file.split(".");
+	const parts = [];
+	for (let offset = 0; offset < content.length; offset += PART_BYTES) {
+		const part = `${name}.part${parts.length}.${extension}`;
+		writeFileSync(join(buildDir, part), content.subarray(offset, offset + PART_BYTES));
+		parts.push(part);
+	}
+	writeFileSync(join(buildDir, `${file}.parts.json`), JSON.stringify({ size: content.length, parts }));
+	rmSync(path);
+	console.log(`${file} split into ${parts.length} parts`);
+}
+
+LARGE_FILES.forEach(split);
+copyFileSync(join(dirname(fileURLToPath(import.meta.url)), "file_parts.js"), join(buildDir, "file_parts.js"));

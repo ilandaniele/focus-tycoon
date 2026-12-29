@@ -1,17 +1,20 @@
 class_name ThemeFactory
 extends RefCounted
 
-const CREAM := Color("FFF8EC")
-const SAND := Color("EFE2C8")
-const SAND_DARK := Color("E2D2B3")
-const INK := Color("3D3A35")
-const CORAL := Color("F08A6C")
-const MINT := Color("7FD1B9")
+const CREAM := Color("FFFDF8")
+const SAND := Color("EEE7F7")
+const SAND_DARK := Color("DBCFEE")
+const INK := Color("40305C")
+const SUN := Color("FFB936")
+const LAVENDER := Color("BBA9F2")
+const VIOLET := Color("6A58B8")
+const DAY_INK := Color("4A2606")
 const COIN := Color("E8B64C")
 const LEAF := Color("5FAF7A")
 const BASE_FONT := 26
 const MIN_TOUCH := 56
 const RADIUS := 20
+const TILE_RADIUS := 34
 const NAV_FONT_RATIO := 0.8
 const FONT_PATH := "res://assets/fonts/Nunito.ttf"
 const REGULAR_WEIGHT := 600
@@ -35,6 +38,7 @@ static func build() -> Theme:
 	_style_slider(theme)
 	_style_scrollbar(theme)
 	_style_text_edit(theme)
+	SessionTheme.apply(theme, scale)
 	return theme
 
 
@@ -66,11 +70,12 @@ static func _box(color: Color, radius: int, pad_h: int, pad_v: int) -> StyleBoxF
 
 static func _style_labels(theme: Theme, scale: float) -> void:
 	theme.set_color("font_color", "Label", INK)
-	var variations := {"TitleLabel": 1.4, "HeaderLabel": 1.15, "MutedLabel": 0.85, "BigLabel": 2.6}
+	var variations := {"TitleLabel": 1.4, "HeaderLabel": 1.15, "MutedLabel": 0.85, "ToastLabel": 0.9, "BigLabel": 2.6}
 	for type_name: String in variations:
 		theme.set_type_variation(type_name, "Label")
 		theme.set_font_size("font_size", type_name, roundi(BASE_FONT * float(variations[type_name]) * scale))
 	theme.set_color("font_color", "MutedLabel", Color(INK, 0.7))
+	theme.set_color("font_color", "ToastLabel", CREAM)
 
 
 static func _style_buttons(theme: Theme, scale: float) -> void:
@@ -80,23 +85,27 @@ static func _style_buttons(theme: Theme, scale: float) -> void:
 	_button_variant(theme, "Button", SAND_DARK, SAND_DARK, RADIUS)
 	_button_variant(theme, "NavButton", CREAM, CREAM, RADIUS)
 	_button_variant(theme, "ShortcutButton", CREAM, CREAM, RADIUS)
-	_button_variant(theme, "ShortcutReadyButton", CORAL, CORAL, RADIUS)
-	_button_variant(theme, "PrimaryButton", CORAL, CORAL, RADIUS)
-	_button_variant(theme, "SecondaryButton", MINT, MINT, RADIUS)
-	_button_variant(theme, "ChipButton", SAND_DARK, MINT, RADIUS)
-	_button_variant(theme, "FocusButton", CORAL, CORAL, 90)
-	for type_name in ["NavButton", "ShortcutButton", "ShortcutReadyButton"]:
-		_compact_button(theme, type_name)
+	_button_variant(theme, "ShortcutReadyButton", SUN, SUN, RADIUS)
+	_button_variant(theme, "PrimaryButton", SUN, SUN, RADIUS)
+	_button_variant(theme, "SecondaryButton", LAVENDER, LAVENDER, RADIUS)
+	_button_variant(theme, "ChipButton", SAND_DARK, LAVENDER, RADIUS)
+	_button_variant(theme, "NavReadyButton", SUN, SUN, RADIUS)
+	for type_name in ["NavButton", "NavReadyButton"]:
+		_compact_button(theme, type_name, 4)
+		(theme.get_stylebox("normal", type_name) as StyleBoxFlat).shadow_size = 0
+	for type_name in ["ShortcutButton", "ShortcutReadyButton"]:
+		_compact_button(theme, type_name, 12)
 	_segment_button(theme)
 	_filter_chip(theme, scale)
+	_card_tap_area(theme)
 
 
-static func _compact_button(theme: Theme, type_name: String) -> void:
+static func _compact_button(theme: Theme, type_name: String, side_margin: int) -> void:
 	theme.set_font_size("font_size", type_name, roundi(BASE_FONT * NAV_FONT_RATIO))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var box: StyleBoxFlat = theme.get_stylebox(state, type_name)
-		box.content_margin_left = 4
-		box.content_margin_right = 4
+		box.content_margin_left = side_margin
+		box.content_margin_right = side_margin
 
 
 static func _segment_button(theme: Theme) -> void:
@@ -134,6 +143,17 @@ static func _filter_chip(theme: Theme, scale: float) -> void:
 		theme.set_color(state, "FilterChip", CREAM)
 
 
+static func _card_tap_area(theme: Theme) -> void:
+	theme.set_type_variation("CardTapArea", "Button")
+	for state in ["normal", "focus", "disabled"]:
+		theme.set_stylebox(state, "CardTapArea", StyleBoxEmpty.new())
+	for state in ["hover", "pressed", "hover_pressed"]:
+		var outline := _box(Color(LAVENDER, 0.12), RADIUS, 0, 0)
+		outline.set_border_width_all(3)
+		outline.border_color = LAVENDER
+		theme.set_stylebox(state, "CardTapArea", outline)
+
+
 static func _button_variant(theme: Theme, type_name: String, color: Color, pressed_color: Color, radius: int) -> void:
 	if type_name != "Button":
 		theme.set_type_variation(type_name, "Button")
@@ -161,26 +181,30 @@ static func _style_panels(theme: Theme) -> void:
 	card.shadow_offset = Vector2(0, 3)
 	theme.set_type_variation("CardPanel", "PanelContainer")
 	theme.set_stylebox("panel", "CardPanel", card)
+	theme.set_type_variation("ToastPanel", "PanelContainer")
+	theme.set_stylebox("panel", "ToastPanel", _box(INK, RADIUS, 20, 12))
 	theme.set_type_variation("PillPanel", "PanelContainer")
 	theme.set_stylebox("panel", "PillPanel", _box(CREAM, RADIUS, 14, 8))
+	theme.set_type_variation("NavPanel", "PanelContainer")
+	theme.set_stylebox("panel", "NavPanel", _box(CREAM, TILE_RADIUS, 8, 6))
 	theme.set_type_variation("InsetPanel", "PanelContainer")
 	theme.set_stylebox("panel", "InsetPanel", _box(SAND, RADIUS, 18, 16))
 	theme.set_type_variation("SegmentTrack", "PanelContainer")
 	theme.set_stylebox("panel", "SegmentTrack", _box(SAND_DARK, RADIUS, 6, 6))
-	theme.set_type_variation("MintCard", "PanelContainer")
-	theme.set_stylebox("panel", "MintCard", _box(MINT.lightened(0.5), RADIUS, 18, 16))
+	theme.set_type_variation("LavenderCard", "PanelContainer")
+	theme.set_stylebox("panel", "LavenderCard", _box(LAVENDER.lightened(0.5), RADIUS, 18, 16))
 
 
 static func _style_progress(theme: Theme) -> void:
 	theme.set_stylebox("background", "ProgressBar", _box(SAND_DARK, 8, 0, 0))
-	theme.set_stylebox("fill", "ProgressBar", _box(CORAL, 8, 0, 0))
+	theme.set_stylebox("fill", "ProgressBar", _box(SUN, 8, 0, 0))
 
 
 static func _style_slider(theme: Theme) -> void:
 	theme.set_stylebox("slider", "HSlider", _box(SAND_DARK, 6, 0, 5))
-	theme.set_stylebox("grabber_area", "HSlider", _box(CORAL, 6, 0, 5))
-	theme.set_stylebox("grabber_area_highlight", "HSlider", _box(CORAL, 6, 0, 5))
-	var grabber := _circle_texture(44, CORAL)
+	theme.set_stylebox("grabber_area", "HSlider", _box(SUN, 6, 0, 5))
+	theme.set_stylebox("grabber_area_highlight", "HSlider", _box(SUN, 6, 0, 5))
+	var grabber := _circle_texture(44, SUN)
 	for name in ["grabber", "grabber_highlight", "grabber_disabled"]:
 		theme.set_icon(name, "HSlider", grabber)
 
@@ -210,10 +234,10 @@ static func _style_text_edit(theme: Theme) -> void:
 	var normal := _box(SAND, RADIUS / 2, 16, 12)
 	var focus := _box(SAND, RADIUS / 2, 16, 12)
 	focus.set_border_width_all(3)
-	focus.border_color = MINT
+	focus.border_color = LAVENDER
 	theme.set_stylebox("normal", "TextEdit", normal)
 	theme.set_stylebox("focus", "TextEdit", focus)
 	theme.set_color("font_color", "TextEdit", INK)
 	theme.set_color("font_placeholder_color", "TextEdit", Color(INK, 0.5))
 	theme.set_color("caret_color", "TextEdit", INK)
-	theme.set_color("selection_color", "TextEdit", Color(MINT, 0.5))
+	theme.set_color("selection_color", "TextEdit", Color(LAVENDER, 0.5))

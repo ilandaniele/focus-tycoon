@@ -159,3 +159,17 @@ func test_state_loaded_reconciles_session_that_ended_while_closed() -> void:
 	FocusService.tick_now()
 	assert_eq(GameState.focus_sessions.size(), 1)
 	assert_eq(Economy.balance("coins"), 80)
+
+
+func test_leaving_the_app_schedules_every_phase_and_returning_clears_them() -> void:
+	var original: NotificationBackend = Platform._notifications
+	var recorder := RecordingNotificationBackend.new()
+	Platform._notifications = recorder
+	FocusService.start(25, "study", 2, 5)
+	clock.advance(60)
+	FocusService.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_eq(recorder.scheduled.values(), [1440, 1740, 3240])
+	assert_false(recorder.titles.any(func(title: String) -> bool: return title.begins_with("focus.")), "every title needs a translation")
+	FocusService.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_true(recorder.scheduled.is_empty())
+	Platform._notifications = original

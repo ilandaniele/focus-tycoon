@@ -3,12 +3,18 @@ plugins {
     id 'org.jetbrains.kotlin.android' version '2.1.21'
 }
 
+def fontResources = layout.buildDirectory.dir('generated/font-res')
+
 android {
     namespace 'com.focustycoon.appblocker'
     compileSdk 36
 
     defaultConfig {
         minSdk 24
+    }
+
+    sourceSets {
+        main.res.srcDir fontResources
     }
 
     compileOptions {
@@ -24,6 +30,14 @@ android {
 dependencies {
     compileOnly 'org.godotengine:godot:4.7.2.stable'
 }
+
+tasks.register('copyGameFont', Copy) {
+    from '../../../assets/fonts/Nunito.ttf'
+    rename { 'nunito.ttf' }
+    into fontResources.map { it.dir('font') }
+}
+
+tasks.named('preBuild') { dependsOn 'copyGameFont' }
 
 tasks.register('copyAars', Copy) {
     dependsOn 'assembleDebug', 'assembleRelease'

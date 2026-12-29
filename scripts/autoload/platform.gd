@@ -1,5 +1,7 @@
 extends Node
 
+const ANDROID_RUNTIME := "AndroidRuntime"
+
 var store: StoreService = MockStore.new()
 var app_blocker: AppBlockerBackend = AppBlockerBackend.new()
 var _notifications: NotificationBackend = NullNotificationBackend.new()
@@ -27,6 +29,15 @@ func haptic(ms: int) -> void:
 	Input.vibrate_handheld(ms)
 
 
+func keep_screen_on(enabled: bool) -> void:
+	DisplayServer.screen_set_keep_on(enabled)
+
+
+func move_to_background() -> void:
+	if Engine.has_singleton(ANDROID_RUNTIME):
+		Engine.get_singleton(ANDROID_RUNTIME).getActivity().moveTaskToBack(true)
+
+
 func schedule_notification(id: String, in_s: int, title: String, body: String, repeat_s: int = 0) -> void:
 	_notifications.schedule(id, in_s, title, body, repeat_s)
 
@@ -40,7 +51,9 @@ func request_notification_permission() -> void:
 
 
 func sync_app_block(windows: Array) -> void:
+	app_blocker.set_mode(GameState.settings["app_block_mode"])
 	app_blocker.set_daily_limit(int(GameState.settings["app_limit_min"]), AppBlockTexts.shield())
+	app_blocker.set_reminder(int(GameState.settings["app_reminder_min"]), AppBlockTexts.shield())
 	if app_block_ready() and not windows.is_empty():
 		app_blocker.start_blocking(windows, AppBlockTexts.shield())
 	else:

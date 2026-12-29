@@ -3,7 +3,11 @@ extends AppBlockerBackend
 
 var daily_limit: int = -1
 var limit_texts: Dictionary = {}
+var reminder: int = -1
+var reminder_texts: Dictionary = {}
 var windows: Array = []
+var mode: String = ""
+var focus_texts: Dictionary = {}
 
 
 func is_supported() -> bool:
@@ -18,8 +22,13 @@ func selected_count() -> int:
 	return 2
 
 
-func start_blocking(new_windows: Array, _texts: Dictionary) -> void:
+func set_mode(new_mode: String) -> void:
+	mode = new_mode
+
+
+func start_blocking(new_windows: Array, texts: Dictionary) -> void:
 	windows = new_windows
+	focus_texts = texts
 
 
 func stop_blocking() -> void:
@@ -29,6 +38,11 @@ func stop_blocking() -> void:
 func set_daily_limit(minutes: int, texts: Dictionary) -> void:
 	daily_limit = minutes
 	limit_texts = texts
+
+
+func set_reminder(minutes: int, texts: Dictionary) -> void:
+	reminder = minutes
+	reminder_texts = texts
 
 
 func used_minutes_today() -> int:

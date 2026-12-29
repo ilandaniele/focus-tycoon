@@ -1,64 +1,50 @@
 package com.focustycoon.appblocker
 
 import android.app.Activity
-import android.app.AlertDialog
-import android.view.WindowManager
 import android.content.Context
+import android.widget.ListView
 import org.json.JSONObject
 
 object Dialogs {
     fun pickApps(activity: Activity, store: BlockerStore, texts: JSONObject, onDone: (Int) -> Unit) {
-        val apps = InstalledApps.launchable(activity)
         val selected = store.blockedPackages.toMutableSet()
-        val checked = apps.map { it.packageName in selected }.toBooleanArray()
-        AlertDialog.Builder(activity, THEME)
-            .setTitle(texts.optString("title"))
-            .setMultiChoiceItems(apps.map { it.label }.toTypedArray(), checked) { _, index, isChecked ->
-                if (isChecked) selected.add(apps[index].packageName) else selected.remove(apps[index].packageName)
+        val apps = InstalledApps.launchable(activity).sortedByDescending { it.packageName in selected }
+        CardDialog(activity, texts.optString("title"))
+            .list(AppRowAdapter(apps.map { it to it.label }, checkable = true)) {
+                choiceMode = ListView.CHOICE_MODE_MULTIPLE
+                apps.forEachIndexed { index, app -> setItemChecked(index, app.packageName in selected) }
+                setOnItemClickListener { _, _, index, _ ->
+                    val app = apps[index].packageName
+                    if (isItemChecked(index)) selected.add(app) else selected.remove(app)
+                }
             }
-            .setPositiveButton(texts.optString("done")) { _, _ ->
+            .button(texts.optString("done"), GameStyle.CORAL) {
                 store.blockedPackages = selected
                 onDone(selected.size)
             }
-            .setNegativeButton(texts.optString("cancel"), null)
-            .showCapped(activity)
+            .button(texts.optString("cancel"), GameStyle.SAND)
+            .show()
     }
 
     fun usageReport(activity: Activity, texts: JSONObject) {
-        val lines = todayUsage(activity).map { (label, minutes) -> texts.optString("line", "%s: %d").format(label, minutes) }
-        val builder = AlertDialog.Builder(activity, THEME)
-            .setTitle(texts.optString("title"))
-            .setPositiveButton(texts.optString("close"), null)
-        if (lines.isEmpty()) builder.setMessage(texts.optString("empty")) else builder.setItems(lines.toTypedArray(), null)
-        builder.showCapped(activity)
+        val rows = todayUsage(activity).map { (app, minutes) -> app to texts.optString("line", "%s: %d").format(app.label, minutes) }
+        val dialog = CardDialog(activity, texts.optString("title"))
+        if (rows.isEmpty()) dialog.message(texts.optString("empty")) else dialog.list(AppRowAdapter(rows, checkable = false))
+        dialog.button(texts.optString("close"), GameStyle.CORAL).show()
     }
 
-    private fun AlertDialog.Builder.showCapped(activity: Activity) {
-        val window = show().window ?: return
-        val metrics = activity.resources.displayMetrics
-        val width = (metrics.widthPixels * WIDTH_SHARE).toInt()
-        val maxHeight = (metrics.heightPixels * HEIGHT_SHARE).toInt()
-        window.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT)
-        window.decorView.post {
-            if (window.decorView.height > maxHeight) window.setLayout(width, maxHeight)
-        }
-    }
-
-    private fun todayUsage(context: Context): List<Pair<String, Long>> {
+    private fun todayUsage(context: Context): List<Pair<InstalledApp, Long>> {
         if (!Permissions.hasUsageAccess(context)) return emptyList()
         val tracker = UsageTracker(context).apply { update(System.currentTimeMillis()) }
-        val labels = InstalledApps.launchable(context).associate { it.packageName to it.label }
+        val apps = InstalledApps.launchable(context).associateBy { it.packageName }
         return tracker.usedMsByPackage()
             .mapNotNull { (pkg, usedMs) ->
                 val minutes = usedMs / 60000
-                labels[pkg]?.takeIf { minutes >= 1 }?.let { it to minutes }
+                apps[pkg]?.takeIf { minutes >= 1 }?.let { it to minutes }
             }
             .sortedByDescending { it.second }
             .take(MAX_LINES)
     }
 
     private const val MAX_LINES = 15
-    private const val WIDTH_SHARE = 0.9
-    private const val HEIGHT_SHARE = 0.8
-    private val THEME = android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
 }

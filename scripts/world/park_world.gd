@@ -72,9 +72,13 @@ func begin_shape(uid: String) -> void:
 func placement_hint() -> String:
 	if _placement.mode == PlacementController.Mode.ADOPT:
 		return UIKit.t("build.adopt_hint")
-	if _placement.mode != PlacementController.Mode.SHAPE:
+	if not is_shaping():
 		return ""
 	return UIKit.fmt("build.shape_hint", [int(ParkService.cell_cost_of(_placement.uid).get("coins", 0))])
+
+
+func is_shaping() -> bool:
+	return _placement.mode == PlacementController.Mode.SHAPE
 
 
 func can_mirror_placement() -> bool:
@@ -90,12 +94,7 @@ func placement_cancel_key() -> String:
 
 
 func placement_confirm_key() -> String:
-	match _placement.mode:
-		PlacementController.Mode.SHAPE:
-			return "build.done"
-		PlacementController.Mode.ADOPT:
-			return "build.adopt"
-	return "build.confirm"
+	return "build.adopt" if _placement.mode == PlacementController.Mode.ADOPT else "build.confirm"
 
 
 func begin_adopt_target(species_id: String) -> void:
@@ -105,9 +104,6 @@ func begin_adopt_target(species_id: String) -> void:
 
 
 func confirm_placement() -> Dictionary:
-	if _placement.mode == PlacementController.Mode.SHAPE:
-		_placement.cancel()
-		return {"ok": true, "error": ""}
 	if _placement.mode == PlacementController.Mode.ADOPT and not _placement.adopt_targets.is_empty():
 		return _adopt_into(_placement.adopt_targets[0])
 	if not _placement.is_placing():
@@ -379,6 +375,9 @@ func _tap_adopt_target(cell: Vector2i) -> void:
 
 func _tap_shape(cell: Vector2i) -> void:
 	var uid := _placement.uid
+	if not GameState.park.touches_shape(uid, cell):
+		cancel_placement()
+		return
 	var owned := GameState.park.object_at(cell) == uid
 	var result := ParkService.remove_enclosure_cell(uid, cell) if owned else ParkService.add_enclosure_cell(uid, cell)
 	if result["ok"]:

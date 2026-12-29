@@ -2,12 +2,8 @@ import Foundation
 import UIKit
 import SwiftUI
 import FamilyControls
-import DeviceActivity
 
 @objc public class AppBlockerBridge: NSObject {
-    private static let minimumInterval: TimeInterval = 15 * 60
-    private static let maxSchedules = 20
-
     @objc public static func isSupported() -> Bool {
         if #available(iOS 16.0, *) { return true }
         return false
@@ -49,32 +45,32 @@ import DeviceActivity
         present(controller!)
     }
 
+    @objc public static func setMode(_ mode: String) {
+        guard #available(iOS 16.0, *) else { return }
+        AppBlockerShared.mode = BlockMode(rawValue: mode) ?? .interrupt
+        AppBlockerShared.refreshShield()
+    }
+
     @objc public static func startBlocking(_ windowsJson: String, textsJson: String) {
         guard #available(iOS 16.0, *) else { return }
         AppBlockerShared.texts = decode(textsJson)
-        let now = Date()
-        let windows = decodeWindows(windowsJson)
-        let center = DeviceActivityCenter()
-        center.stopMonitoring()
-        AppBlockerShared.clearShield()
-        for (index, window) in windows.prefix(maxSchedules).enumerated() {
-            let isCurrent = window.start <= now && now < window.end
-            if isCurrent { AppBlockerShared.applyShield() }
-            if !isCurrent && window.end.timeIntervalSince(window.start) < minimumInterval { continue }
-            let start = min(window.start, window.end.addingTimeInterval(-minimumInterval))
-            let schedule = DeviceActivitySchedule(intervalStart: components(start), intervalEnd: components(window.end), repeats: false)
-            do {
-                try center.startMonitoring(DeviceActivityName("focus_\(index)"), during: schedule)
-            } catch {
-                NSLog("AppBlocker: could not schedule window \(index): \(error)")
-            }
-        }
+        AppBlockerShared.windows = decodeWindows(windowsJson)
+        BlockSchedules.startFocus()
+        AppBlockerShared.refreshShield()
     }
 
     @objc public static func stopBlocking() {
         guard #available(iOS 16.0, *) else { return }
-        DeviceActivityCenter().stopMonitoring()
-        AppBlockerShared.clearShield()
+        AppBlockerShared.windows = []
+        BlockSchedules.stopFocus()
+        AppBlockerShared.refreshShield()
+    }
+
+    @objc public static func setDailyLimit(_ minutes: Int, textsJson: String) {
+        guard #available(iOS 16.0, *) else { return }
+        AppBlockerShared.texts = decode(textsJson)
+        BlockSchedules.setDailyLimit(minutes)
+        AppBlockerShared.refreshShield()
     }
 
     @objc public static func showUsageReport(_ textsJson: String) {
@@ -99,13 +95,10 @@ import DeviceActivity
         return (try? JSONSerialization.jsonObject(with: data)) as? [String: String] ?? [:]
     }
 
-    private static func decodeWindows(_ json: String) -> [(start: Date, end: Date)] {
+    private static func decodeWindows(_ json: String) -> [FocusWindow] {
         guard let data = json.data(using: .utf8),
               let pairs = (try? JSONSerialization.jsonObject(with: data)) as? [[Double]] else { return [] }
-        return pairs.filter { $0.count == 2 }.map { (Date(timeIntervalSince1970: $0[0]), Date(timeIntervalSince1970: $0[1])) }
-    }
-
-    private static func components(_ date: Date) -> DateComponents {
-        Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        return pairs.filter { $0.count == 2 }
+            .map { FocusWindow(start: Date(timeIntervalSince1970: $0[0]), end: Date(timeIntervalSince1970: $0[1])) }
     }
 }

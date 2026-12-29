@@ -17,9 +17,7 @@ static func open(parent: Control, world: Variant, uid: String) -> ObjectSheet:
 
 func _ready() -> void:
 	theme_type_variation = "CardPanel"
-	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 24)
-	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_bottom = -170.0
+	SideMargins.pin_to_bottom(self, 170.0)
 	var entry: Dictionary = GameState.park.objects.get(_uid, {})
 	var item_id: String = entry.get("item_id", "")
 	var column := UIKit.vbox(10)

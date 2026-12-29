@@ -2,6 +2,7 @@ class_name ScreenBase
 extends Control
 
 signal close_requested
+signal open_requested(screen_name: String)
 
 var _bg: ColorRect
 var _root: VBoxContainer
@@ -14,11 +15,10 @@ func _ready() -> void:
 	_bg.color = ThemeFactory.SAND
 	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_bg)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var area := SafeArea.current(get_viewport())
-	for side in ["left", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24 + int(area[side]))
+	var margin := SideMargins.new(_max_width(), 24 + area["left"], 24 + area["right"])
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_bottom", 24 + int(area["bottom"]))
 	margin.add_theme_constant_override("margin_top", 48 + int(area["top"]))
 	add_child(margin)
 	_root = UIKit.vbox(16)
@@ -27,8 +27,16 @@ func _ready() -> void:
 	_rebuild()
 
 
+func go_back() -> void:
+	_request_close()
+
+
 func set_tint(color: Color) -> void:
 	_bg.color = color
+
+
+func _max_width() -> float:
+	return SideMargins.PHONE_WIDTH
 
 
 func _build(_container: VBoxContainer) -> void:

@@ -39,7 +39,7 @@ Ta progression reste sur ton appareil. Pas de publicité, pas de traceurs et pas
 
 **Achats facultatifs**
 Tout le jeu est jouable gratuitement. Tous les achats sont facultatifs et aucun ne vend de ressources ni n'accélère la progression :
-- Premium (achat unique) : sons en plus, stats détaillées, décorations exclusives, photos du parc et noms pour tes animaux.
+- Premium (achat unique) : sons en plus, stats détaillées, décorations exclusives et noms pour tes animaux.
 - Focus Pro : un plan de 30 jours, un mode examen ou projet et un bilan hebdomadaire de tes meilleures heures, calculé sur ton téléphone.
 - Packs de décoration : purement cosmétiques.
 

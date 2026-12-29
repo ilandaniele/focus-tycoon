@@ -3,6 +3,13 @@ extends ScreenBase
 
 var _minutes: Dictionary = {}
 var _running: bool = false
+var _run: MeditationRun
+
+
+func start_saved() -> void:
+	var id: String = GameState.settings["meditation_id"]
+	_minutes[id] = int(GameState.settings["meditation_minutes"])
+	_start(id)
 
 
 func _build(_container: VBoxContainer) -> void:
@@ -11,15 +18,9 @@ func _build(_container: VBoxContainer) -> void:
 		return
 	var column := _add_scroll_body()
 	column.add_child(UIKit.label(UIKit.t("med.disclaimer"), "MutedLabel", true))
-	_add_ambient_card(column)
+	column.add_child(AmbientPicker.new(GameState.settings.get("meditation_ambient_id", "none"), _set_ambient))
 	for id: String in Config.meditations:
 		_add_exercise_card(column, Config.meditations[id])
-
-
-func _add_ambient_card(parent: Node) -> void:
-	var card := UIKit.card(parent)
-	card.add_child(UIKit.section_title(UIKit.t("focus.ambient")))
-	card.add_child(AmbientChips.create(GameState.settings.get("meditation_ambient_id", "none"), _set_ambient))
 
 
 func _set_ambient(id: String) -> void:
@@ -52,8 +53,17 @@ func _start(id: String) -> void:
 	if not result.get("ok", true):
 		UIKit.toast_error(self, result.get("error", "session_active"))
 		return
+	GameState.set_setting("meditation_id", id)
+	GameState.set_setting("meditation_minutes", _minutes[id])
 	_running = true
 	_rebuild()
-	var run := MeditationRun.new(id, _minutes[id])
-	run.finished.connect(_request_close)
-	_root.add_child(run)
+	_run = MeditationRun.new(id, _minutes[id])
+	_run.finished.connect(_request_close)
+	_root.add_child(_run)
+
+
+func _request_close() -> void:
+	if is_instance_valid(_run) and not _run.is_done:
+		_run.confirm_end()
+	else:
+		super()

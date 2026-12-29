@@ -43,9 +43,15 @@ func _ready() -> void:
 	_end = UIKit.button(UIKit.t("focus.end_now"), _confirm_end)
 	for button: Button in [_pause, _skip, _end]:
 		add_child(button)
+	if not GameState.settings.get("battery_saver", false):
+		Platform.keep_screen_on(true)
 	FocusService.ticked.connect(_on_ticked)
 	FocusService.phase_changed.connect(_refresh)
 	_refresh()
+
+
+func _exit_tree() -> void:
+	Platform.keep_screen_on(false)
 
 
 func _refresh(_state: int = 0) -> void:
@@ -60,10 +66,10 @@ func _refresh(_state: int = 0) -> void:
 	_pause.text = UIKit.t("focus.resume" if paused else "focus.pause")
 	_pause.visible = not in_break
 	_skip.visible = in_break
-	_ring.color = ThemeFactory.MINT if in_break else ThemeFactory.CORAL
+	_ring.color = ThemeFactory.LAVENDER if in_break else ThemeFactory.SUN
 	_prize.visible = not in_break
 	_prize.text = _prize_text(plan)
-	tint_requested.emit(ThemeFactory.MINT.lightened(0.6) if in_break else ThemeFactory.SAND)
+	tint_requested.emit(ThemeFactory.LAVENDER.lightened(0.6) if in_break else ThemeFactory.SAND)
 	_on_ticked(FocusService.remaining_s())
 
 
@@ -97,7 +103,4 @@ func _toggle_pause() -> void:
 
 
 func _confirm_end() -> void:
-	var dialog := ModalDialog.open(self, UIKit.t("focus.end_title"))
-	dialog.body.add_child(UIKit.label(UIKit.t("focus.end_body"), "", true))
-	dialog.add_button(UIKit.t("focus.end_confirm"), true, FocusService.interrupt)
-	dialog.add_button(UIKit.t("focus.keep_going"), false)
+	EndSessionDialog.open(self, FocusService.interrupt)

@@ -13,7 +13,7 @@ var amount: float = 0.0:
 func _draw() -> void:
 	var max_radius := minf(size.x, size.y) / 2.0
 	var center := size / 2.0
-	var color := ThemeFactory.MINT
+	var color := ThemeFactory.LAVENDER
 	draw_circle(center, max_radius, Color(ThemeFactory.SAND_DARK, 0.6))
 	if UIKit.reduce_motion():
 		draw_circle(center, max_radius * 0.8, Color(color, lerpf(MIN_ALPHA, 1.0, amount)))

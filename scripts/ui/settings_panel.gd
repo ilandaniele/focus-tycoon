@@ -12,6 +12,7 @@ const REMINDER_ID := "daily_reminder"
 const DAY_S := 86400
 
 var _hour_label: Label
+var _hour_stepper: HBoxContainer
 var _player_id_label: Label
 
 
@@ -57,14 +58,15 @@ func _build_comfort() -> void:
 func _build_reminders() -> void:
 	var card := UIKit.card(self)
 	card.add_child(UIKit.switch_row(UIKit.t("profile.reminders"), _setting("reminders_enabled", false), _set_reminders_enabled))
-	var stepper := UIKit.hbox(12)
-	stepper.add_child(UIKit.button("-", _step_hour.bind(-1)))
+	_hour_stepper = UIKit.hbox(12)
+	_hour_stepper.add_child(UIKit.button("-", _step_hour.bind(-1)))
 	_hour_label = UIKit.label("", "HeaderLabel")
 	_hour_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hour_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stepper.add_child(_hour_label)
-	stepper.add_child(UIKit.button("+", _step_hour.bind(1)))
-	card.add_child(stepper)
+	_hour_stepper.add_child(_hour_label)
+	_hour_stepper.add_child(UIKit.button("+", _step_hour.bind(1)))
+	_hour_stepper.visible = _setting("reminders_enabled", false)
+	card.add_child(_hour_stepper)
 	if not OS.has_feature("mobile"):
 		card.add_child(UIKit.label(UIKit.t("profile.reminders_desktop"), "MutedLabel", true))
 	_refresh_hour()
@@ -85,7 +87,7 @@ func _build_server_data() -> void:
 	card.add_child(_player_id_label)
 	card.add_child(UIKit.button(UIKit.t("profile.copy_player_id"), _copy_player_id))
 	card.add_child(UIKit.button(UIKit.t("profile.privacy"), OS.shell_open.bind(UIKit.t("profile.privacy_url"))))
-	card.add_child(UIKit.secondary_button(UIKit.t("profile.delete_server_data"), _confirm_delete_server_data))
+	card.add_child(UIKit.button(UIKit.t("profile.delete_server_data"), _confirm_delete_server_data))
 	_refresh_player_id()
 
 
@@ -122,6 +124,7 @@ func _set_setting(value: Variant, key: String) -> void:
 
 func _set_reminders_enabled(enabled: bool) -> void:
 	GameState.set_setting("reminders_enabled", enabled)
+	_hour_stepper.visible = enabled
 	_apply_reminder()
 
 

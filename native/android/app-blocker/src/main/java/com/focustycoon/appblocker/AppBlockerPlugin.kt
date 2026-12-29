@@ -37,6 +37,11 @@ class AppBlockerPlugin(godot: Godot) : GodotPlugin(godot) {
     }
 
     @UsedByGodot
+    fun setMode(mode: String) {
+        store.mode = mode
+    }
+
+    @UsedByGodot
     fun startBlocking(windowsJson: String, textsJson: String) {
         val context = activity?.applicationContext ?: return
         store.windows = BlockerStore.parseWindows(windowsJson)
@@ -55,6 +60,14 @@ class AppBlockerPlugin(godot: Godot) : GodotPlugin(godot) {
     fun setDailyLimit(minutes: Int, textsJson: String) {
         val context = activity?.applicationContext ?: return
         store.dailyLimitMinutes = minutes
+        store.texts = JSONObject(textsJson)
+        BlockerService.sync(context)
+    }
+
+    @UsedByGodot
+    fun setReminder(minutes: Int, textsJson: String) {
+        val context = activity?.applicationContext ?: return
+        store.reminderMinutes = minutes
         store.texts = JSONObject(textsJson)
         BlockerService.sync(context)
     }

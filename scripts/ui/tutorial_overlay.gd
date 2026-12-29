@@ -11,10 +11,12 @@ const STEPS: Array[Dictionary] = [
 ]
 const STEP_ITEMS: Dictionary = {3: "tree_oak", 4: "enclosure_meadow"}
 const TRIAL_MINUTES := 15
+const GUIDED_SCREENS: Array[String] = ["", "build"]
 
 var _hud: Hud
 var _step: int = 0
 var _card: PanelContainer
+var _open_screen: String = ""
 
 
 func _ready() -> void:
@@ -37,7 +39,22 @@ func start_if_needed() -> void:
 		return
 	_step = clampi(int(GameState.progress.get("tutorial_step", 0)), 0, STEPS.size() - 1)
 	visible = true
+	_hud.launcher.set_hidden("tutorial", true)
 	_render()
+
+
+func show_over(screen_name: String) -> void:
+	_open_screen = screen_name
+	if _card != null:
+		_card.visible = _is_guided_screen()
+
+
+func is_card_visible() -> bool:
+	return _card != null and _card.is_visible_in_tree()
+
+
+func _is_guided_screen() -> bool:
+	return _open_screen in GUIDED_SCREENS
 
 
 func _process(_delta: float) -> void:
@@ -51,7 +68,7 @@ func _draw() -> void:
 	var rect := target.get_global_rect().grow(8.0)
 	rect.position -= global_position
 	var pulse := 0.55 + 0.45 * sin(Time.get_ticks_msec() / 250.0)
-	draw_rect(rect, Color(ThemeFactory.CORAL, pulse), false, 6.0)
+	draw_rect(rect, Color(ThemeFactory.SUN, pulse), false, 6.0)
 
 
 func _highlight_target() -> Control:
@@ -69,10 +86,9 @@ func _render() -> void:
 		_card.queue_free()
 	_card = PanelContainer.new()
 	_card.theme_type_variation = "CardPanel"
-	_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 24)
-	_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_card.offset_bottom = -200.0
+	_card.visible = _is_guided_screen()
 	add_child(_card)
+	SideMargins.pin_to_bottom(_card, 200.0)
 	var body := UIKit.vbox(10)
 	_card.add_child(body)
 	body.add_child(UIKit.label(UIKit.fmt("tut.step", [_step + 1, STEPS.size()]), "MutedLabel"))
@@ -117,6 +133,7 @@ func _finish() -> void:
 	GameState.progress["tutorial_done"] = true
 	GameState.mark_dirty()
 	visible = false
+	_hud.launcher.set_hidden("tutorial", false)
 	set_process(false)
 
 

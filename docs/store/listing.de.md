@@ -39,7 +39,7 @@ Dein Fortschritt bleibt auf deinem Gerät. Keine Werbung, keine Tracker und kein
 
 **Optionale Käufe**
 Das ganze Spiel ist kostenlos spielbar. Alle Käufe sind optional, und keiner verkauft Ressourcen oder beschleunigt den Fortschritt:
-- Premium (Einmalkauf): zusätzliche Klänge, erweiterte Statistiken, exklusive Deko, Parkfotos und Namen für deine Tiere.
+- Premium (Einmalkauf): zusätzliche Klänge, erweiterte Statistiken, exklusive Deko und Namen für deine Tiere.
 - Focus Pro: ein 30-Tage-Plan, Prüfungs- oder Projektmodus und ein Wochenbericht deiner besten Stunden, berechnet auf deinem Handy.
 - Deko-Pakete: rein kosmetisch.
 

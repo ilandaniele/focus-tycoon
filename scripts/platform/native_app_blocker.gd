@@ -37,6 +37,11 @@ func pick_apps(texts: Dictionary) -> void:
 	_native.pickApps(JSON.stringify(texts))
 
 
+func set_mode(mode: String) -> void:
+	if is_supported():
+		_native.setMode(mode)
+
+
 func start_blocking(windows: Array, texts: Dictionary) -> void:
 	_native.startBlocking(JSON.stringify(windows), JSON.stringify(texts))
 
@@ -48,6 +53,11 @@ func stop_blocking() -> void:
 func set_daily_limit(minutes: int, texts: Dictionary) -> void:
 	if is_supported():
 		_native.setDailyLimit(minutes, JSON.stringify(texts))
+
+
+func set_reminder(minutes: int, texts: Dictionary) -> void:
+	if is_supported():
+		_native.setReminder(minutes, JSON.stringify(texts))
 
 
 func used_minutes_today() -> int:

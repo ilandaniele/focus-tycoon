@@ -31,6 +31,23 @@ func test_toasts_band_moves_up_by_bottom_safe_area() -> void:
 	assert_eq(inset.size, resting.size)
 
 
+func test_the_same_message_is_not_stacked_twice() -> void:
+	_toasts.push("No")
+	_toasts.push("No")
+	assert_eq(_toasts.get_child_count(), 1)
+	_toasts.push("Yes")
+	assert_eq(_toasts.get_child_count(), 2)
+
+
+func test_a_short_message_stays_small_and_moves_to_the_corner_on_wide_screens() -> void:
+	_toasts.push("No")
+	var panel: Control = _toasts.get_child(0)
+	assert_eq(panel.size_flags_horizontal, Control.SIZE_SHRINK_CENTER)
+	assert_true(panel.get_combined_minimum_size().x < HOST_SIZE.x / 2.0)
+	_host.size = Vector2(2000, 1200)
+	assert_eq(panel.size_flags_horizontal, Control.SIZE_SHRINK_END)
+
+
 func _assert_inside_host(rect: Rect2) -> void:
 	assert_true(rect.position.y >= 0.0 and rect.end.y <= HOST_SIZE.y, "toast band off screen: %s" % rect)
 	assert_true(rect.size.y > 0.0, "toast band collapsed: %s" % rect)

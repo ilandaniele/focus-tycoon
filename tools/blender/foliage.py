@@ -17,6 +17,8 @@ TUBE_STEPS = 10
 CORE_SIZE = 0.8
 CORE_SHADE = 0.72
 LEAFLETS = 13
+CLUMP_SIZE = 0.46
+GOLDEN_ANGLE = math.pi * (3.0 - math.sqrt(5.0))
 
 
 def build(part: dict) -> bpy.types.Object:
@@ -30,10 +32,10 @@ def handles(part: dict) -> bool:
 
 
 def _crown(part: dict, rng: random.Random) -> bpy.types.Object:
-    """{"crown": [[x, y, z, rx, ry, rz], ...], "leaf": size, "density": leaves per unit area, "colors": [...]}"""
+    """{"crown": [[x, y, z, rx, ry, rz], ...], "leaf": size, "density": leaves per unit area, "clumps": per blob, "colors": [...]}"""
     leaf = part.get("leaf", 0.09)
-    mesh = _Mesh()
-    for index, blob in enumerate(part["crown"]):
+    mesh = Mesh()
+    for index, blob in enumerate(_clumped(part["crown"], part.get("clumps", 0), rng)):
         middle, radii = blob[:3], blob[3:]
         color = part["colors"][index % len(part["colors"])]
         if part.get("core", True):
@@ -41,7 +43,7 @@ def _crown(part: dict, rng: random.Random) -> bpy.types.Object:
         mean = sum(radii) / 3.0
         count = int(part.get("density", 420) * 4.0 * math.pi * mean * mean)
         for _ in range(count):
-            outward = _direction(rng)
+            outward = direction(rng)
             depth = rng.uniform(0.8, 1.04)
             spot = [middle[i] + outward[i] * radii[i] * depth for i in range(3)]
             light = 0.8 + 0.2 * outward[1] + (depth - 0.92) + rng.uniform(-0.08, 0.1)
@@ -49,9 +51,26 @@ def _crown(part: dict, rng: random.Random) -> bpy.types.Object:
     return mesh.body(LEAF_GLOW)
 
 
+def _clumped(blobs: list, clumps: int, rng: random.Random) -> list:
+    """Breaks each smooth blob into smaller clumps, like the leaf masses at the end of real branches."""
+    if clumps == 0:
+        return blobs
+    broken = []
+    for blob in blobs:
+        for index in range(clumps):
+            lift = 1.0 - 1.7 * (index + 0.5) / clumps
+            ring = math.sqrt(1.0 - lift * lift)
+            turn = index * GOLDEN_ANGLE + rng.uniform(-0.35, 0.35)
+            out = (math.cos(turn) * ring, lift, math.sin(turn) * ring)
+            size = CLUMP_SIZE * rng.uniform(0.82, 1.22)
+            reach = rng.uniform(0.56, 0.74)
+            broken.append([blob[i] + out[i] * blob[3 + i] * reach for i in range(3)] + [radius * size for radius in blob[3:]])
+    return broken
+
+
 def _palm(part: dict, rng: random.Random) -> bpy.types.Object:
     """{"palm": [x, y, z], "fronds": count, "reach": length, "droop": fall, "color": hex}"""
-    mesh = _Mesh()
+    mesh = Mesh()
     count = part.get("fronds", 11)
     for index in range(count):
         angle = math.tau * index / count + rng.uniform(-0.12, 0.12)
@@ -63,12 +82,14 @@ def _palm(part: dict, rng: random.Random) -> bpy.types.Object:
 
 def _tube(part: dict, _rng: random.Random) -> bpy.types.Object:
     """{"tube": [[x, y, z], ...], "radii": [one per point], "ribs": count, "rib": depth, "color": hex, "dome": true}"""
-    mesh = _Mesh()
+    mesh = Mesh()
     mesh.tube(part["tube"], part["radii"], part.get("ribs", 0), part.get("rib", 0.1), part["color"], part.get("dome", False))
+    if "cut" in part:
+        mesh.cut_ends(part["tube"], part["radii"], part["cut"])
     return mesh.body(0.0)
 
 
-class _Mesh:
+class Mesh:
     def __init__(self) -> None:
         self.points, self.faces, self.normals, self.colors = [], [], [], []
 
@@ -79,12 +100,30 @@ class _Mesh:
         self.colors.extend([colors.linear(color)] * len(points))
         self.faces.extend(tuple(start + i for i in face) for face in faces)
 
+    def shaded(self, points: list, faces: list, normals: list, tones: list) -> None:
+        start = len(self.points)
+        self.add(points, faces, normals, tones[0])
+        self.colors[start:] = [colors.linear(tone) for tone in tones]
+
+    def cut_ends(self, path, radii, color) -> None:
+        """Flat sawn faces with growth rings on both ends of a tube."""
+        ends = ((path[0], path[1], radii[0]), (path[-1], path[-2], radii[-1]))
+        for tip, inside, radius in ends:
+            out = (Vector(tip) - Vector(inside)).normalized()
+            side = out.cross(Vector((0.0, 1.0, 0.0))).normalized()
+            other = out.cross(side)
+            for ring in range(4):
+                edge = radius * (1.0 - 0.24 * ring)
+                middle = Vector(tip) + out * 0.004 * (ring + 1)
+                points = [middle + (side * math.cos(math.tau * i / 24) + other * math.sin(math.tau * i / 24)) * edge for i in range(24)]
+                self.add(points, [tuple(range(24))], [out] * 24, colors.shade(color, 0.86 if ring % 2 else 1.04))
+
     def leaf(self, spot, outward, size, slim, color, rng) -> None:
         normal = Vector(outward)
-        along = Vector(_direction(rng))
+        along = Vector(direction(rng))
         along = along - normal * along.dot(normal) * 0.75 + Vector((0.0, -0.35, 0.0))
         along.normalize()
-        across = along.cross(normal + Vector(_direction(rng)) * 0.5)
+        across = along.cross(normal + Vector(direction(rng)) * 0.5)
         across.normalize()
         base = Vector(spot) - along * size * 0.5
         half = across * size * slim * 0.5
@@ -116,8 +155,7 @@ class _Mesh:
                 tone = colors.shade(color, (1.04 if sign > 0 else 0.88) * (0.86 + 0.2 * t) * rng.uniform(0.95, 1.05))
                 self.quad([here, middle + width, tip, middle - width], normal, tone)
 
-    def ellipsoid(self, middle, radii, color) -> None:
-        rings, sides = 8, 14
+    def ellipsoid(self, middle, radii, color, rings: int = 8, sides: int = 14) -> None:
         points, normals, faces = [], [], []
         for ring in range(rings + 1):
             polar = math.pi * ring / rings
@@ -156,9 +194,7 @@ class _Mesh:
             for step in range(sides):
                 after = (step + 1) % sides
                 faces.append((ring * sides + step, ring * sides + after, (ring + 1) * sides + after, (ring + 1) * sides + step))
-        start = len(self.points)
-        self.add(points, faces, normals, color)
-        self.colors[start:] = [colors.linear(tone) for tone in tones]
+        self.shaded(points, faces, normals, tones)
 
     def body(self, glow: float) -> bpy.types.Object:
         mesh = bpy.data.meshes.new("foliage")
@@ -194,7 +230,7 @@ def _with_dome(spine: list) -> list:
     return spine + cap
 
 
-def _direction(rng: random.Random) -> tuple:
+def direction(rng: random.Random) -> tuple:
     height = rng.uniform(-0.75, 1.0)
     turn = rng.uniform(0.0, math.tau)
     ring = math.sqrt(1.0 - height * height)

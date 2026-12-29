@@ -12,6 +12,8 @@ struct AppPickerView: View {
             FamilyActivityPicker(selection: $selection)
                 .navigationTitle(texts["title"] ?? "")
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbarBackground(Color(GameColors.cream), for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(texts["cancel"] ?? "") { onFinish(nil) }
@@ -21,5 +23,7 @@ struct AppPickerView: View {
                     }
                 }
         }
+        .tint(Color(GameColors.coral))
+        .preferredColorScheme(.light)
     }
 }

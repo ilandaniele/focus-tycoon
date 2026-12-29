@@ -5,7 +5,7 @@ var progress: float = 0.0:
 	set(value):
 		progress = clampf(value, 0.0, 1.0)
 		queue_redraw()
-var color: Color = ThemeFactory.CORAL:
+var color: Color = ThemeFactory.SUN:
 	set(value):
 		color = value
 		queue_redraw()

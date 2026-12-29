@@ -11,7 +11,9 @@ const OBJECT_CANVAS := {
 	Vector2i(4, 4): Vector2i(512, 384),
 }
 const ANIMAL_CANVAS := Vector2i(96, 96)
-const ANIMATION_FRAMES := 8
+const ANIMATION_FRAMES := {"idle": 6, "walk": 12, "walk_away": 12, "eat": 6}
+const BASE_ANIMATIONS: Array[String] = ["idle", "walk"]
+const DETAIL_MEMORY_BYTES := 3 * 1024 * 1024 * 1024
 const FOOT_MARGIN := 20.0
 const DEFAULT_ANIMAL_COLOR := Color("C9A27E")
 
@@ -68,21 +70,28 @@ static func object_pivot(texture: Texture2D, size: Vector2i) -> Vector2:
 static func animal_pivot(frame: Vector2) -> Vector2:
 	return Vector2(frame.x / 2.0, frame.y - FOOT_MARGIN)
 
-static func frame_size(strip: Texture2D) -> Vector2:
-	return Vector2(strip.get_width() / float(ANIMATION_FRAMES), strip.get_height())
+static func frame_size(strip: Texture2D, anim: String) -> Vector2:
+	return Vector2(strip.get_width() / float(ANIMATION_FRAMES[anim]), strip.get_height())
+
+## Phones with little memory get the animation strips at half resolution.
+static func strip_shrink(memory_bytes: int = OS.get_memory_info()["physical"]) -> int:
+	return 2 if memory_bytes > 0 and memory_bytes < DETAIL_MEMORY_BYTES else 1
 
 static func animation(art_key: String, anim: String) -> Texture2D:
 	var key := "%s_%s" % [art_key, anim]
 	if not _cache.has(key):
-		_cache[key] = _load_asset(key)
+		_cache[key] = _load_asset(key, strip_shrink())
 	return _cache[key]
 
-static func _load_asset(key: String) -> Texture2D:
+static func _load_asset(key: String, shrink: int = 1) -> Texture2D:
 	var image := _load_image(key)
 	if image == null:
 		return null
+	var size := image.get_size() / ASSET_SCALE
+	if shrink > 1:
+		image.resize(image.get_width() / shrink, image.get_height() / shrink, Image.INTERPOLATE_BILINEAR)
 	var texture := ImageTexture.create_from_image(image)
-	texture.set_size_override(image.get_size() / ASSET_SCALE)
+	texture.set_size_override(size)
 	return texture
 
 static func _load_image(key: String) -> Image:

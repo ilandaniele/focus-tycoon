@@ -8,6 +8,10 @@ func _ready() -> void:
 	FocusService.started.connect(_rebuild)
 
 
+func start_saved() -> void:
+	_on_start_requested(FocusSetup.saved_plan())
+
+
 func _build(_container: VBoxContainer) -> void:
 	set_tint(ThemeFactory.SAND)
 	_add_header(UIKit.t("hud.focus"))

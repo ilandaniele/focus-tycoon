@@ -27,7 +27,7 @@ func _draw() -> void:
 		var bar_height := plot_height * minutes / peak
 		var left := slot * index
 		var top := LABEL_ROOM + plot_height - bar_height
-		draw_rect(Rect2(left + slot * 0.2, top, slot * 0.6, maxf(bar_height, 4.0)), ThemeFactory.CORAL)
+		draw_rect(Rect2(left + slot * 0.2, top, slot * 0.6, maxf(bar_height, 4.0)), ThemeFactory.SUN)
 		if compact:
 			_draw_compact_label(font, font_size, index, left, slot, entry["day"])
 			continue

@@ -37,7 +37,7 @@ Your progress stays on your device. No ads, no trackers and no email accounts: o
 
 **Optional purchases**
 The whole game is free to play. Every purchase is optional and none of them sells resources or speeds up progress:
-- Premium (one-time): extra sounds, deeper stats, exclusive decorations, park photos and names for your animals.
+- Premium (one-time): extra sounds, deeper stats, exclusive decorations and names for your animals.
 - Focus Pro: a 30-day plan, exam or project mode and a weekly report of your best hours, calculated on your phone.
 - Decor packs: cosmetic only.
 

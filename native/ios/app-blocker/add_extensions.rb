@@ -16,11 +16,12 @@ bundle_id = resolve(info.fetch('CFBundleIdentifier'), app_settings)
 version = resolve(info.fetch('CFBundleShortVersionString'), app_settings)
 build = resolve(info.fetch('CFBundleVersion'), app_settings)
 entitlements = File.join(extensions_root, 'AppBlocker.entitlements')
-shared_source = File.expand_path('../Shared/AppBlockerShared.swift', extensions_root)
+shared_sources = Dir[File.expand_path('../Shared/*.swift', extensions_root)].sort
 
 EXTENSIONS = [
   { name: 'FocusMonitor', dir: 'Monitor', kit: false },
   { name: 'FocusShield', dir: 'Shield', kit: false },
+  { name: 'FocusShieldAction', dir: 'Action', kit: false },
   { name: 'FocusReport', dir: 'Report', kit: true },
 ].freeze
 
@@ -33,14 +34,14 @@ def embed_phase(app, name, spec, path)
 end
 
 group = project.main_group.new_group('AppBlockerExtensions')
-shared_ref = group.new_reference(shared_source)
+shared_refs = shared_sources.map { |path| group.new_reference(path) }
 
 EXTENSIONS.each do |spec|
   dir = File.join(extensions_root, spec[:dir])
   target = project.new_target(:app_extension, spec[:name], :ios, '16.0', nil, :swift)
   target.product_type = 'com.apple.product-type.extensionkit-extension' if spec[:kit]
   sources = Dir[File.join(dir, '*.swift')].map { |path| group.new_reference(path) }
-  target.add_file_references(sources + [shared_ref])
+  target.add_file_references(sources + shared_refs)
   target.build_configurations.each do |config|
     config.build_settings.merge!(
       'PRODUCT_NAME' => '$(TARGET_NAME)',
