@@ -19,7 +19,19 @@ func spend(key: String, cost: Dictionary, reason: String) -> Dictionary:
 	var delta: Dictionary = {}
 	for resource: String in cost:
 		delta[resource] = -int(cost[resource])
-	return _apply(key, delta, reason)
+	var result := _apply(key, delta, reason)
+	refill_tester()
+	return result
+
+
+func refill_tester() -> void:
+	if not Platform.store.is_tester():
+		return
+	var missing: Dictionary = {}
+	for resource: String in Config.economy["tester"]:
+		missing[resource] = maxi(0, int(Config.economy["tester"][resource]) - balance(resource))
+	if missing.values().max() > 0:
+		_apply("tester:%d" % GameState.ledger.applied_count(), missing, "tester")
 
 
 func balance(resource: String) -> int:

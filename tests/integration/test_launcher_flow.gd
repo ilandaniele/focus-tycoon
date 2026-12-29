@@ -73,3 +73,14 @@ func test_the_tutorial_and_open_sheets_hide_the_tiles() -> void:
 	GameState.progress["tutorial_done"] = false
 	_open_main()
 	assert_false(_launcher.visible)
+
+
+func test_meditation_is_locked_while_a_focus_session_runs() -> void:
+	var tile: SessionTile = _launcher._tiles.get_child(1)
+	assert_false(tile._lock.visible)
+	FocusService.start(25, "study")
+	assert_true(tile._lock.visible)
+	_launcher.choose(SessionModes.MEDITATION)
+	assert_true(_launcher._card == null)
+	FocusService.interrupt()
+	assert_false(tile._lock.visible)

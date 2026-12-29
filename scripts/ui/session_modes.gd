@@ -10,6 +10,10 @@ const STYLES := {
 }
 
 
+static func is_locked(mode: String) -> bool:
+	return mode == MEDITATION and FocusService.is_active()
+
+
 static func saved_minutes(mode: String) -> int:
 	return int(GameState.settings["default_minutes" if mode == FOCUS else "meditation_minutes"])
 

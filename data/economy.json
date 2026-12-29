@@ -31,6 +31,8 @@
 	"levels": {
 		"xp_thresholds": [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 5000, 6200, 7600, 9200]
 	},
+	"away_grace_s": 8,
+	"tester": {"coins": 999999, "nature": 999999, "xp": 9200},
 	"refund_ratio": 0.5,
 	"enclosure_growth": {"cost_ratio": 1.0, "max_cells": 100},
 	"growth": {

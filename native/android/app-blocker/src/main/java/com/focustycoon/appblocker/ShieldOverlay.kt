@@ -26,6 +26,8 @@ class ShieldOverlay(private val context: Context, private val onExtend: () -> Un
     private var shownTitle: String? = null
     private var statusLabel: TextView? = null
 
+    val isShown: Boolean get() = root != null
+
     fun show(shield: Shield) {
         if (shownTitle != shield.title) {
             hide()

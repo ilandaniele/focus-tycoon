@@ -14,3 +14,7 @@ func has_entitlement(product_id: String) -> bool:
 
 func accepts_codes() -> bool:
 	return false
+
+
+func redeems_codes() -> bool:
+	return true

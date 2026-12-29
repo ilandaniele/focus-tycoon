@@ -16,6 +16,9 @@ var _circle: BreathingCircle
 var _phase: Label
 var _prompt: Label
 var _countdown: Label
+var _resume: Button
+var _held_ms: int = 0
+var _checked_second: int = -1
 
 
 func _init(exercise_id: String, minutes: int) -> void:
@@ -36,6 +39,9 @@ func _ready() -> void:
 	_prompt = _centered("MutedLabel")
 	_countdown = _centered("HeaderLabel")
 	add_child(UIKit.spacer())
+	_resume = UIKit.primary_button(UIKit.t("focus.resume"), _continue)
+	_resume.visible = false
+	add_child(_resume)
 	add_child(UIKit.button(UIKit.t("med.finish"), confirm_end))
 	var warning_key: String = Config.meditations[_exercise_id].get("warning", "")
 	_warning = UIKit.t(warning_key) if warning_key != "" else ""
@@ -47,9 +53,31 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _left_the_game():
+		return
 	_update()
 	if _elapsed_s() >= _total_s:
 		_complete()
+
+
+func _left_the_game() -> bool:
+	var second := int(_elapsed_s())
+	if MeditationService.is_held() or second == _checked_second:
+		return MeditationService.is_held()
+	_checked_second = second
+	if not MeditationService.check_absence():
+		return false
+	_held_ms = Time.get_ticks_msec() - MeditationService.held_seconds() * 1000
+	_phase.text = UIKit.t("away.paused_title")
+	_prompt.text = UIKit.t("away.paused_reason")
+	_resume.visible = true
+	return true
+
+
+func _continue() -> void:
+	MeditationService.resume()
+	_started_ms += Time.get_ticks_msec() - _held_ms
+	_resume.visible = false
 
 
 func _elapsed_s() -> float:

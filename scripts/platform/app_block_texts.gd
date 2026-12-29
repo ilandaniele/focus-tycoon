@@ -14,6 +14,13 @@ static func shield() -> Dictionary:
 	})
 
 
+static func guard(kind: String) -> Dictionary:
+	return _pick({
+		"running": "away.running_" + kind, "resting": "away.resting", "channel": "away.channel", "alert_channel": "away.alert_channel",
+		"paused": "away.paused_title", "paused_body": "away.paused_body",
+	})
+
+
 static func picker() -> Dictionary:
 	return _pick({"title": "app_block.picker_title", "done": "app_block.picker_done", "cancel": "app_block.picker_cancel"})
 

@@ -1,5 +1,6 @@
 package com.focustycoon.appblocker
 
+import android.app.NotificationManager
 import android.os.Build
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
@@ -23,6 +24,35 @@ class AppBlockerPlugin(godot: Godot) : GodotPlugin(godot) {
     @UsedByGodot
     fun requestPermissions() {
         activity?.let { Permissions.openNextSettings(it) }
+    }
+
+    @UsedByGodot
+    fun hasUsageAccess(): Boolean = activity?.let { Permissions.hasUsageAccess(it) } ?: false
+
+    @UsedByGodot
+    fun requestUsageAccess() {
+        activity?.let { Permissions.openUsageAccess(it) }
+    }
+
+    @UsedByGodot
+    fun watchSession(planJson: String) = saveSession(planJson)
+
+    @UsedByGodot
+    fun stopWatching() = saveSession(null)
+
+    private fun saveSession(planJson: String?) {
+        val context = activity?.applicationContext ?: return
+        store.saveSession(planJson)
+        BlockerService.sync(context)
+    }
+
+    @UsedByGodot
+    fun leftAt(): Long = store.leftAt
+
+    @UsedByGodot
+    fun clearLeft() {
+        store.leftAt = 0L
+        activity?.getSystemService(NotificationManager::class.java)?.cancel(SessionGuard.ALERT_ID)
     }
 
     @UsedByGodot

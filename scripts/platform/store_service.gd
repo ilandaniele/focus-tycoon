@@ -7,6 +7,7 @@ signal prices_updated
 
 const PREMIUM := "premium"
 const FOCUS_PRO := "focus_pro"
+const TESTER := "tester"
 const PRODUCTS: Array[String] = [PREMIUM, "cosmetic_pack_garden", "cosmetic_pack_night", "cosmetic_pack_winter", FOCUS_PRO]
 
 var _prices: Dictionary = {}
@@ -17,7 +18,11 @@ func products() -> Array[String]:
 
 
 func has_entitlement(product_id: String) -> bool:
-	return product_id in _entitlements()
+	return product_id in _entitlements() or is_tester()
+
+
+func is_tester() -> bool:
+	return TESTER in _entitlements()
 
 
 func purchase(_product_id: String) -> Dictionary:
@@ -30,6 +35,10 @@ func restore() -> void:
 
 func accepts_codes() -> bool:
 	return true
+
+
+func redeems_codes() -> bool:
+	return accepts_codes()
 
 
 func store_price(product_id: String) -> String:
@@ -68,7 +77,7 @@ func _set_price(product_id: String, price: String) -> void:
 
 
 func _grant(product_id: String) -> void:
-	if product_id not in PRODUCTS or has_entitlement(product_id):
+	if product_id not in PRODUCTS + [TESTER] or has_entitlement(product_id):
 		return
 	_entitlements().append(product_id)
 	GameState.mark_dirty()

@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"default_minutes": 25, "default_mode": "study", "break_min": 5, "cycles": 1,
 	"pro_plan_start": "", "exam_day": "", "exam_hours": 10,
 	"app_block": false, "app_block_mode": "interrupt", "app_limit_min": 0, "app_reminder_min": 0,
+	"away_pause": true, "away_asked": false, "park_style": "zoo",
 }
 
 var clock: Clock = Clock.new()

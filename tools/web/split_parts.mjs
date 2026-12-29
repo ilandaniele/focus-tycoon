@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const PART_BYTES = 20 * 1024 * 1024;
 const LARGE_FILES = ["index.wasm", "index.pck"];
+const PAGE_SCRIPTS = ["file_parts.js", "session_guard.js"];
 const buildDir = process.argv[2] ?? "build/web";
 
 function split(file) {
@@ -22,4 +23,5 @@ function split(file) {
 }
 
 LARGE_FILES.forEach(split);
-copyFileSync(join(dirname(fileURLToPath(import.meta.url)), "file_parts.js"), join(buildDir, "file_parts.js"));
+const toolsDir = dirname(fileURLToPath(import.meta.url));
+PAGE_SCRIPTS.forEach((script) => copyFileSync(join(toolsDir, script), join(buildDir, script)));

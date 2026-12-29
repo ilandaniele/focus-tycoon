@@ -37,7 +37,18 @@ class BlockerStore(context: Context) {
         get() = prefs.getLong(KEY_EXTENDED, 0L)
         set(value) = prefs.edit().putLong(KEY_EXTENDED, value).apply()
 
-    fun hasWork(now: Long): Boolean =
+    val session: SessionPlan?
+        get() = prefs.getString(KEY_SESSION, null)?.let(::SessionPlan)
+
+    var leftAt: Long
+        get() = prefs.getLong(KEY_LEFT_AT, 0L)
+        set(value) = prefs.edit().putLong(KEY_LEFT_AT, value).apply()
+
+    fun saveSession(json: String?) = prefs.edit().putString(KEY_SESSION, json).apply()
+
+    fun hasSession(now: Long): Boolean = session?.isOver(now) == false
+
+    fun hasBlockingWork(now: Long): Boolean =
         blockedPackages.isNotEmpty() && (dailyLimitMinutes > 0 || reminderMinutes > 0 || windows.any { it.end > now })
 
     companion object {
@@ -49,6 +60,8 @@ class BlockerStore(context: Context) {
         private const val KEY_LIMIT = "daily_limit"
         private const val KEY_REMINDER = "reminder_minutes"
         private const val KEY_EXTENDED = "extended_until"
+        private const val KEY_SESSION = "session"
+        private const val KEY_LEFT_AT = "left_at"
         private const val KEY_TEXTS = "texts"
 
         fun parseWindows(json: String): List<FocusWindow> {

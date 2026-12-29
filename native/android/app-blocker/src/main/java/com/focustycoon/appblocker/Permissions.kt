@@ -25,10 +25,12 @@ object Permissions {
 
     fun hasAll(context: Context): Boolean = hasUsageAccess(context) && hasOverlay(context)
 
+    fun openUsageAccess(activity: Activity) = activity.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+
     fun openNextSettings(activity: Activity) {
         val packageUri = Uri.parse("package:" + activity.packageName)
         val intent = when {
-            !hasUsageAccess(activity) -> Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+            !hasUsageAccess(activity) -> return openUsageAccess(activity)
             !hasOverlay(activity) -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)
             else -> return
         }

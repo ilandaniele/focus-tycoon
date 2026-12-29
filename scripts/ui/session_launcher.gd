@@ -23,6 +23,9 @@ func choose(mode: String) -> void:
 	if mode == SessionModes.FOCUS and FocusService.is_active():
 		open_requested.emit(mode)
 		return
+	if SessionModes.is_locked(mode):
+		UIKit.toast(self, UIKit.t("home.locked_toast"))
+		return
 	close_card()
 	_card = StartCard.new(mode)
 	_card.start_requested.connect(func() -> void: start_requested.emit(mode))

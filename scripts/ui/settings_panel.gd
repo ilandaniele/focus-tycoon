@@ -22,6 +22,8 @@ func _ready() -> void:
 	_build_audio()
 	_build_comfort()
 	_build_reminders()
+	if Platform.session_guard.is_supported():
+		add_child(AwayCard.new())
 	add_child(AppBlockCard.new())
 	if SyncService.enabled():
 		_build_feedback()
