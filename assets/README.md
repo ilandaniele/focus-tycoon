@@ -12,6 +12,8 @@ blender -b --python-exit-code 1 -P tools/blender/render_iso.py -- objects/fern a
 godot --path . --headless --import
 ```
 
+Nine animals are modelled from code instead: `tools/blender/sculpt.py` fuses the tubes, balls and fins listed in `tools/blender/sculpts.json` into one skin and paints it, and `"sculpt"` in `art_specs.json` replaces `"model"`. After rendering animals run `python tools/blender/merge_strides.py`.
+
 The ground is one shader (`shaders/ground.gdshader`) fed by a small map of the park (`GroundMap`) and seamless textures in `assets/ground/`. `python tools/ground/bake.py` (numpy, scipy, Pillow) paints those textures, the path icons in `assets/paths/`, `fx/ripple` and `fx/heart`. The order of `GroundView.LAYER_NAMES` must match `GroundMap.Kind`. Small plants on the grass are `cover/*` keys rendered in Blender and drawn from one atlas by `GroundCover`.
 
 UI icons, placement marks and the contact shadow are hand-written SVGs in `art/ui/` and `art/fx/`, rendered by `godot --path . --headless -s res://tools/render_art.gd`.

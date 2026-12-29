@@ -1,4 +1,5 @@
 import math
+import os
 
 import bpy
 from mathutils import Vector
@@ -7,6 +8,7 @@ import colors
 import gaits
 import parts
 import proportions
+import sculpt
 import skeleton
 
 FACING_DEG = 90.0
@@ -15,8 +17,10 @@ FUR_ROUGHNESS = 0.7
 GRAZERS = ("quadruped", "trotter", "bird", "hopper")
 
 
-def load(path: str, spec: dict, shape: dict) -> tuple:
-    root = parts.import_model(path)
+def load(art_dir: str, spec: dict, shape: dict) -> tuple:
+    if "sculpt" in spec:
+        return _rig(sculpt.build(spec["sculpt"]), spec)
+    root = parts.import_model(os.path.join(art_dir, spec["model"]))
     _drop_helpers(root)
     if "rig" in spec:
         return _rig(root, spec)
