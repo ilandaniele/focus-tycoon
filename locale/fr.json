@@ -147,7 +147,7 @@
 	"app_block.remind_help": "Chaque fois que tu ouvres une des applis choisies, une notification te propose de la fermer. Elle se répète tant que tu y restes.",
 	"app_block.remind_every": "Toutes les %d min",
 	"app_block.remind_title": "Ferme %s",
-	"app_block.remind_body": "Tu l'as utilisée %d min aujourd'hui. Ton parc t'attend.",
+	"app_block.remind_body": "%d min aujourd'hui. Ton parc t'attend.",
 	"app_block.remind_notification": "On te prévient si tu ouvres les applis choisies",
 	"app_block.limit": "Limite quotidienne",
 	"app_block.limit_help": "C’est le temps total d’aujourd’hui pour toutes les applis choisies. Il repart à zéro à minuit.",

@@ -93,7 +93,7 @@ class BlockerService : Service() {
         val usedMinutes = (tracker.usedMs(setOf(app)) / 60000).toInt()
         alert.remind(
             texts.optString("remind_title", "%s").format(labelOf(app)),
-            texts.optString("remind_body", "%d").format(usedMinutes),
+            if (usedMinutes == 0) texts.optString("alert_body") else texts.optString("remind_body", "%d").format(usedMinutes),
             texts, now, store.reminderMinutes * 60L,
         )
     }

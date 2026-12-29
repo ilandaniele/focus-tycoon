@@ -147,7 +147,7 @@
 	"app_block.remind_help": "Jedes Mal, wenn du eine der gewählten Apps öffnest, erinnert dich eine Mitteilung daran, sie zu schließen. Sie wiederholt sich, solange du drin bleibst.",
 	"app_block.remind_every": "Alle %d Min.",
 	"app_block.remind_title": "Schließ %s",
-	"app_block.remind_body": "Heute %d Min. genutzt. Dein Park wartet auf dich.",
+	"app_block.remind_body": "Heute %d Min. Dein Park wartet.",
 	"app_block.remind_notification": "Wir erinnern dich, wenn du deine gewählten Apps öffnest",
 	"app_block.limit": "Tageslimit",
 	"app_block.limit_help": "Das ist die heutige Gesamtzeit aller gewählten Apps. Um Mitternacht beginnt sie neu.",

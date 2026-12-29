@@ -147,7 +147,7 @@
 	"app_block.remind_help": "Each time you open one of your chosen apps, you get a notification to close it. It repeats while you stay inside.",
 	"app_block.remind_every": "Every %d min",
 	"app_block.remind_title": "Close %s",
-	"app_block.remind_body": "You used it %d min today. Your park is waiting.",
+	"app_block.remind_body": "%d min today. Your park is waiting.",
 	"app_block.remind_notification": "We will nudge you if you open your chosen apps",
 	"app_block.limit": "Daily limit",
 	"app_block.limit_help": "This is today's total across all the apps you chose. It resets at midnight.",

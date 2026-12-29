@@ -147,7 +147,7 @@
 	"app_block.remind_help": "Cada vez que abras una de las apps que elegiste, te llega una notificación para cerrarla. Se repite mientras sigas adentro.",
 	"app_block.remind_every": "Cada %d min",
 	"app_block.remind_title": "Cierra %s",
-	"app_block.remind_body": "Hoy la usaste %d min. Tu parque te está esperando.",
+	"app_block.remind_body": "Hoy, %d min. Tu parque te espera.",
 	"app_block.remind_notification": "Te avisamos si abres las apps que elegiste",
 	"app_block.limit": "Límite diario",
 	"app_block.limit_help": "Es el tiempo total de hoy entre todas las apps que elegiste. Se reinicia a la medianoche.",
