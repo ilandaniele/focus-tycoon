@@ -8,6 +8,7 @@ export const REDEEMABLE_PRODUCTS = [
   "focus_pro",
   "acceso_total",
   "coleccion_estaciones",
+  "tester",
 ] as const;
 export const CODE_LENGTH = 12;
 export const MAX_DEVICES_PER_CODE = 3;

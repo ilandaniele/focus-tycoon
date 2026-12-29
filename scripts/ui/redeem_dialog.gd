@@ -23,6 +23,10 @@ static func redeem(from: Node, code: String) -> void:
 	var result: Dictionary = await SyncService.redeem_code(code)
 	if result["ok"]:
 		Platform.store.grant_redeemed(result["product_id"])
+		if Platform.store.is_tester():
+			Economy.refill_tester()
+			UIKit.toast(from, UIKit.t("redeem.tester"))
+			return
 		PurchaseDialog.open(from, result["product_id"])
 		return
 	var error: String = result["error"] if result["error"] in KNOWN_ERRORS else "offline"
