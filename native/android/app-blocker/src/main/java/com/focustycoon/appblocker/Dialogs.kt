@@ -18,11 +18,11 @@ object Dialogs {
                     if (isItemChecked(index)) selected.add(app) else selected.remove(app)
                 }
             }
-            .button(texts.optString("done"), GameStyle.CORAL) {
+            .button(texts.optString("done"), GameStyle.SUN) {
                 store.blockedPackages = selected
                 onDone(selected.size)
             }
-            .button(texts.optString("cancel"), GameStyle.SAND)
+            .button(texts.optString("cancel"), GameStyle.LAVENDER)
             .show()
     }
 
@@ -30,7 +30,7 @@ object Dialogs {
         val rows = todayUsage(activity).map { (app, minutes) -> app to texts.optString("line", "%s: %d").format(app.label, minutes) }
         val dialog = CardDialog(activity, texts.optString("title"))
         if (rows.isEmpty()) dialog.message(texts.optString("empty")) else dialog.list(AppRowAdapter(rows, checkable = false))
-        dialog.button(texts.optString("close"), GameStyle.CORAL).show()
+        dialog.button(texts.optString("close"), GameStyle.SUN).show()
     }
 
     private fun todayUsage(context: Context): List<Pair<InstalledApp, Long>> {

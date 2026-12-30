@@ -8,6 +8,7 @@ const SCREEN_SCENES := {
 	"rewards": "res://scenes/ui/rewards_screen.tscn",
 	"shop": "res://scenes/ui/shop_screen.tscn",
 	"profile": "res://scenes/ui/profile_screen.tscn",
+	"apps": "res://scenes/ui/apps_screen.tscn",
 }
 const PARK_MAX_FPS := 60
 const SAVER_MAX_FPS := 30

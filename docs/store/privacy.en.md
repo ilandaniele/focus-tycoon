@@ -38,11 +38,11 @@ App blocking is off by default, both during focus and with a daily limit. For no
 - With a daily limit, the check runs all day, even when the game is closed and after the phone restarts. A notification is shown while it is active.
 
 ## Pausing the timer
-During a focus or meditation session the timer can pause when you use something else. You can turn this off anytime in Profile.
+During a focus or meditation session the timer can pause when you use something else. You can turn this off anytime in “Pause apps”, on the main screen.
 - On Android, it uses the "Usage access" permission to know which app is open, only while the session runs. A notification with the time left is shown.
 - On the web, in Chrome and Edge, your browser asks for permission to tell the game whether you are using the computer. We cannot see which programs or pages you open.
 
-Your chosen apps and usage data stay on your device: they are never sent to our server, shared, or used for advertising. You can turn it off anytime in Profile and remove the permissions in your phone's settings.
+Your chosen apps and usage data stay on your device: they are never sent to our server, shared, or used for advertising. You can turn it off anytime in “Pause apps”, on the main screen, and remove the permissions in your phone's settings.
 
 ## How we use data
 - To run the game and keep your progress.

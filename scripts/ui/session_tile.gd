@@ -1,44 +1,26 @@
 class_name SessionTile
-extends Button
+extends HomeTile
 
 const HEIGHT := 250.0
 const ANIMAL_SIDE := 190.0
-const ANIMAL_FPS := 4.0
 const LOCK_SIDE := 58.0
 const LOCK_ICON_SIDE := 34.0
 const LOCK_MARGIN := 18.0
 const LOCKED_TINT := Color(0.66, 0.64, 0.8)
 
 var _mode: String
-var _time: Label
-var _landscape: TileLandscape
-var _animal: Sprite2D
 var _lock: PanelContainer
-var _loop: Tween
 
 
 func _init(mode: String, on_press: Callable) -> void:
 	_mode = mode
-	theme_type_variation = SessionModes.STYLES[mode]["tone"] + "Tile"
-	custom_minimum_size = Vector2(0, HEIGHT)
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pressed.connect(on_press)
-	UIKit.add_press_feedback(self)
+	var style: Dictionary = SessionModes.STYLES[mode]
+	super(style["tone"], style["animal"], ANIMAL_SIDE, HEIGHT, on_press)
 
 
 func _ready() -> void:
-	var tone: String = SessionModes.STYLES[_mode]["tone"]
-	_landscape = TileLandscape.new(tone == "Night")
-	add_child(_landscape)
-	_add_animal()
+	_add_scene(UIKit.t(SessionModes.STYLES[_mode]["title"]))
 	_add_lock()
-	var column := UIKit.vbox(0)
-	column.position = Vector2(26, 20)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(column)
-	column.add_child(UIKit.label(UIKit.t(SessionModes.STYLES[_mode]["title"]), tone + "Title"))
-	_time = UIKit.label("", tone + "Label")
-	column.add_child(_time)
 	refresh()
 
 
@@ -47,7 +29,7 @@ func refresh() -> void:
 	_lock.visible = is_locked
 	_landscape.modulate = LOCKED_TINT if is_locked else Color.WHITE
 	_animal.modulate = _landscape.modulate
-	_time.text = _status_text(is_locked)
+	_status.text = _status_text(is_locked)
 	if _loop != null and is_locked == _loop.is_running():
 		if is_locked:
 			_loop.pause()
@@ -82,26 +64,3 @@ func _add_lock() -> void:
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lock.add_child(icon)
 	add_child(_lock)
-
-
-func _add_animal() -> void:
-	var strip := ArtRegistry.animation("animals/" + SessionModes.STYLES[_mode]["animal"], "idle")
-	var frames: int = ArtRegistry.ANIMATION_FRAMES["idle"]
-	var frame := ArtRegistry.frame_size(strip, "idle")
-	var animal := Sprite2D.new()
-	_animal = animal
-	animal.texture = strip
-	animal.hframes = frames
-	animal.centered = false
-	animal.flip_h = true
-	animal.scale = Vector2.ONE * ANIMAL_SIDE / maxf(frame.x, frame.y)
-	add_child(animal)
-	resized.connect(_place_animal.bind(animal, frame * animal.scale))
-	_place_animal(animal, frame * animal.scale)
-	if not UIKit.reduce_motion():
-		_loop = animal.create_tween().set_loops()
-		_loop.tween_method(func(value: float) -> void: animal.frame = int(value) % frames, 0.0, float(frames), frames / ANIMAL_FPS)
-
-
-func _place_animal(animal: Sprite2D, drawn: Vector2) -> void:
-	animal.position = Vector2(size.x - drawn.x - 6.0, size.y - drawn.y - 8.0)

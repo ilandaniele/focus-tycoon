@@ -36,6 +36,14 @@ func test_a_tile_opens_its_card_and_back_returns_to_the_tiles() -> void:
 	assert_false(_main.go_back())
 
 
+func test_the_apps_tile_opens_its_own_screen() -> void:
+	var tile: AppsTile = _launcher._tiles.get_child(1)
+	tile.pressed.emit()
+	assert_true(_main._screen is AppsScreen)
+	assert_true(_main.go_back())
+	assert_true(_main._screen == null)
+
+
 func test_focus_starts_with_the_minutes_chosen_on_the_card() -> void:
 	_launcher.choose(SessionModes.FOCUS)
 	_launcher._card._set_minutes(45)
@@ -76,7 +84,7 @@ func test_the_tutorial_and_open_sheets_hide_the_tiles() -> void:
 
 
 func test_meditation_is_locked_while_a_focus_session_runs() -> void:
-	var tile: SessionTile = _launcher._tiles.get_child(1)
+	var tile: SessionTile = _launcher._sessions.get_child(1)
 	assert_false(tile._lock.visible)
 	FocusService.start(25, "study")
 	assert_true(tile._lock.visible)

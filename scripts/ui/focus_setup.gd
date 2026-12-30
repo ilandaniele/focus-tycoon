@@ -2,6 +2,7 @@ class_name FocusSetup
 extends VBoxContainer
 
 signal start_requested(plan: Dictionary)
+signal apps_requested
 
 var _minutes: int = 25
 var _mode: String = "study"
@@ -33,7 +34,8 @@ func _ready() -> void:
 	_break_panel = _break_chips.get_parent().get_parent()
 	_break_panel.visible = _cycles > 1
 	column.add_child(AmbientPicker.new(_ambient, _set_ambient))
-	column.add_child(AppBlockCard.new())
+	if Platform.app_blocker.is_supported():
+		column.add_child(AppsTile.new(apps_requested.emit))
 	add_child(UIKit.primary_button(UIKit.t("focus.start"), _on_start))
 
 

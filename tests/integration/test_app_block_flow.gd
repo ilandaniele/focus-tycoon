@@ -72,7 +72,7 @@ func test_chosen_mode_reaches_the_phone_with_its_texts() -> void:
 
 
 func test_every_mode_has_a_name_and_an_explanation() -> void:
-	for mode: String in AppBlockCard.MODES:
+	for mode: String in AppBlockOptions.MODES:
 		for key: String in ["app_block.mode_" + mode, "app_block.mode_%s_help" % mode]:
 			assert_false(String(TranslationServer.translate(key)).begins_with("app_block."), key)
 
@@ -82,3 +82,52 @@ func test_daily_limit_survives_a_reload() -> void:
 	GameState.save_now()
 	GameState.load_or_new()
 	assert_eq(int(GameState.settings["app_limit_min"]), 60)
+
+
+func test_a_computer_reads_what_works_there() -> void:
+	assert_eq(AppBlockStatus.unsupported_text(true, false), UIKit.t("app_block.android_only"))
+	assert_eq(AppBlockStatus.unsupported_text(false, true), UIKit.t("app_block.computer_timer"))
+	assert_eq(AppBlockStatus.unsupported_text(false, false), UIKit.t("app_block.computer_browser"))
+
+
+func test_the_screen_asks_for_one_thing_at_a_time() -> void:
+	blocker.apps = 0
+	blocker.granted = false
+	assert_eq(AppBlockStatus.step(), AppBlockStatus.Step.PICK)
+	blocker.apps = 2
+	assert_eq(AppBlockStatus.step(), AppBlockStatus.Step.PERMISSION)
+	blocker.granted = true
+	assert_eq(AppBlockStatus.step(), AppBlockStatus.Step.CHOOSE)
+	GameState.set_setting("app_limit_min", 30)
+	assert_eq(AppBlockStatus.step(), AppBlockStatus.Step.READY)
+	assert_eq(AppBlockStatus.summary(), UIKit.fmt("app_block.limit_status", [12, 30]))
+
+
+func test_options_appear_after_choosing_apps() -> void:
+	blocker.apps = 0
+	var screen := _open_screen()
+	assert_false(screen._options.visible)
+	blocker.apps = 1
+	blocker.selection_changed.emit(1)
+	assert_true(screen._options.visible)
+	screen.free()
+
+
+func test_the_reminder_switch_reaches_the_phone() -> void:
+	var screen := _open_screen()
+	screen._options._set_reminder(true)
+	assert_eq(blocker.reminder, AppBlockOptions.REMINDER_MIN)
+	screen._options._set_reminder(false)
+	assert_eq(blocker.reminder, 0)
+	screen.free()
+
+
+func test_a_limit_chosen_in_an_older_version_stays_visible() -> void:
+	assert_true(AppBlockOptions.limit_choices(90).has(90))
+	assert_eq(AppBlockOptions.limit_choices(30), AppBlockOptions.LIMITS_MIN)
+
+
+func _open_screen() -> AppsScreen:
+	var screen := AppsScreen.new()
+	Platform.get_tree().root.add_child(screen)
+	return screen

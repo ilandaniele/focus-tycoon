@@ -62,11 +62,11 @@ class AppRow(context: Context, private val checkable: Boolean) : FrameLayout(con
     }
 
     private fun refresh() {
-        body.background = GameStyle.rounded(if (checked) GameStyle.MINT_SOFT else Color.TRANSPARENT, context.dp(16).toFloat())
+        body.background = GameStyle.rounded(if (checked) GameStyle.LEAF_SOFT else Color.TRANSPARENT, context.dp(16).toFloat())
         check.text = if (checked) "✓" else ""
         check.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            if (checked) setColor(GameStyle.MINT) else setStroke(context.dp(2), GameStyle.SAND_DARK)
+            if (checked) setColor(GameStyle.LEAF) else setStroke(context.dp(2), GameStyle.OUTLINE)
         }
     }
 

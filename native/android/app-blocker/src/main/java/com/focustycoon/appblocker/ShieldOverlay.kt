@@ -54,7 +54,7 @@ class ShieldOverlay(private val context: Context, private val onExtend: () -> Un
         content.addView(text(shield.body, 17f, GameStyle.REGULAR))
         statusLabel = text(shield.status, 20f, GameStyle.BOLD)
         content.addView(statusLabel)
-        content.addView(GameStyle.button(context, shield.button, GameStyle.CORAL, ::openGame), size(ViewGroup.LayoutParams.MATCH_PARENT))
+        content.addView(GameStyle.button(context, shield.button, GameStyle.SUN, ::openGame), size(ViewGroup.LayoutParams.MATCH_PARENT))
         shield.extendButton?.let { content.addView(extendButton(it), size(ViewGroup.LayoutParams.MATCH_PARENT).apply { topMargin = context.dp(12) }) }
         enter(content)
         return LinearLayout(context).apply {
@@ -85,7 +85,7 @@ class ShieldOverlay(private val context: Context, private val onExtend: () -> Un
         setPadding(0, 0, 0, context.dp(20))
     }
 
-    private fun extendButton(label: String) = GameStyle.button(context, label, GameStyle.SAND) {
+    private fun extendButton(label: String) = GameStyle.button(context, label, GameStyle.LAVENDER) {
         onExtend()
         hide()
     }.apply { countDown(this, label, EXTEND_WAIT_S) }
