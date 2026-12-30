@@ -43,10 +43,10 @@ func test_small_animals_keep_a_finger_sized_touch_area() -> void:
 
 func test_swimmers_get_the_water_material_and_flyers_hover() -> void:
 	var fish := _adopt("clownfish", "enclosure_aquarium")
-	assert_eq(fish.get_node("Sprite2D").material, AnimalActor.SWIMMER_MATERIAL)
+	assert_eq(fish.get_node("Sprite2D").material.shader, AnimalActor.SWIMMER_SHADER)
 	var bee := _adopt("bee", "enclosure_insectarium")
 	assert_eq(bee.get_node("Sprite2D").position.y, -AnimalActor.FLY_HEIGHT)
-	assert_true(bee.get_node("Sprite2D").material == null)
+	assert_eq(bee.get_node("Sprite2D").material.shader, AnimalActor.ANIMAL_SHADER)
 
 
 func test_every_species_moves_in_a_known_way() -> void:

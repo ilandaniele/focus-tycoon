@@ -42,19 +42,24 @@ func test_back_cancels_a_placement() -> void:
 	assert_false(_main.get_node("UI/HUD")._placement.visible)
 
 
-func test_reshaping_an_enclosure_needs_no_confirm_button_and_a_tap_outside_ends_it() -> void:
+func test_drawing_an_enclosure_needs_no_confirm_button() -> void:
 	GameState.ledger.balances["coins"] = 5000
-	var cell := Vector2i(12, 12)
-	var uid: String = ParkService.buy_and_place("enclosure_meadow", cell, false)["uid"]
 	var world: ParkWorld = _main.get_node("ParkWorld")
 	var bar: PlacementBar = _main.get_node("UI/HUD")._placement
-	world.begin_shape(uid)
+	world.begin_draw("enclosure_meadow")
+	assert_true(bar._cancel.is_visible_in_tree())
 	assert_false(bar._confirm.is_visible_in_tree())
-	world._tap_shape(cell + Vector2i(3, 3))
-	assert_eq(GameState.park.object_at(cell + Vector2i(3, 3)), uid, "a diagonal cell joins on the first tap")
-	assert_true(world.is_shaping())
-	world._tap_shape(cell + Vector2i(6, 6))
-	assert_false(world.is_shaping())
+	assert_true(_main.go_back())
+	assert_false(world.is_drawing())
+
+
+func test_a_tap_on_empty_ground_closes_the_sheet() -> void:
+	GameState.ledger.balances["coins"] = 5000
+	var uid: String = ParkService.buy_and_place("enclosure_meadow", Vector2i(12, 12), false)["uid"]
+	_main._on_object_tapped(uid, "")
+	assert_true(is_instance_valid(_main._sheet))
+	_main.get_node("ParkWorld").nothing_tapped.emit()
+	assert_true(_main._sheet == null)
 
 
 func test_a_tap_on_a_catalog_card_chooses_it() -> void:

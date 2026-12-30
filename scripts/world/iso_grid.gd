@@ -22,16 +22,21 @@ static func diamond(bounds: Rect2) -> PackedVector2Array:
 	])
 
 
-static func cells_of(cell: Vector2i, size: Vector2i) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for x in range(cell.x, cell.x + size.x):
-		for y in range(cell.y, cell.y + size.y):
-			cells.append(Vector2i(x, y))
-	return cells
-
-
 static func footprint_center(layer: TileMapLayer, cell: Vector2i, size: Vector2i) -> Vector2:
 	return (layer.map_to_local(cell) + layer.map_to_local(cell + size - Vector2i.ONE)) / 2.0
+
+
+static func offset_of(step: Vector2) -> Vector2:
+	return Vector2((step.x - step.y) * TILE.x, (step.x + step.y) * TILE.y) / 2.0
+
+
+static func half_step(side: Vector2i) -> Vector2:
+	return offset_of(side) / 2.0
+
+
+static func cells_between(offset: Vector2) -> Vector2:
+	var across := offset / Vector2(TILE)
+	return Vector2(across.y + across.x, across.y - across.x)
 
 
 static func cell_at(layer: TileMapLayer, world_pos: Vector2) -> Vector2i:

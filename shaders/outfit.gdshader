@@ -1,14 +1,16 @@
 shader_type canvas_item;
 
-varying vec3 outfit;
+#include "res://shaders/frame_blend.gdshaderinc"
 
 void vertex() {
-	outfit = COLOR.rgb;
-	COLOR.rgb = vec3(1.0);
+	tint = COLOR;
+	VERTEX.x *= turn;
 }
 
 void fragment() {
+	COLOR = blended(TEXTURE, UV);
 	float light = max(COLOR.r, COLOR.b);
 	float cloth = clamp((min(COLOR.r, COLOR.b) - COLOR.g) / max(light, 0.01) * 1.5, 0.0, 1.0);
-	COLOR.rgb = mix(COLOR.rgb, outfit * light, cloth);
+	COLOR.rgb = mix(COLOR.rgb, tint.rgb * light, cloth);
+	COLOR.a *= tint.a;
 }

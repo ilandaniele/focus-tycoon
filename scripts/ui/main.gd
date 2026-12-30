@@ -47,6 +47,9 @@ func _ready() -> void:
 	_world.object_tapped.connect(_on_object_tapped)
 	_world.animal_tapped.connect(_on_animal_tapped)
 	_world.tap_resolved.connect(_on_tap_resolved)
+	_world.nothing_tapped.connect(_dismiss_sheet)
+	_world.edit_started.connect(_set_sheet_visible.bind(false))
+	_world.edit_finished.connect(_on_edit_finished)
 	Economy.level_up.connect(_on_level_up)
 	Economy.achievement_earned.connect(_on_achievement)
 	FocusService.focus_finished.connect(_on_focus_finished)
@@ -85,6 +88,7 @@ func open_screen(screen_name: String) -> void:
 	if screen_name == "build":
 		_screen.connect("placement_requested", _begin_placement)
 		_screen.connect("adopt_requested", _begin_adopt)
+		_screen.connect("draw_requested", _begin_draw)
 	_host.add_child(_screen)
 	_tutorial.show_over(screen_name)
 	UIKit.fade_in(_screen)
@@ -180,6 +184,11 @@ func _begin_placement(item_id: String) -> void:
 	_world.begin_placement(item_id)
 
 
+func _begin_draw(item_id: String) -> void:
+	close_screen()
+	_world.begin_draw(item_id)
+
+
 func _begin_adopt(species_id: String) -> void:
 	close_screen()
 	_world.begin_adopt_target(species_id)
@@ -194,10 +203,32 @@ func _on_object_tapped(uid: String, part: String) -> void:
 	_dismiss_sheet()
 	_world.select(uid, part)
 	_sheet = ObjectSheet.open(_host, _world, uid, part)
-	_sheet.part_requested.connect(_on_object_tapped.bind(EnclosureParts.WHOLE))
 	var reason := "sheet%d" % _sheet.get_instance_id()
 	_hud.launcher.set_hidden(reason, true)
 	_sheet.tree_exited.connect(_hud.launcher.set_hidden.bind(reason, false))
+	_reveal_selected(uid)
+
+
+func _reveal_selected(uid: String) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(_sheet) and GameState.park.objects.has(uid):
+		_world.reveal(uid, _sheet.get_global_rect().position.y)
+
+
+func _set_sheet_visible(shown: bool) -> void:
+	if is_instance_valid(_sheet):
+		_sheet.visible = shown
+
+
+func _on_edit_finished(result: Dictionary) -> void:
+	if result["error"] != "":
+		UIKit.toast_error(self, result["error"])
+	if not is_instance_valid(_sheet):
+		return
+	if result["ok"]:
+		_on_object_tapped(_sheet.uid, _sheet.part)
+	else:
+		_set_sheet_visible(true)
 
 
 func _on_animal_tapped(uid: String, actor: AnimalActor) -> void:

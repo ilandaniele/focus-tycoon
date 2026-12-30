@@ -3,43 +3,60 @@ extends Node2D
 
 const LINE_WIDTH := 5.0
 const HALO_WIDTH := 10.0
-const FILL := Color(1.0, 0.78, 0.25, 0.2)
-const ARROW := Vector2(17, 20)
-const ARROW_RISE := 8.0
-const ARROW_SECONDS := 0.55
+const FILL_ALPHA := 0.2
+const HANDLE_RADIUS := 13.0
+const HANDLE_LIFT := Vector2(0, -6)
+const TEXT_RISE := 54.0
+const TEXT_MARGIN := 12.0
+const TEXT_SIZE := 24
+const WRONG := Color("E0533D")
 
 var _edges: PackedVector2Array = []
 var _tiles: Array[PackedVector2Array] = []
-var _arrow := Node2D.new()
-var _bob: Tween
+var _handles: Array[Vector2] = []
+var _color := ThemeFactory.SUN
+var _tag := PanelContainer.new()
+var _text := Label.new()
+
+
+static func handle_at(layer: TileMapLayer, run: Dictionary) -> Vector2:
+	var cells: Array = run["cells"]
+	var middle := (layer.map_to_local(cells[0]) + layer.map_to_local(cells[-1])) / 2.0
+	return middle + IsoGrid.half_step(run["side"]) + HANDLE_LIFT
 
 
 func _ready() -> void:
 	z_index = 2
 	visible = false
-	_arrow.draw.connect(_draw_arrow)
-	add_child(_arrow)
+	_tag.theme = ThemeFactory.build()
+	_tag.theme_type_variation = "CardPanel"
+	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_text.add_theme_font_size_override("font_size", TEXT_SIZE)
+	_tag.add_child(_text)
+	add_child(_tag)
 
 
-func show_cells(layer: TileMapLayer, cells: Array[Vector2i], top: Vector2) -> void:
+func show_cells(layer: TileMapLayer, cells: Array[Vector2i], runs: Array[Dictionary], valid: bool, text: String) -> void:
 	var centers: Array[Vector2] = []
 	for cell in cells:
 		centers.append(layer.map_to_local(cell))
-	_show(centers, top)
+	_handles.clear()
+	for run in runs:
+		_handles.append(handle_at(layer, run))
+	_show(centers, valid, text)
 
 
-func show_spot(center: Vector2, top: Vector2) -> void:
-	_show([center], top)
+func show_spot(center: Vector2, valid: bool) -> void:
+	_handles.clear()
+	_show([center], valid, "")
 
 
 func clear() -> void:
 	visible = false
-	if _bob != null:
-		_bob.kill()
 
 
-func _show(centers: Array[Vector2], top: Vector2) -> void:
-	clear()
+func _show(centers: Array[Vector2], valid: bool, text: String) -> void:
+	_color = ThemeFactory.SUN if valid else WRONG
 	_edges.clear()
 	_tiles.clear()
 	var half := Vector2(IsoGrid.TILE) / 2.0
@@ -54,25 +71,32 @@ func _show(centers: Array[Vector2], top: Vector2) -> void:
 				_edges.append_array([center + from, center + to])
 		_tiles.append(tile)
 	visible = true
+	_place_text(centers, text)
 	queue_redraw()
-	_arrow.position = top
-	if not UIKit.reduce_motion():
-		_bob = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-		_bob.tween_property(_arrow, "position:y", top.y - ARROW_RISE, ARROW_SECONDS)
-		_bob.tween_property(_arrow, "position:y", top.y, ARROW_SECONDS)
+
+
+func _place_text(centers: Array[Vector2], text: String) -> void:
+	_tag.visible = text != ""
+	if text == "":
+		return
+	_text.text = text
+	_tag.reset_size()
+	var top := centers[0]
+	for center in centers:
+		top = center if center.y < top.y else top
+	_tag.position = top - Vector2(_tag.size.x / 2.0, _tag.size.y + TEXT_RISE)
+	var seen := get_canvas_transform().affine_inverse() * get_viewport_rect()
+	_tag.position.x = clampf(_tag.position.x, seen.position.x + TEXT_MARGIN, seen.end.x - _tag.size.x - TEXT_MARGIN)
 
 
 func _draw() -> void:
 	for tile in _tiles:
-		draw_colored_polygon(tile, FILL)
+		draw_colored_polygon(tile, Color(_color, FILL_ALPHA))
 	if _edges.is_empty():
 		return
 	draw_multiline(_edges, ThemeFactory.CREAM, HALO_WIDTH)
-	draw_multiline(_edges, ThemeFactory.SUN, LINE_WIDTH)
-
-
-func _draw_arrow() -> void:
-	var points: PackedVector2Array = [Vector2(-ARROW.x, -ARROW.y), Vector2(ARROW.x, -ARROW.y), Vector2.ZERO]
-	_arrow.draw_colored_polygon(points, ThemeFactory.SUN)
-	points.append(points[0])
-	_arrow.draw_polyline(points, ThemeFactory.CREAM, LINE_WIDTH, true)
+	draw_multiline(_edges, _color, LINE_WIDTH)
+	for handle in _handles:
+		draw_circle(handle, HANDLE_RADIUS + 3.0, ThemeFactory.INK, true, -1.0, true)
+		draw_circle(handle, HANDLE_RADIUS, ThemeFactory.CREAM, true, -1.0, true)
+		draw_circle(handle, HANDLE_RADIUS - 5.0, _color, true, -1.0, true)

@@ -12,8 +12,7 @@ static func base_cells(item: Dictionary) -> int:
 
 
 static func capacity(item: Dictionary, cell_count: int) -> int:
-	var base := int(item["capacity"])
-	return maxi(base, floori(float(base * cell_count) / base_cells(item)))
+	return maxi(1, floori(float(int(item["capacity"]) * cell_count) / base_cells(item)))
 
 
 static func cell_cost(item: Dictionary, tuning: Dictionary) -> Dictionary:
@@ -23,5 +22,8 @@ static func cell_cost(item: Dictionary, tuning: Dictionary) -> Dictionary:
 	return cost
 
 
-static func value_coins(item: Dictionary, extra_count: int, tuning: Dictionary) -> int:
-	return int(item["cost"].get("coins", 0)) + int(cell_cost(item, tuning).get("coins", 0)) * extra_count
+static func shape_cost(item: Dictionary, cell_count: int, tuning: Dictionary) -> Dictionary:
+	var cost := cell_cost(item, tuning)
+	for resource: String in cost:
+		cost[resource] = maxi(0, int(item["cost"][resource]) + cost[resource] * (cell_count - base_cells(item)))
+	return cost

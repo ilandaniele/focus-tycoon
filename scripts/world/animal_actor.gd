@@ -5,7 +5,6 @@ const WALK_PX_PER_SECOND := 56.0
 const REDUCED_MOTION_FACTOR := 0.5
 const PAUSE_SECONDS := Vector2(1.5, 4.5)
 const START_DELAY_SECONDS := Vector2(0.0, 3.0)
-const TURN_SECONDS := 0.3
 const WANDER_STEP_PX := 160.0
 const KEEP_WALKING_CHANCE := 0.35
 const BOB_HEIGHT := 3.0
@@ -21,7 +20,12 @@ const RIPPLE_LIFT := 6.0
 const RIPPLE_SECONDS := 1.1
 const RIPPLE_SWELL := 1.18
 const MIN_TOUCH_SIDE := 56.0
-const SWIMMER_MATERIAL := preload("res://shaders/swimmer.tres")
+const ARRIVE_PX := 2.0
+const PASS_BY_PX := 16.0
+const FACING_SPEED := 4.0
+const STRAY_PX := 200.0
+const ANIMAL_SHADER := preload("res://shaders/animal.gdshader")
+const SWIMMER_SHADER := preload("res://shaders/swimmer.gdshader")
 
 var species_id := ""
 var enclosure_uid := ""
@@ -38,9 +42,13 @@ var _moves := "walk"
 var _rest_position := Vector2.ZERO
 var _strips: Dictionary = {}
 var _rest_tint := Color.WHITE
-var _move_tween: Tween
+var _player: FramePlayer
+var _target := Vector2.ZERO
+var _velocity := Vector2.ZERO
+var _pause := 0.0
+var _rest_left := 0.0
+var _walking := false
 var _bob_tween: Tween
-var _frame_tween: Tween
 var _ripple_tween: Tween
 var _gesture_tween: Tween
 
@@ -66,6 +74,7 @@ func _begin(art_key: String, pixels_per_second: float, art_scale: float) -> void
 	_wander_rng.randomize()
 	_pixels_per_second = pixels_per_second
 	_load_strips()
+	_player = FramePlayer.new(_sprite, _shader())
 	_sprite.centered = false
 	if _strips.is_empty():
 		_sprite.texture = ArtRegistry.get_texture(art_key)
@@ -77,7 +86,6 @@ func _begin(art_key: String, pixels_per_second: float, art_scale: float) -> void
 	_shadow.texture = ArtRegistry.get_texture("fx/ripple" if _moves == "swim" else "fx/shadow")
 	_shadow.scale = _rest_scale
 	if _moves == "swim":
-		_sprite.material = SWIMMER_MATERIAL
 		_shadow.position.y = -RIPPLE_LIFT
 	elif _moves == "fly":
 		_rest_position = Vector2(0, -FLY_HEIGHT)
@@ -85,10 +93,64 @@ func _begin(art_key: String, pixels_per_second: float, art_scale: float) -> void
 
 
 func set_points(points: Array[Vector2]) -> void:
+	var is_new := _points.is_empty()
 	_points = points
-	if not _points.any(func(point: Vector2) -> bool: return point.distance_to(position) < CELL_EDGE_PX):
+	var nearest := _nearest_point()
+	if is_new or nearest.distance_to(position) > STRAY_PX:
 		position = _points.pick_random()
-	_restart()
+		_restart()
+	elif nearest.distance_to(position) > CELL_EDGE_PX or (_walking and not _points.has(_target)):
+		_walk_to(nearest, _pause_seconds())
+
+
+func _nearest_point() -> Vector2:
+	return _points.reduce(func(best: Vector2, point: Vector2) -> Vector2: return point if point.distance_to(position) < best.distance_to(position) else best)
+
+
+## Follows an enclosure that is being dragged.
+func carry(offset: Vector2) -> void:
+	position += offset
+	_target += offset
+
+
+func _shader() -> Shader:
+	return SWIMMER_SHADER if _moves == "swim" else ANIMAL_SHADER
+
+
+func _process(delta: float) -> void:
+	var step := delta * _motion_factor
+	if _walking:
+		_walk(step)
+	else:
+		_stand(step)
+	if absf(_velocity.x) > FACING_SPEED:
+		_player.face(_velocity.x < 0.0)
+	_player.advance(step, _fps(_current_anim))
+
+
+func _walk(delta: float) -> void:
+	var stops := _pause > 0.0
+	_velocity = Gait.velocity(_velocity, _target - position, _pixels_per_second, stops, delta)
+	position += _velocity * delta
+	if absf(_velocity.y) > FACING_SPEED:
+		_play(_walk_towards(_velocity))
+	if position.distance_to(_target) <= (ARRIVE_PX if stops else PASS_BY_PX):
+		_arrive()
+
+
+func _stand(delta: float) -> void:
+	_velocity = Gait.slow_down(_velocity, _pixels_per_second, delta)
+	position += _velocity * delta
+	_rest_left -= delta
+	if _rest_left <= 0.0:
+		_wander_step()
+
+
+func _arrive() -> void:
+	if _pause > 0.0:
+		_rest(_pause)
+	else:
+		_wander_step()
 
 
 func _exit_tree() -> void:
@@ -119,13 +181,13 @@ func _restart() -> void:
 		if _moves == "swim":
 			_start_ripple()
 	_play("idle")
-	_move_tween = create_tween()
-	_move_tween.tween_interval(_wander_rng.randf_range(START_DELAY_SECONDS.x, START_DELAY_SECONDS.y))
-	_move_tween.tween_callback(_wander_step)
+	_walking = false
+	_velocity = Vector2.ZERO
+	_rest_left = _wander_rng.randf_range(START_DELAY_SECONDS.x, START_DELAY_SECONDS.y)
 
 
 func _kill_tweens() -> void:
-	for tween in [_move_tween, _bob_tween, _frame_tween, _ripple_tween]:
+	for tween in [_bob_tween, _ripple_tween]:
 		if tween != null:
 			tween.kill()
 	_current_anim = ""
@@ -191,68 +253,54 @@ func _start_bob() -> void:
 func _play(anim: String) -> void:
 	if _strips.is_empty() or anim == _current_anim:
 		return
+	var turns := _current_anim != "" and (anim == "walk_away") != (_current_anim == "walk_away")
 	_current_anim = anim
-	if _frame_tween != null:
-		_frame_tween.kill()
-	var strip: Texture2D = _strips[anim]
-	_sprite.frame = 0
-	_sprite.texture = strip
-	_sprite.hframes = ArtRegistry.ANIMATION_FRAMES[anim]
-	if anim == "idle" and _reduce_motion:
-		return
-	var frames := _sprite.hframes
-	_frame_tween = create_tween().set_loops()
-	_frame_tween.tween_method(_show_frame, 0.0, float(frames), frames / (_fps(anim) * _motion_factor))
+	if turns:
+		_player.turn_to(_strips[anim], ArtRegistry.ANIMATION_FRAMES[anim])
+	else:
+		_player.show(_strips[anim], ArtRegistry.ANIMATION_FRAMES[anim])
 
 
 func _fps(anim: String) -> float:
+	if anim == "" or (anim == "idle" and _reduce_motion):
+		return 0.0
 	var stride: float = Config.animal_strides.get(_art_key.get_file(), 0.0)
 	if stride == 0.0 or not anim.begins_with("walk"):
 		return ANIMATION_FPS[anim]
-	return AnimalWander.walk_fps(_pixels_per_second, stride * CELL_EDGE_PX * _rest_scale.x, ArtRegistry.ANIMATION_FRAMES[anim])
-
-
-func _show_frame(value: float) -> void:
-	_sprite.frame = mini(int(value), _sprite.hframes - 1)
+	return AnimalWander.walk_fps(_velocity.length(), stride * CELL_EDGE_PX * _rest_scale.x, ArtRegistry.ANIMATION_FRAMES[anim])
 
 
 func _wander_step() -> void:
-	var target := _next_point()
-	var pause := _pause_seconds()
-	_move_tween = create_tween()
-	if target.x != position.x and (target.x < position.x) != _sprite.flip_h:
-		_move_tween.tween_callback(_play.bind("idle"))
-		_move_tween.tween_interval(TURN_SECONDS / _motion_factor)
-		_move_tween.tween_callback(_face.bind(target.x < position.x))
-	_move_tween.tween_callback(_play.bind(_walk_towards(target)))
-	_move_tween.tween_property(self, "position", target, maxf(position.distance_to(target), 1.0) / (_pixels_per_second * _motion_factor))
-	if pause > 0.0:
-		_rest(pause)
-	_move_tween.tween_callback(_wander_step)
+	_walk_to(_next_point(), _pause_seconds())
 
 
-func _walk_towards(target: Vector2) -> String:
-	return "walk_away" if target.y < position.y and _strips.has("walk_away") else "walk"
+func _walk_to(target: Vector2, pause: float) -> void:
+	_settle()
+	_target = target
+	_pause = pause
+	_walking = true
+	if not _current_anim.begins_with("walk"):
+		_play(_walk_towards(target - position))
+
+
+func _walk_towards(direction: Vector2) -> String:
+	return "walk_away" if direction.y < 0.0 and _strips.has("walk_away") else "walk"
 
 
 func _rest(pause: float) -> void:
+	_walking = false
+	_rest_left = pause
 	if _wants_to_eat():
 		var bite: float = ArtRegistry.ANIMATION_FRAMES["eat"] / ANIMATION_FPS["eat"]
-		_move_tween.tween_callback(_play.bind("eat"))
-		_move_tween.tween_interval(ceilf(pause / bite) * bite)
+		_rest_left = ceilf(pause / bite) * bite
+		_play("eat")
 		return
-	_move_tween.tween_callback(_play.bind("idle"))
-	_move_tween.tween_callback(_maybe_gesture)
-	_move_tween.tween_interval(pause / _motion_factor)
-	_move_tween.tween_callback(_settle)
+	_play("idle")
+	_maybe_gesture()
 
 
 func _wants_to_eat() -> bool:
 	return _strips.has("eat") and not _reduce_motion and _wander_rng.randf() < EAT_CHANCE
-
-
-func _face(left: bool) -> void:
-	_sprite.flip_h = left
 
 
 func _pause_seconds() -> float:
@@ -262,4 +310,4 @@ func _pause_seconds() -> float:
 
 
 func _next_point() -> Vector2:
-	return AnimalWander.next_point(_points, position, WANDER_STEP_PX, _wander_rng)
+	return AnimalWander.next_point(_points, _target if _points.has(_target) else position, WANDER_STEP_PX, _wander_rng)

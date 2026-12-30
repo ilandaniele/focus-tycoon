@@ -66,6 +66,36 @@ static func can_move(item: Dictionary, entry: Dictionary, part: String, to: Vect
 	return ids(item, DECOR).all(func(other: String) -> bool: return other == part or Vector2i(offset(item, entry, other)) != to)
 
 
+## Keeps every piece on its spot after the outline changed, or gives it a free cell when the spot is gone.
+static func refit(item: Dictionary, old: Dictionary, entry: Dictionary) -> void:
+	var shift: Vector2i = old["cell"] - entry["cell"]
+	var same_base: bool = shift == Vector2i.ZERO and old["size"] == entry["size"]
+	var old_parts: Dictionary = old.get("parts", {})
+	var cells := _offsets(entry)
+	var parts: Dictionary = {}
+	var taken: Array[Vector2i] = []
+	for part in ids(item, DECOR) + ids(item, DETAIL):
+		var spot := Vector2i(offset(item, old, part)) + shift
+		var is_plant := kind_of(part) == DECOR
+		var fits := cells.has(spot) and not (is_plant and taken.has(spot))
+		if not fits:
+			spot = _spare_cell(cells, taken)
+		if is_plant:
+			taken.append(spot)
+		if not (fits and same_base and not old_parts.has(part)):
+			parts[part] = spot
+	if old_parts.has(SIGN):
+		parts[SIGN] = old_parts[SIGN] + shift
+	entry["parts"] = parts
+
+
+static func _spare_cell(cells: Array, taken: Array[Vector2i]) -> Vector2i:
+	for cell: Vector2i in cells:
+		if not taken.has(cell):
+			return cell
+	return cells[0]
+
+
 static func _offsets(entry: Dictionary) -> Array:
 	var cells: Array = entry["extra"].duplicate()
 	for x: int in entry["size"].x:
