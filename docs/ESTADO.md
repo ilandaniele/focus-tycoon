@@ -76,6 +76,8 @@
 - [x] 6.59 Estilo del parque, zoológico o bosque libre (2026-12-29, web publicada el 2026-12-30; falta en Android): en Construir › Parque (`park_style`). Zoológico: siete cercos nuevos y un cartel con el animal. Bosque: sin cercos, suelos que se funden con el pasto y animales sueltos; los que nadan siguen en su estanque
 - [x] 6.60 Cada cosa del recinto se marca y se mueve sola (2026-12-29, web publicada el 2026-12-30; falta en Android): `EnclosureParts` (dominio), `SelectionMarker` (mundo). El lugar nuevo se guarda en `parts` del recinto
 - [x] 6.61 Modo de prueba (2026-12-29, web publicada el 2026-12-30; falta en Android): producto `tester` por código, desbloquea todo y repone monedas y naturaleza (`tester` en `data/economy.json`). El código está fuera del repo, en `~/.focus-tycoon/codes/tester.txt`, y sirve para 3 dispositivos
+- [x] 6.62 Recintos por arrastre (2026-12-30, sin publicar): cerco y recinto se marcan juntos; círculo = estirar un lado, cerco = forma libre, centro = mover con su forma. También se dibuja uno nuevo desde Construir › Recintos › Dibujar el mío. `EnclosureShape` (dominio), `SelectionEditor` (mundo), `ParkService.reshape/buy_shape`. Reemplaza los botones Mover y Dar forma
+- [x] 6.63 Movimiento suave de animales y visitantes (2026-12-30, sin publicar): `Gait` (aceleración y frenado), `FramePlayer` (giro y mezcla de cuadros), `shaders/frame_blend.gdshaderinc`
 
 ## Verificación actual
 - `godot --path . --headless -s res://tests/run_tests.gd`: 466 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
