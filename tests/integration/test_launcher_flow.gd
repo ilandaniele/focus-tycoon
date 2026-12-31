@@ -115,10 +115,13 @@ func test_the_tutorial_and_open_sheets_hide_the_tiles() -> void:
 
 func test_meditation_is_locked_while_a_focus_session_runs() -> void:
 	var tile: SessionTile = _launcher._sessions.get_child(1)
-	assert_false(tile._lock.visible)
+	assert_true(tile.material == null)
 	FocusService.start(25, "study")
-	assert_true(tile._lock.visible)
-	_launcher.choose(SessionModes.MEDITATION)
+	assert_true(tile.material != null, "it turns grey")
+	tile.pressed.emit()
+	var dialog := ModalDialog.topmost(_main.get_tree())
+	assert_true(dialog != null, "a touch explains why")
+	dialog.close()
 	assert_true(_launcher._card == null)
 	FocusService.interrupt()
-	assert_false(tile._lock.visible)
+	assert_true(tile.material == null)

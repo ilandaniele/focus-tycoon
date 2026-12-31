@@ -42,7 +42,7 @@ func choose(mode: String) -> void:
 		open_requested.emit(mode)
 		return
 	if SessionModes.is_locked(mode):
-		UIKit.toast(self, UIKit.t("home.locked_toast"))
+		_explain_locked()
 		return
 	close_card()
 	_card = StartCard.new(mode)
@@ -52,6 +52,12 @@ func choose(mode: String) -> void:
 	_card.closed.connect(close_card)
 	add_child(_card)
 	_tiles.visible = false
+
+
+func _explain_locked() -> void:
+	var dialog := ModalDialog.open(self, UIKit.t("home.locked_title"))
+	dialog.body.add_child(UIKit.label(UIKit.t("home.locked_body"), "", true))
+	dialog.add_button(UIKit.t("ui.close"), true)
 
 
 func close_card() -> bool:
