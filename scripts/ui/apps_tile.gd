@@ -36,6 +36,7 @@ func _notification(what: int) -> void:
 ## Adds a cross in the corner. The tile leaves on its own and then says so.
 func add_close(on_closed: Callable) -> void:
 	_close = UIKit.button("", _leave.bind(on_closed), "TileCloseButton")
+	_close.mouse_filter = Control.MOUSE_FILTER_STOP
 	_close.icon = UIKit.white_icon("close")
 	_close.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_close.tooltip_text = UIKit.t("app_block.hide_tile")

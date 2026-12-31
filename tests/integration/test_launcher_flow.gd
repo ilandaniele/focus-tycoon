@@ -25,6 +25,19 @@ func _open_main() -> void:
 	_launcher = _main.get_node("UI/HUD").launcher
 
 
+func _touch(control: Control) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for frame in 2:
+		await tree.process_frame
+	for is_down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = control.get_global_transform_with_canvas() * (control.size / 2.0)
+		event.global_position = event.position
+		event.pressed = is_down
+		tree.root.push_input(event, true)
+
+
 func test_a_tile_opens_its_card_and_back_returns_to_the_tiles() -> void:
 	for mode in SessionModes.ALL:
 		_launcher.choose(mode)
@@ -45,9 +58,9 @@ func test_the_apps_tile_opens_its_own_screen() -> void:
 
 
 func test_the_apps_tile_can_be_put_away_until_the_app_opens_again() -> void:
-	GameState.set_setting("reduce_motion", true)
 	var tile: AppsTile = _launcher._apps
-	tile._close.pressed.emit()
+	await _touch(tile._close)
+	await (Engine.get_main_loop() as SceneTree).create_timer(AppsTile.LEAVE_SECONDS * 2.0).timeout
 	assert_false(tile.visible)
 	assert_true(_main._screen == null, "closing it does not open its screen")
 	_main.get_node("UI/HUD")._build()
