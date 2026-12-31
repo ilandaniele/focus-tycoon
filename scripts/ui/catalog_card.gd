@@ -1,53 +1,60 @@
 class_name CatalogCard
 extends RefCounted
 
-const PICTURE_SIDE := 168.0
-const MIN_WIDTH := 300.0
-const MIN_COLUMNS := 2
-const LOCKED_ALPHA := 0.45
+const PICTURE_SIDE := 132.0
+const WIDTH := 208.0
+const LOCK_SIDE := 44.0
+const BAR_HEIGHT := 12.0
+const BLOCKED_ALPHA := 0.55
+const SILHOUETTE := Color(0.25, 0.19, 0.36, 0.55)
 
 
-static func grid(parent: Node) -> GridContainer:
-	var cards := GridContainer.new()
-	cards.columns = MIN_COLUMNS
-	cards.resized.connect(func() -> void: cards.columns = maxi(MIN_COLUMNS, floori(cards.size.x / MIN_WIDTH)))
-	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for gap in ["h_separation", "v_separation"]:
-		cards.add_theme_constant_override(gap, 14)
-	parent.add_child(cards)
+static func row(parent: Node) -> HBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	parent.add_child(scroll)
+	var cards := UIKit.hbox(12)
+	scroll.add_child(cards)
 	return cards
 
 
-static func add(parent: Node, title: String, detail: String, cost: Dictionary, unlock_level: int, action: Callable, preview: Texture2D, blocked_reason: String = "") -> void:
-	var reason := _reason(cost, unlock_level, blocked_reason)
+## Entry: title, detail, cost, unlock_level, picture, action, and optionally blocked (a reason) with a detour (where a tap leads instead).
+static func add(parent: Node, entry: Dictionary) -> Control:
 	var frame := MarginContainer.new()
-	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame.custom_minimum_size.x = WIDTH
 	frame.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(frame)
 	var body := UIKit.card(frame)
 	body.add_theme_constant_override("separation", 4)
-	var picture := UIKit.picture(preview, PICTURE_SIDE)
+	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	var picture := UIKit.picture(entry["picture"], PICTURE_SIDE)
 	body.add_child(picture)
-	body.add_child(_centered(UIKit.label(title, "HeaderLabel", true)))
-	var price := UIKit.cost_row(cost)
+	body.add_child(_centered(UIKit.label(entry["title"], "HeaderLabel", true)))
+	var price := UIKit.cost_row(entry["cost"])
 	price.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.add_child(price)
-	for line: String in [detail, reason]:
-		if line != "":
-			body.add_child(_centered(UIKit.label(line, "MutedLabel", true)))
-	if reason == "":
-		frame.add_child(_tap_area(frame, title, action))
-	else:
-		picture.modulate.a = LOCKED_ALPHA
+	if entry["detail"] != "":
+		body.add_child(_centered(UIKit.label(entry["detail"], "MutedLabel", true)))
+	_add_state(body, picture, entry)
+	if is_available(entry) or entry.has("detour"):
+		frame.add_child(tap_area(frame, entry["title"], entry["action"] if is_available(entry) else entry["detour"]))
+	return frame
 
 
-static func _centered(label: Label) -> Label:
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return label
+static func is_available(entry: Dictionary) -> bool:
+	return rank(entry) == 0
 
 
-static func _tap_area(frame: Control, title: String, action: Callable) -> Button:
+static func rank(entry: Dictionary) -> int:
+	if Economy.level() < int(entry["unlock_level"]):
+		return 2 + int(entry["unlock_level"])
+	if entry.get("blocked", "") != "":
+		return 2
+	return 0 if GameState.ledger.can_afford(entry["cost"]) else 1
+
+
+static func tap_area(frame: Control, title: String, action: Callable) -> Button:
 	var area := Button.new()
 	area.theme_type_variation = "CardTapArea"
 	area.tooltip_text = title
@@ -57,11 +64,34 @@ static func _tap_area(frame: Control, title: String, action: Callable) -> Button
 	return area
 
 
-static func _reason(cost: Dictionary, unlock_level: int, blocked_reason: String) -> String:
-	if Economy.level() < unlock_level:
-		return UIKit.fmt("build.locked_level", [unlock_level])
-	if blocked_reason != "":
-		return blocked_reason
-	if not GameState.ledger.can_afford(cost):
-		return UIKit.t("error.insufficient_funds")
-	return ""
+static func _add_state(body: VBoxContainer, picture: TextureRect, entry: Dictionary) -> void:
+	var level := int(entry["unlock_level"])
+	if Economy.level() < level:
+		picture.self_modulate = SILHOUETTE
+		_add_lock(picture)
+		var needed := float(Config.economy["levels"]["xp_thresholds"][level - 1])
+		_add_gap(body, Economy.balance("xp") / needed, UIKit.fmt("hud.level", [level]))
+	elif entry.get("blocked", "") != "":
+		picture.modulate.a = BLOCKED_ALPHA
+		body.add_child(_centered(UIKit.label(entry["blocked"], "MutedLabel", true)))
+	elif not is_available(entry):
+		var balances: Dictionary = GameState.ledger.balances
+		var gaps := NextAnimal.missing(entry["cost"], balances)
+		_add_gap(body, NextAnimal.progress(entry["cost"], balances), UIKit.fmt("build.short", [NextAnimal.minutes_left(Config.economy, gaps)]))
+
+
+static func _add_gap(body: VBoxContainer, progress: float, text: String) -> void:
+	body.add_child(UIKit.gap_bar(progress, BAR_HEIGHT))
+	body.add_child(_centered(UIKit.label(text, "MutedLabel", true)))
+
+
+static func _add_lock(picture: TextureRect) -> void:
+	var lock := UIKit.icon_rect("lock", LOCK_SIDE)
+	lock.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	lock.self_modulate = ThemeFactory.CREAM
+	picture.add_child(lock)
+
+
+static func _centered(label: Label) -> Label:
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label

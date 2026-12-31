@@ -5,6 +5,7 @@ signal ticked(remaining_s: int)
 signal phase_changed(state: int)
 signal focus_finished(record: Dictionary, reward: Dictionary)
 
+const PRACTICE_MODE := "practice"
 const NOTIFICATION_ID := "focus_phase_%d"
 
 var pending_summaries: Array = []
@@ -42,6 +43,16 @@ func start(minutes: int, mode: String, cycles: int = 1, break_min: int = 0) -> D
 	var focus: Dictionary = Config.economy["focus"]
 	if minutes < int(focus["min_minutes"]) or minutes > int(focus["max_minutes"]):
 		return {"ok": false, "error": "invalid_minutes"}
+	return _begin(minutes, mode, cycles, break_min)
+
+
+func start_practice() -> Dictionary:
+	if is_active() or MeditationService.is_active():
+		return {"ok": false, "error": "session_active"}
+	return _begin(int(Config.economy["practice"]["minutes"]), PRACTICE_MODE, 1, 0)
+
+
+func _begin(minutes: int, mode: String, cycles: int, break_min: int) -> Dictionary:
 	Platform.take_left_at()
 	paused_by_absence = false
 	GameState.timer.start(GameState.now(), GameState.new_uid("s"), minutes, mode, cycles, break_min)
@@ -145,12 +156,18 @@ func _finish_record(record: Dictionary) -> void:
 	var day := DayKey.of(int(record["ended_at"]), tz)
 	var min_reward: float = float(Config.economy["focus"]["min_reward_minutes"])
 	var rewarded_min := Stats.rewarded_focus_minutes(GameState.focus_sessions, day, tz, min_reward)
-	var reward := RewardCalculator.focus_reward(Config.economy, float(record["effective_min"]), record["status"] == "completed", rewarded_min)
+	var reward := reward_for(record["mode"], float(record["effective_min"]), record["status"] == "completed", rewarded_min)
 	GameState.add_focus_session(record)
 	Economy.grant(key, {"coins": reward["coins"], "nature": reward["nature"], "xp": reward["xp"]}, "focus")
 	pending_summaries.append({"record": record, "reward": reward})
 	GameState.save_now()
 	focus_finished.emit(record, reward)
+
+
+func reward_for(mode: String, minutes: float, completed: bool, rewarded_min: float) -> Dictionary:
+	if mode == PRACTICE_MODE and completed:
+		return Config.economy["practice"]["reward"].duplicate()
+	return RewardCalculator.focus_reward(Config.economy, minutes, completed, rewarded_min)
 
 
 func _phase_updated() -> void:

@@ -125,7 +125,7 @@ func _new_game() -> void:
 	timer = FocusTimer.new()
 	focus_sessions = []
 	meditation_sessions = []
-	progress = {"tutorial_step": 0, "tutorial_done": false, "achievements": {}, "daily_claimed": {},
+	progress = {"tutorial_done": false, "achievements": {}, "daily_claimed": {},
 		"objects_placed_by_day": {}, "entitlements": []}
 	settings = DEFAULT_SETTINGS.duplicate()
 
@@ -142,6 +142,8 @@ func _apply_data(data: Dictionary) -> void:
 	meditation_sessions = data["meditation_sessions"]
 	progress.merge(data["progress"], true)
 	settings.merge(data["settings"], true)
+	if park.objects.is_empty() and not progress.has("tutorial_played"):
+		progress["tutorial_done"] = false
 
 
 func _to_data() -> Dictionary:

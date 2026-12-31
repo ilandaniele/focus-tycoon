@@ -28,3 +28,10 @@ func test_missing_lists_only_the_gaps() -> void:
 
 func test_progress_averages_the_resources() -> void:
 	assert_near(NextAnimal.progress({"coins": 100, "nature": 10}, {"coins": 50, "nature": 90}), 0.75, 0.001)
+
+
+func test_minutes_left_adds_calm_for_the_nature_focus_does_not_cover() -> void:
+	var economy := {"focus": {"coins_per_min": 2, "nature_per_min": 0.1}, "meditation": {"nature_per_min": 2}}
+	assert_eq(NextAnimal.minutes_left(economy, {"coins": 50}), 25)
+	assert_eq(NextAnimal.minutes_left(economy, {"coins": 50, "nature": 10}), 29)
+	assert_eq(NextAnimal.minutes_left(economy, {"nature": 3}), 2)

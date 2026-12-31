@@ -3,7 +3,6 @@ extends VBoxContainer
 
 signal start_requested(mode: String)
 signal open_requested(screen_name: String)
-signal adopt_requested
 
 var _tiles: VBoxContainer
 var _sessions: HBoxContainer
@@ -48,7 +47,6 @@ func choose(mode: String) -> void:
 	_card = StartCard.new(mode)
 	_card.start_requested.connect(func() -> void: start_requested.emit(mode))
 	_card.options_requested.connect(func() -> void: open_requested.emit(mode))
-	_card.adopt_requested.connect(adopt_requested.emit)
 	_card.closed.connect(close_card)
 	add_child(_card)
 	_tiles.visible = false

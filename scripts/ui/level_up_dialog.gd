@@ -6,14 +6,16 @@ const PICTURE_SIZE := 120.0
 const MAX_PICTURES := 6
 
 
-static func show_card(from: Node, level: int, unlocked: Array) -> ModalDialog:
+static func show_card(from: Node, level: int, unlocked: Array, on_place: Callable) -> ModalDialog:
 	var dialog := ModalDialog.open(from, UIKit.fmt("levelup.title", [level]))
 	if not unlocked.is_empty():
 		dialog.body.add_child(UIKit.label(UIKit.t("levelup.unlocked"), "HeaderLabel"))
 		dialog.body.add_child(_unlocked_grid(unlocked.slice(0, MAX_PICTURES)))
 	if unlocked.size() > MAX_PICTURES:
 		dialog.body.add_child(UIKit.label(UIKit.fmt("levelup.more", [unlocked.size() - MAX_PICTURES]), "MutedLabel"))
-	dialog.add_button(UIKit.t("ui.continue"), true)
+	if not unlocked.is_empty():
+		dialog.add_button(UIKit.t("levelup.place"), true, on_place.bind(unlocked[0]))
+	dialog.add_button(UIKit.t("ui.continue"), unlocked.is_empty())
 	Juice.celebrate(dialog, "fanfare")
 	return dialog
 

@@ -6,6 +6,7 @@ signal animal_tapped(uid: String, actor: AnimalActor)
 signal placement_changed(active: bool, valid: bool)
 signal tap_resolved(result: Dictionary)
 signal nothing_tapped
+signal carry_placed
 signal edit_started
 signal edit_finished(result: Dictionary)
 
@@ -20,6 +21,7 @@ var _crowd := VisitorCrowd.new()
 var _marker := SelectionMarker.new()
 var _editor := SelectionEditor.new()
 var _flock := SkyFlock.new()
+var _carry := ItemCarry.new()
 
 @onready var _island_edge: IslandEdge = $IslandEdge
 @onready var _ground: TileMapLayer = $Ground
@@ -43,6 +45,10 @@ func _ready() -> void:
 	add_child(_marker)
 	add_child(_editor)
 	add_child(_flock)
+	add_child(_carry)
+	_carry.setup(_camera)
+	_carry.moved.connect(_on_carry_moved)
+	_carry.dropped.connect(_on_carry_dropped)
 	_editor.setup(_ground, _marker, _camera, _entities, _refresh_ground)
 	_editor.track(_objects, _actors)
 	_editor.started.connect(edit_started.emit)
@@ -80,6 +86,41 @@ func begin_placement(item_id: String) -> void:
 func begin_draw(item_id: String) -> void:
 	_placement.begin_draw(item_id)
 	_editor.begin_draw(item_id)
+
+
+## Takes an item from the catalog that is already under the finger; letting go puts it down.
+func carry(kind: String, id: String, screen_pos: Vector2) -> void:
+	if kind == "species":
+		begin_adopt_target(id)
+		_placement.show_carried(ArtRegistry.species_thumbnail(id))
+	else:
+		begin_placement(id)
+	_carry.start(screen_pos)
+
+
+func is_placing() -> bool:
+	return _placement.mode != PlacementController.Mode.NONE
+
+
+func _on_carry_moved(world_pos: Vector2) -> void:
+	if _placement.is_placing():
+		_move_ghost_to(IsoGrid.cell_at(_ground, world_pos))
+	else:
+		_placement.carry_to(world_pos)
+
+
+func _on_carry_dropped(world_pos: Vector2) -> void:
+	_on_carry_moved(world_pos)
+	if not _placement.is_placing():
+		_placement.hide_carried()
+		_tap_adopt_target(IsoGrid.cell_at(_ground, world_pos))
+	elif _placement.valid:
+		var result := _commit_placement()
+		tap_resolved.emit(result)
+		if result["ok"]:
+			_placement.cancel()
+	if not is_placing():
+		carry_placed.emit()
 
 
 func select(uid: String, part: String = EnclosureParts.WHOLE) -> void:
@@ -169,6 +210,7 @@ func _can_repeat(item: Dictionary) -> bool:
 
 
 func cancel_placement() -> void:
+	_carry.stop()
 	_editor.clear()
 	_placement.cancel()
 

@@ -2,6 +2,10 @@ class_name FocusScreen
 extends ScreenBase
 
 
+func backdrop() -> Backdrop:
+	return Backdrop.NONE
+
+
 func _ready() -> void:
 	super()
 	FocusService.focus_finished.connect(_on_focus_finished)

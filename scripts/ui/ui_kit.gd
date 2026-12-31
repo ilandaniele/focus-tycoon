@@ -183,6 +183,17 @@ static func picture(texture: Texture2D, side: float) -> TextureRect:
 	return rect
 
 
+static func gap_bar(value: float, height: float) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.max_value = 1.0
+	bar.step = 0.001
+	bar.value = value
+	bar.custom_minimum_size = Vector2(0, height)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return bar
+
+
 static func resource_pill(kind: String, value: int) -> PanelContainer:
 	var pill := PanelContainer.new()
 	pill.theme_type_variation = "PillPanel"

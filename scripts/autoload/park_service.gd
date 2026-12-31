@@ -285,6 +285,24 @@ func next_animal() -> Dictionary:
 	return NextAnimal.pick(species, owned, Economy.level(), homes)
 
 
+## The next animal, or the enclosure it needs first.
+func next_prize() -> Dictionary:
+	var species := next_animal()
+	if species.is_empty():
+		return {}
+	if not enclosures_for(species["id"]).is_empty():
+		return {"kind": "species", "id": species["id"], "cost": species["cost"]}
+	var home := home_item(species["biome"])
+	return {"kind": "item", "id": home["id"], "cost": home["cost"]}
+
+
+func home_item(biome: String) -> Dictionary:
+	for item: Dictionary in Config.items_in("enclosure"):
+		if item["biome"] == biome:
+			return item
+	return {}
+
+
 func enclosures_for(species_id: String) -> Array:
 	var species: Dictionary = Config.species.get(species_id, {})
 	var result: Array = []

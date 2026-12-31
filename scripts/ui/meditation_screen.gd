@@ -10,6 +10,10 @@ var _running: bool = false
 var _run: MeditationRun
 
 
+func backdrop() -> Backdrop:
+	return Backdrop.NONE
+
+
 func _ready() -> void:
 	_id = GameState.settings["meditation_id"]
 	super()

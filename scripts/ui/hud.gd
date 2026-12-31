@@ -3,7 +3,7 @@ extends Control
 
 signal open_requested(screen_name: String)
 signal start_requested(mode: String)
-signal adopt_requested
+signal prize_requested(prize: Dictionary)
 
 const NAV_ITEMS: Array[Dictionary] = [
 	{"id": "build", "key": "hud.build", "icon": "build"},
@@ -27,6 +27,10 @@ var _nature: PanelContainer
 var _level: Label
 var _xp: ProgressBar
 var _objectives: ObjectivesCard
+var _prize: NextPrizeCard
+var _wallet: Control
+var _extras: VBoxContainer
+var _quiet: Dictionary = {}
 var _nav: PanelContainer
 var _placement: PlacementBar
 var _buttons: Dictionary = {}
@@ -40,6 +44,8 @@ func _ready() -> void:
 	Economy.resources_changed.connect(_on_resources_changed)
 	Economy.objectives_changed.connect(_refresh_shortcuts)
 	Economy.level_up.connect(_on_level_up)
+	for changed: Signal in [ParkService.object_placed, ParkService.object_removed, ParkService.animal_adopted]:
+		changed.connect(func(_uid: String) -> void: _prize.refresh())
 	FocusService.started.connect(_refresh_launcher)
 	FocusService.ticked.connect(func(_remaining_s: int) -> void: _refresh_launcher())
 	FocusService.phase_changed.connect(func(_state: int) -> void: _refresh_launcher())
@@ -53,6 +59,25 @@ func bind_world(world: Variant) -> void:
 
 func button_for(id: String) -> Control:
 	return _buttons.get(id)
+
+
+func wallet_bottom() -> float:
+	return _wallet.get_global_rect().end.y
+
+
+## Leaves only what the current task needs on screen, until every reason is lifted.
+func set_quiet(reason: String, is_quiet: bool) -> void:
+	if is_quiet:
+		_quiet[reason] = true
+	else:
+		_quiet.erase(reason)
+	launcher.set_hidden(reason, is_quiet)
+	_refresh_quiet()
+
+
+func _refresh_quiet() -> void:
+	_extras.visible = _quiet.is_empty()
+	_nav.visible = _quiet.keys().all(func(reason: String) -> bool: return reason == "tutorial")
 
 
 func go_back() -> bool:
@@ -77,12 +102,14 @@ func _build() -> void:
 	root.add_child(_margined(_build_bottom(), 20))
 	_on_resources_changed(GameState.ledger.balances)
 	_refresh_shortcuts()
+	_refresh_quiet()
 
 
 func _build_top() -> VBoxContainer:
 	var column := UIKit.vbox(10)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bar := UIKit.card(column)
+	_wallet = bar.get_parent()
 	var row := UIKit.hbox(10)
 	bar.add_child(row)
 	_coins = UIKit.resource_pill("coins", 0)
@@ -92,15 +119,18 @@ func _build_top() -> VBoxContainer:
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	for node: Control in [_coins, _nature, _level]:
 		row.add_child(node)
-	_xp = ProgressBar.new()
-	_xp.show_percentage = false
-	_xp.max_value = 1.0
-	_xp.step = 0.001
-	_xp.custom_minimum_size = Vector2(0, 14)
+	_xp = UIKit.gap_bar(0.0, 14)
 	bar.add_child(_xp)
-	column.add_child(_build_shortcuts())
+	_extras = UIKit.vbox(10)
+	_extras.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_extras)
+	_extras.add_child(_build_shortcuts())
 	_objectives = ObjectivesCard.new()
-	column.add_child(_objectives)
+	_extras.add_child(_objectives)
+	_prize = NextPrizeCard.new()
+	_prize.ready_chosen.connect(prize_requested.emit)
+	_prize.focus_chosen.connect(func() -> void: launcher.choose(SessionModes.FOCUS))
+	_extras.add_child(_prize)
 	return column
 
 
@@ -140,7 +170,6 @@ func _build_launcher() -> SessionLauncher:
 		panel.close_card()
 		start_requested.emit(mode))
 	panel.open_requested.connect(open_requested.emit)
-	panel.adopt_requested.connect(adopt_requested.emit)
 	return panel
 
 
@@ -199,6 +228,7 @@ func _on_resources_changed(balances: Dictionary) -> void:
 	UIKit.set_pill_value(_nature, int(balances.get("nature", 0)))
 	_level.text = UIKit.fmt("hud.level", [Economy.level()])
 	_xp.value = _xp_fraction(int(balances.get("xp", 0)))
+	_prize.refresh()
 
 
 func _on_level_up(_level_reached: int, _unlocked: Array) -> void:
@@ -220,8 +250,7 @@ func _refresh_launcher() -> void:
 
 
 func _on_placement_changed(active: bool, valid: bool) -> void:
-	_nav.visible = not active
-	launcher.set_hidden("placement", active)
+	set_quiet("placement", active)
 	_placement.visible = active
 	_placement.show_confirm(not _world.is_drawing())
 	_placement.show_mirror(_world.can_mirror_placement())

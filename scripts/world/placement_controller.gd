@@ -9,6 +9,7 @@ const VALID_TINT := Color(0.45, 1.0, 0.55, 0.7)
 const INVALID_TINT := Color(1.0, 0.4, 0.35, 0.7)
 const GRID_TINT := Color(1, 1, 1, 0.35)
 const MARKER_LIFT := Vector2(0, -56)
+const CARRIED_SIDE := 120.0
 
 var mode := Mode.NONE
 var item_id := ""
@@ -44,6 +45,7 @@ func begin_item(new_item_id: String, new_size: Vector2i, start_cell: Vector2i) -
 	_paint_step = Vector2i.RIGHT
 	item_id = new_item_id
 	size = new_size
+	_marker.visible = true
 	adopt_targets.clear()
 	_set_flipped(false)
 	var texture := ArtRegistry.get_texture(ArtRegistry.item_key(item_id))
@@ -63,6 +65,24 @@ func begin_adopt(species_id: String, targets: Array[String]) -> void:
 	_ghost.visible = false
 	_overlay.queue_redraw()
 	changed.emit(true, not targets.is_empty())
+
+
+func show_carried(texture: Texture2D) -> void:
+	_ghost.texture = texture
+	_ghost.offset = -texture.get_size() / 2.0
+	_ghost.flip_h = false
+	_ghost.self_modulate = Color.WHITE
+	_ghost.scale = Vector2.ONE * CARRIED_SIDE / maxf(texture.get_width(), texture.get_height())
+	_ghost.visible = true
+	_marker.visible = false
+
+
+func carry_to(world_pos: Vector2) -> void:
+	_ghost.position = world_pos
+
+
+func hide_carried() -> void:
+	_ghost.visible = false
 
 
 func begin_draw(new_item_id: String) -> void:

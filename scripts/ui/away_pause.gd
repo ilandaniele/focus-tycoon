@@ -3,6 +3,8 @@ extends RefCounted
 
 
 static func offer_once(from: Node) -> void:
+	if not GameState.progress["tutorial_done"]:
+		return
 	var guard := Platform.session_guard
 	if GameState.settings["away_asked"] or not GameState.settings["away_pause"] or not guard.is_supported() or guard.has_permission():
 		return

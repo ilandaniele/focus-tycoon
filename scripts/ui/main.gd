@@ -29,6 +29,8 @@ var _summary_buffer: Array[Dictionary] = []
 var _modal_queue: Array[Callable] = []
 var _modal_open: bool = false
 var _perf_overlay: PerfOverlay
+var _waiting_toasts: Array[String] = []
+var _tray_place: Dictionary = {}
 var _last_back_ms: int = -REPEATED_BACK_MS
 
 
@@ -43,8 +45,9 @@ func _ready() -> void:
 	_hud.bind_world(_world)
 	_hud.open_requested.connect(open_screen)
 	_hud.start_requested.connect(_start_session)
-	_hud.adopt_requested.connect(_open_animals)
-	_tutorial.bind(_hud)
+	_hud.prize_requested.connect(_take_prize)
+	_tutorial.bind(_hud, _world)
+	_world.carry_placed.connect(_return_to_tray)
 	_world.object_tapped.connect(_on_object_tapped)
 	_world.animal_tapped.connect(_on_animal_tapped)
 	_world.tap_resolved.connect(_on_tap_resolved)
@@ -90,10 +93,11 @@ func open_screen(screen_name: String) -> void:
 		_screen.connect("placement_requested", _begin_placement)
 		_screen.connect("adopt_requested", _begin_adopt)
 		_screen.connect("draw_requested", _begin_draw)
+		_screen.connect("carry_requested", _begin_carry)
 	_host.add_child(_screen)
-	_tutorial.show_over(screen_name)
+	_tutorial.show_over(screen_name, _screen)
 	UIKit.fade_in(_screen)
-	_set_fullscreen_mode(true)
+	_show_park_behind(_screen.backdrop())
 
 
 func _start_session(mode: String) -> void:
@@ -101,9 +105,30 @@ func _start_session(mode: String) -> void:
 	_screen.call("start_saved")
 
 
-func _open_animals() -> void:
+func _open_catalog_at(id: String) -> void:
 	open_screen("build")
-	_screen.call("show_animals")
+	_screen.call("show_item", id)
+
+
+func _take_prize(prize: Dictionary) -> void:
+	if prize["kind"] == "species":
+		_begin_adopt(prize["id"])
+	else:
+		_begin_placement(prize["id"])
+
+
+func _begin_carry(kind: String, id: String, screen_pos: Vector2) -> void:
+	_tray_place = _screen.get("place")
+	close_screen()
+	_world.carry(kind, id, screen_pos)
+
+
+func _return_to_tray() -> void:
+	if _tutorial.visible and _tutorial.step() == TutorialOverlay.PRACTICE:
+		return
+	open_screen("build")
+	if GameState.progress["tutorial_done"]:
+		_screen.call("return_to", _tray_place)
 
 
 func close_screen() -> void:
@@ -113,7 +138,7 @@ func close_screen() -> void:
 	_screen.queue_free()
 	_screen = null
 	_tutorial.show_over("")
-	_set_fullscreen_mode(false)
+	_show_park_behind(ScreenBase.Backdrop.LIVE)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -148,10 +173,13 @@ func go_back() -> bool:
 	return true
 
 
-func _set_fullscreen_mode(open: bool) -> void:
-	_world.set_active(not open)
-	_hud.visible = not open
-	OS.low_processor_usage_mode = open
+func _show_park_behind(backdrop: ScreenBase.Backdrop) -> void:
+	var is_live := backdrop == ScreenBase.Backdrop.LIVE
+	_world.set_active(is_live)
+	_world.visible = backdrop != ScreenBase.Backdrop.NONE
+	_hud.visible = is_live
+	_hud.set_quiet("tray", is_live and _screen != null)
+	OS.low_processor_usage_mode = not is_live
 	_apply_frame_rate()
 
 
@@ -247,11 +275,13 @@ func _dismiss_sheet() -> void:
 
 
 func _on_achievement(id: String) -> void:
-	_toasts.push(UIKit.fmt("hud.achievement", [tr("ach." + id)]))
+	_waiting_toasts.append(UIKit.fmt("hud.achievement", [tr("ach." + id)]))
+	_pump_modals.call_deferred()
 
 
 func _on_level_up(level: int, unlocked: Array) -> void:
-	_enqueue_modal(LevelUpDialog.show_card.bind(_dialogs, level, unlocked))
+	_modal_queue.append(LevelUpDialog.show_card.bind(_dialogs, level, unlocked, _open_catalog_at))
+	_pump_modals.call_deferred()
 
 
 func _on_focus_finished(record: Dictionary, reward: Dictionary) -> void:
@@ -281,7 +311,8 @@ func _flush_summaries() -> void:
 	_summary_buffer.clear()
 	AudioService.stop_ambient()
 	AudioService.play_sfx("bell")
-	_enqueue_modal(SummaryDialog.show_entries.bind(_dialogs, entries))
+	_modal_queue.push_front(SummaryDialog.show_entries.bind(_dialogs, entries))
+	_pump_modals()
 
 
 func _resume_ambient() -> void:
@@ -289,13 +320,17 @@ func _resume_ambient() -> void:
 		AudioService.play_ambient(GameState.settings.get("ambient_id", "none"))
 
 
-func _enqueue_modal(builder: Callable) -> void:
-	_modal_queue.append(builder)
-	_pump_modals()
-
-
+## The chest of a session always opens before the level it unlocked.
 func _pump_modals() -> void:
-	if _modal_open or _modal_queue.is_empty():
+	if not _summary_buffer.is_empty() and not FocusService.is_active():
+		_flush_summaries()
+		return
+	if _modal_open:
+		return
+	if _modal_queue.is_empty():
+		for text in _waiting_toasts:
+			_toasts.push(text)
+		_waiting_toasts.clear()
 		return
 	_modal_open = true
 	var dialog: ModalDialog = _modal_queue.pop_front().call()

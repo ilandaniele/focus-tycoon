@@ -3,10 +3,8 @@ extends PanelContainer
 
 signal start_requested
 signal options_requested
-signal adopt_requested
 signal closed
 
-const ANIMAL_SIDE := 132.0
 const ENTER_S := 0.22
 const ENTER_SCALE := 0.96
 
@@ -24,7 +22,6 @@ func _init(session_mode: String) -> void:
 func _ready() -> void:
 	var column := UIKit.vbox(14)
 	add_child(column)
-	_add_next_animal(column)
 	column.add_child(UIKit.label(_plan_text(), _tone + "Label"))
 	column.add_child(UIKit.chips(_minute_options(), SessionModes.saved_minutes(mode), _set_minutes, _tone + "Chip", true))
 	_reward = AmountsRow.new(_tone)
@@ -38,37 +35,6 @@ func _ready() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		links.add_child(button)
 	_enter()
-
-
-func _add_next_animal(column: VBoxContainer) -> void:
-	var species := ParkService.next_animal()
-	if species.is_empty():
-		return
-	var row := UIKit.hbox(12)
-	column.add_child(row)
-	var text := UIKit.vbox(6)
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(text)
-	row.add_child(UIKit.picture(ArtRegistry.species_thumbnail(species["id"]), ANIMAL_SIDE))
-	var balances: Dictionary = GameState.ledger.balances
-	var gaps := NextAnimal.missing(species["cost"], balances)
-	var title_key := "home.next_ready" if gaps.is_empty() else "home.next_animal"
-	text.add_child(UIKit.label(UIKit.fmt(title_key, [UIKit.t("species." + species["id"])]), _tone + "Heading", true))
-	if gaps.is_empty():
-		text.add_child(UIKit.button(UIKit.t("home.bring"), adopt_requested.emit, _tone + "Chip"))
-		return
-	var missing := AmountsRow.new(_tone)
-	missing.show_amounts(UIKit.t("home.missing"), gaps, "%d")
-	text.add_child(missing)
-	var bar := ProgressBar.new()
-	bar.theme_type_variation = _tone + "Progress"
-	bar.show_percentage = false
-	bar.max_value = 1.0
-	bar.step = 0.001
-	bar.value = NextAnimal.progress(species["cost"], balances)
-	bar.custom_minimum_size = Vector2(0, 14)
-	text.add_child(bar)
 
 
 func _plan_text() -> String:

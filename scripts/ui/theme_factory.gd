@@ -223,6 +223,18 @@ static func _style_panels(theme: Theme) -> void:
 	theme.set_stylebox("panel", "ToastPanel", _box(INK, RADIUS, 20, 12))
 	theme.set_type_variation("PillPanel", "PanelContainer")
 	theme.set_stylebox("panel", "PillPanel", _box(CREAM, RADIUS, 14, 8))
+	theme.set_type_variation("WalletPill", "PanelContainer")
+	theme.set_stylebox("panel", "WalletPill", _box(SAND, RADIUS, 18, 8))
+	var sheet := _box(SAND, 0, 0, 0)
+	sheet.corner_radius_top_left = TILE_RADIUS
+	sheet.corner_radius_top_right = TILE_RADIUS
+	soften(sheet, 18, -4, 0.22)
+	theme.set_type_variation("SheetPanel", "PanelContainer")
+	theme.set_stylebox("panel", "SheetPanel", sheet)
+	var prize := _box(SUN, RADIUS, 18, 16)
+	soften(prize, 8, 3, 0.12)
+	theme.set_type_variation("PrizeReadyPanel", "PanelContainer")
+	theme.set_stylebox("panel", "PrizeReadyPanel", prize)
 	theme.set_type_variation("NavPanel", "PanelContainer")
 	theme.set_stylebox("panel", "NavPanel", _box(CREAM, TILE_RADIUS, 8, 6))
 	theme.set_type_variation("InsetPanel", "PanelContainer")

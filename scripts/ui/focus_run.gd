@@ -91,7 +91,7 @@ func _phase_total_s() -> int:
 func _prize_text(plan: Dictionary) -> String:
 	var minutes: float = plan.get("planned_min", 0)
 	var rewarded: float = Economy.day_metrics(GameState.today())["focus_minutes"]
-	var reward := RewardCalculator.focus_reward(Config.economy, minutes, true, rewarded)
+	var reward := FocusService.reward_for(str(plan.get("mode", "")), minutes, true, rewarded)
 	var text := UIKit.fmt("focus.prize", [UIKit.cost_text(reward)])
 	if minutes < float(Config.rewards["surprise"]["min_minutes"]):
 		return text

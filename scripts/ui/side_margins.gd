@@ -26,6 +26,14 @@ static func pin_to_bottom(panel: Control, bottom: float) -> void:
 	panel.offset_right -= side
 
 
+static func pin_to_top(panel: Control, top: float) -> void:
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 24)
+	panel.offset_top = top
+	var side := extra(panel.get_parent_area_size().x, PHONE_WIDTH)
+	panel.offset_left += side
+	panel.offset_right -= side
+
+
 func _init(max_width: float, left: float, right: float) -> void:
 	_max_width = max_width
 	_left = left

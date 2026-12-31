@@ -9,16 +9,21 @@ static func show_entries(from: Node, entries: Array) -> ModalDialog:
 	var dialog := ModalDialog.open(from, UIKit.t(summary["title_key"]))
 	if minutes > 0:
 		dialog.body.add_child(_centered(UIKit.fmt("summary.minutes_one" if minutes == 1 else "summary.minutes", [minutes]), "HeaderLabel"))
-	for key: String in rewards:
-		dialog.body.add_child(_reward_line(key, int(rewards[key])))
+	var chest: RewardChest = null
+	if rewards.has("coins") or rewards.has("nature"):
+		chest = RewardChest.new().setup(dialog, rewards)
+		dialog.body.add_child(chest)
+	else:
+		for key: String in rewards:
+			dialog.body.add_child(_reward_line(key, int(rewards[key])))
 	_add_grown(dialog, int(rewards.get("xp", 0)))
 	dialog.body.add_child(_centered(UIKit.t(summary["message_key"]), "MutedLabel"))
 	if summary["capped"]:
 		dialog.body.add_child(_centered(UIKit.t("summary.cap_hint"), "MutedLabel"))
-	var with_surprise := Economy.has_surprise()
-	if with_surprise:
-		dialog.body.add_child(SurpriseCard.new().setup(dialog))
-	dialog.add_button(UIKit.t("ui.continue"), not with_surprise)
+	var next := dialog.add_button(UIKit.t("ui.continue"), true)
+	if chest != null:
+		next.visible = false
+		chest.opened.connect(next.show)
 	for index in dialog.body.get_child_count():
 		Juice.enter(dialog.body.get_child(index), index)
 	return dialog

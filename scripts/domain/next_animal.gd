@@ -20,6 +20,14 @@ static func missing(cost: Dictionary, balances: Dictionary) -> Dictionary:
 	return result
 
 
+## Focus covers the coins; calm covers the nature that focus leaves behind.
+static func minutes_left(economy: Dictionary, gaps: Dictionary) -> int:
+	var focus: Dictionary = economy["focus"]
+	var focus_minutes := ceilf(float(gaps.get("coins", 0)) / float(focus["coins_per_min"]))
+	var nature_left := maxf(0.0, float(gaps.get("nature", 0)) - floorf(focus_minutes * float(focus["nature_per_min"])))
+	return int(focus_minutes + ceilf(nature_left / float(economy["meditation"]["nature_per_min"])))
+
+
 static func progress(cost: Dictionary, balances: Dictionary) -> float:
 	var saved := 0.0
 	for resource: String in cost:
