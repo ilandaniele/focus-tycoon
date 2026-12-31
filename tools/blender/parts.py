@@ -7,6 +7,7 @@ from mathutils import Vector
 import colors
 import flora
 import foliage
+import surfaces
 
 ROUGHNESS = 0.9
 GLOW_STRENGTH = 1.2
@@ -185,6 +186,8 @@ def _shape(part: dict) -> bpy.types.Object:
 
 
 def _flat_material(part: dict) -> bpy.types.Material:
+    if part.get("surface") == "water":
+        return surfaces.water(part["color"])
     material = bpy.data.materials.new("shape")
     material.use_nodes = True
     bsdf = principled(material)
@@ -192,6 +195,8 @@ def _flat_material(part: dict) -> bpy.types.Material:
     bsdf.inputs["Base Color"].default_value = color
     bsdf.inputs["Roughness"].default_value = ROUGHNESS
     bsdf.inputs["Alpha"].default_value = part.get("alpha", 1.0)
+    if part.get("surface") == "wood":
+        surfaces.wood(material, bsdf, part["color"])
     if part.get("glow", False):
         bsdf.inputs["Emission Color"].default_value = color
         bsdf.inputs["Emission Strength"].default_value = GLOW_STRENGTH

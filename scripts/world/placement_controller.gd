@@ -77,7 +77,7 @@ func begin_draw(new_item_id: String) -> void:
 
 func move_to(new_cell: Vector2i) -> void:
 	cell = new_cell
-	valid = GameState.park.can_place(size, cell)
+	valid = GameState.park.can_place(size, cell, item_id)
 	_ghost.position = IsoGrid.footprint_center(_ground, cell, size)
 	_ghost.self_modulate = VALID_TINT if valid else INVALID_TINT
 	_marker.texture = ArtRegistry.get_texture("ui/mark_ok" if valid else "ui/mark_bad")
@@ -92,7 +92,7 @@ func paint_next() -> void:
 	painted = true
 	_last_painted = cell
 	var ahead := cell + _paint_step * size
-	move_to(ahead if GameState.park.can_place(size, ahead) else GameState.park.nearest_free_cell(size, cell))
+	move_to(ahead if GameState.park.can_place(size, ahead, item_id) else GameState.park.nearest_free_cell(size, cell, item_id))
 
 
 func can_mirror() -> bool:

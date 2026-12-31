@@ -19,6 +19,7 @@ var _shown_scales: Dictionary = {}
 var _crowd := VisitorCrowd.new()
 var _marker := SelectionMarker.new()
 var _editor := SelectionEditor.new()
+var _flock := SkyFlock.new()
 
 @onready var _island_edge: IslandEdge = $IslandEdge
 @onready var _ground: TileMapLayer = $Ground
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_placement.changed.connect(placement_changed.emit)
 	add_child(_marker)
 	add_child(_editor)
+	add_child(_flock)
 	_editor.setup(_ground, _marker, _camera, _entities, _refresh_ground)
 	_editor.track(_objects, _actors)
 	_editor.started.connect(edit_started.emit)
@@ -71,7 +73,7 @@ func set_active(active: bool) -> void:
 
 func begin_placement(item_id: String) -> void:
 	var size := IsoGrid.size_of(Config.item(item_id))
-	var start := GameState.park.nearest_free_cell(size, IsoGrid.origin_for(IsoGrid.cell_at(_ground, _camera.position), size))
+	var start := GameState.park.nearest_free_cell(size, IsoGrid.origin_for(IsoGrid.cell_at(_ground, _camera.position), size), item_id)
 	_placement.begin_item(item_id, size, start)
 
 
@@ -273,15 +275,16 @@ func _refresh_growth(nodes: Dictionary) -> bool:
 
 func _refresh_visitors() -> void:
 	_crowd.refresh(_entities, _ground, GameState.park)
+	_flock.refresh(IsoGrid.map_rect(_ground, GameState.park.map_size), GameState.park)
 
 
 func _enclosure_points(enclosure_uid: String) -> Array[Vector2]:
 	var enclosure: Dictionary = GameState.park.objects[enclosure_uid]
-	var decor := EnclosureParts.decor_cells(Config.item(enclosure["item_id"]), enclosure)
+	var cells := GameState.park.cells_of(enclosure_uid)
+	var busy := EnclosureParts.standing_cells(Config.item(enclosure["item_id"]), enclosure) + GameState.park.guest_cells(cells)
+	var free := cells.filter(func(cell: Vector2i) -> bool: return not busy.has(cell))
 	var points: Array[Vector2] = []
-	for covered in GameState.park.cells_of(enclosure_uid):
-		if not decor.has(covered):
-			points.append(_ground.map_to_local(covered))
+	points.assign((cells if free.is_empty() else free).map(_ground.map_to_local))
 	return points
 
 
@@ -329,7 +332,8 @@ func _on_object_moved(uid: String) -> void:
 	_refresh_ground_cover()
 	if not _objects.has(uid):
 		return
-	_objects[uid].place(_ground, GameState.park.objects[uid]["cell"])
+	for moved: String in GameState.park.guests_in(uid) + [uid]:
+		_objects[moved].place(_ground, GameState.park.objects[moved]["cell"])
 	if _objects[uid] is PlacedObject:
 		_objects[uid].flip_h = GameState.park.is_flipped(uid)
 	_refresh_all_points()
@@ -451,7 +455,7 @@ func _ground_hit(world_pos: Vector2, uid: String) -> Dictionary:
 
 
 func _tap_adopt_target(cell: Vector2i) -> void:
-	var uid := GameState.park.object_at(cell)
+	var uid := GameState.park.yard_at(cell)
 	if _placement.adopt_targets.has(uid):
 		tap_resolved.emit(_adopt_into(uid))
 

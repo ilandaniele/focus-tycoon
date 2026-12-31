@@ -1,0 +1,21 @@
+{
+	"most": 5,
+	"everywhere": ["swallow"],
+	"by_biome": {
+		"meadow": ["swallow", "dove"],
+		"farm": ["dove"],
+		"forest": ["macaw", "toucan"],
+		"savanna": ["hawk"],
+		"desert": ["hawk"],
+		"ice": ["gull"],
+		"water": ["gull"]
+	},
+	"birds": {
+		"swallow": {"speed": 150, "beats": 26, "height": 130},
+		"dove": {"speed": 105, "beats": 22, "height": 120},
+		"macaw": {"speed": 105, "beats": 18, "height": 130},
+		"toucan": {"speed": 95, "beats": 18, "height": 120},
+		"gull": {"speed": 90, "beats": 14, "height": 160},
+		"hawk": {"speed": 75, "beats": 12, "height": 190}
+	}
+}

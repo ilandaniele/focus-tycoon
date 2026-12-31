@@ -33,6 +33,7 @@ var _draft: Dictionary = {}
 var _cells: Array[Vector2i] = []
 var _error := ""
 var _carried := Vector2.ZERO
+var _guests: Array[String] = []
 var _drawn_item := ""
 
 
@@ -82,6 +83,9 @@ func grab(world_pos: Vector2) -> bool:
 	_draft = {}
 	_error = ""
 	_grab = _pick_grab(world_pos)
+	_guests.clear()
+	if _grab == Grab.MOVE and part == EnclosureParts.WHOLE:
+		_guests = GameState.park.guests_in(uid)
 	return _grab != Grab.NONE
 
 
@@ -133,7 +137,7 @@ func _highlight(id: String) -> void:
 func _pick_grab(at: Vector2) -> Grab:
 	if is_drawing():
 		_grabbed_cell = IsoGrid.cell_at(_layer, at)
-		return Grab.DRAW if GameState.park.can_place(Vector2i.ONE, _grabbed_cell) else Grab.NONE
+		return Grab.DRAW if GameState.park.can_place(Vector2i.ONE, _grabbed_cell, _drawn_item) else Grab.NONE
 	if uid == "" or not GameState.park.objects.has(uid):
 		return Grab.NONE
 	if part != EnclosureParts.WHOLE:
@@ -150,7 +154,8 @@ func _hits_part(at: Vector2) -> bool:
 
 
 func _hits_object(at: Vector2) -> bool:
-	if GameState.park.object_at(IsoGrid.cell_at(_layer, at)) == uid:
+	var cell := IsoGrid.cell_at(_layer, at)
+	if uid in [GameState.park.object_at(cell), GameState.park.yard_at(cell)]:
 		return true
 	return _views.has(uid) and _views[uid] is PlacedObject and _views[uid].hits(at)
 
@@ -206,11 +211,16 @@ func _carry(offset: Vector2) -> void:
 	if part != EnclosureParts.WHOLE:
 		_views[uid].nudge(part, offset)
 		return
-	_views[uid].position += offset
-	_views[uid].z_index = DRAGGED_Z
+	for view: Node2D in _carried_views():
+		view.position += offset
+		view.z_index = DRAGGED_Z
 	for actor in _residents():
 		actor.carry(offset)
 		actor.z_index = DRAGGED_Z
+
+
+func _carried_views() -> Array:
+	return ([uid] + _guests).map(func(carried: String) -> Node2D: return _views[carried])
 
 
 func _residents() -> Array:
@@ -229,19 +239,19 @@ func _drag_shape(at: Vector2) -> void:
 		wanted = EnclosureShape.sculpted(_cells, _grabbed_cell, side, _grabbed_cell + step)
 	if wanted.is_empty() or (_draft.is_empty() and wanted.size() == _cells.size()):
 		return
-	var open := GameState.park.open_cells(wanted, uid)
+	var open := GameState.park.open_cells(wanted, _entry["item_id"], uid)
 	_show_shape(_entry, open if open.size() < _cells.size() else EnclosureShape.joined(open, _cells[0]))
 
 
 func _drag_drawing(at: Vector2) -> void:
-	var open := GameState.park.open_cells(EnclosureShape.box(_grabbed_cell, IsoGrid.cell_at(_layer, at)))
+	var open := GameState.park.open_cells(EnclosureShape.box(_grabbed_cell, IsoGrid.cell_at(_layer, at)), _drawn_item)
 	var blank := ParkService.blank_entry(NEW_UID, _drawn_item, _grabbed_cell)
 	_show_shape(blank, EnclosureShape.joined(open, _grabbed_cell))
 
 
 func _show_shape(entry: Dictionary, cells: Array[Vector2i]) -> void:
 	_error = ParkService.shape_error(entry["item_id"], "" if is_drawing() else uid, cells)
-	_show(EnclosureShape.entry_for(Config.item(entry["item_id"]), entry, cells))
+	_show(EnclosureShape.entry_for(Config.item(entry["item_id"]), entry, cells, GameState.park.guest_cells(cells)))
 
 
 func _show(draft: Dictionary) -> void:
@@ -336,6 +346,8 @@ func _restore() -> void:
 		return
 	if _views.has(uid):
 		_views[uid].place(_layer, _entry["cell"])
+	for guest in _guests:
+		_views[guest].place(_layer, GameState.park.objects[guest]["cell"])
 	_mark(_entry, "")
 
 
@@ -344,11 +356,11 @@ func _land(cell: Vector2i) -> void:
 	if not _views.has(uid):
 		return
 	var left: Vector2 = IsoGrid.offset_of(cell - _entry["cell"]) - _carried
-	var view: Node2D = _views[uid]
-	var home := view.position
-	view.z_index = 0
-	view.position = home - left
-	view.create_tween().tween_property(view, "position", home, SETTLE_SECONDS).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+	for view: Node2D in _carried_views():
+		var home := view.position
+		view.z_index = 0
+		view.position = home - left
+		view.create_tween().tween_property(view, "position", home, SETTLE_SECONDS).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
 	for actor: AnimalActor in _residents():
 		actor.z_index = 0
 		actor.carry(left)

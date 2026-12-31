@@ -36,7 +36,8 @@ func test_pieces_stay_inside_and_apart() -> void:
 	assert_false(ParkService.move_part(_uid, "decor:0", _corner() + Vector2i(2, 0)))
 	assert_false(ParkService.move_part(_uid, "decor:0", _corner() + Vector2i(3, 0)))
 	assert_false(ParkService.move_part(_uid, EnclosureParts.BORDER, _corner()))
-	assert_true(ParkService.move_part(_uid, "detail:0", _corner() + Vector2i(2, 0)))
+	assert_false(ParkService.move_part(_uid, "detail:0", _corner() + Vector2i(2, 0)), "the trough stands on its own cell")
+	assert_true(ParkService.move_part(_uid, "detail:1", _corner() + Vector2i(2, 0)))
 
 
 func test_the_sign_stays_on_the_front_edge() -> void:
@@ -165,3 +166,47 @@ func test_drawing_builds_an_enclosure_of_any_size() -> void:
 	assert_eq(Economy.balance("coins"), coins - (200 - 23))
 	assert_true(world._objects.has(uid))
 	world.free()
+
+
+func _plant_beside() -> Dictionary:
+	var spot := _corner() + Vector2i(3, 1)
+	return {"uid": ParkService.buy_and_place("fern", spot)["uid"], "cell": spot}
+
+
+func test_stretching_the_barrier_takes_plants_inside() -> void:
+	var fern := _plant_beside()
+	var world := _open_world()
+	world.select(_uid)
+	_pull(world, _handle(world, Vector2i.RIGHT), Vector2(1, 0))
+	assert_eq(GameState.park.cells_of(_uid).size(), 12, "the plant leaves no hole in the enclosure")
+	assert_eq(GameState.park.yard_at(fern["cell"]), _uid)
+	assert_eq(GameState.park.object_at(fern["cell"]), fern["uid"])
+	assert_eq(GameState.park.guests_in(_uid), [fern["uid"]] as Array[String])
+	GameState.save_now()
+	GameState.load_or_new()
+	assert_eq(GameState.park.guests_in(_uid), [fern["uid"]] as Array[String], "still inside after loading")
+	world.free()
+
+
+func test_plants_inside_travel_with_the_enclosure() -> void:
+	var spot := _corner() + Vector2i(1, 1)
+	var fern: String = ParkService.buy_and_place("fern", spot)["uid"]
+	var world := _open_world()
+	world.select(_uid)
+	_pull(world, world._ground.map_to_local(spot), Vector2(-1, 1))
+	assert_eq(GameState.park.objects[fern]["cell"], spot + Vector2i(-1, 1))
+	assert_eq(GameState.park.object_at(spot + Vector2i(-1, 1)), fern)
+	world.free()
+
+
+func test_a_plant_pushes_the_piece_that_was_on_its_spot() -> void:
+	var spot := _corner() + Vector2i(_offset("decor:0"))
+	assert_true(ParkService.buy_and_place("fern", spot)["ok"])
+	assert_true(_corner() + Vector2i(_offset("decor:0")) != spot)
+	assert_false(ParkService.can_move_part(_uid, "decor:1", spot), "and it cannot come back on top")
+
+
+func test_buildings_and_paths_stay_outside() -> void:
+	assert_false(GameState.park.can_place(Vector2i.ONE, _corner(), "path_dirt"))
+	assert_false(GameState.park.can_place(Vector2i.ONE, _corner(), "ice_cream_cart"))
+	assert_false(GameState.park.can_place(Vector2i(3, 3), _corner(), "enclosure_forest"))

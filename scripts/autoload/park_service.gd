@@ -17,7 +17,7 @@ func buy_and_place(item_id: String, cell: Vector2i, flipped: bool = false) -> Di
 	if locked != "":
 		return _fail(locked)
 	var size := _size_of(item)
-	if not GameState.park.can_place(size, cell):
+	if not GameState.park.can_place(size, cell, item_id):
 		return _fail("invalid_cell")
 	if not GameState.ledger.can_afford(item["cost"]):
 		return _fail("insufficient_funds")
@@ -29,6 +29,7 @@ func buy_and_place(item_id: String, cell: Vector2i, flipped: bool = false) -> Di
 	if _grows(item):
 		GameState.park.set_start_xp(uid, Economy.balance("xp"))
 	object_placed.emit(uid)
+	_make_room_for(uid)
 	return {"ok": true, "error": "", "uid": uid}
 
 
@@ -49,7 +50,25 @@ func move_object(uid: String, cell: Vector2i, flipped: bool = false) -> bool:
 	GameState.park.set_flipped(uid, flipped)
 	GameState.mark_dirty()
 	object_moved.emit(uid)
+	_make_room_for(uid)
 	return true
+
+
+## The pieces of an enclosure step aside when something is planted on their spot.
+func _make_room_for(uid: String) -> void:
+	if _is_enclosure(uid):
+		return
+	var park := GameState.park
+	var yards: Dictionary = {}
+	for cell in park.cells_of(uid):
+		yards[park.yard_at(cell)] = true
+	yards.erase("")
+	for yard: String in yards:
+		var refitted: Dictionary = park.objects[yard].duplicate(true)
+		EnclosureParts.refit(_item_of(yard), park.objects[yard], refitted, park.guest_cells(park.cells_of(yard)))
+		if refitted.get("parts", {}) != park.objects[yard].get("parts", {}):
+			park.set_shape(yard, refitted)
+			object_resized.emit(yard)
 
 
 func can_mirror(item_id: String) -> bool:
@@ -59,7 +78,7 @@ func can_mirror(item_id: String) -> bool:
 
 func can_move_part(uid: String, part: String, cell: Vector2i) -> bool:
 	var entry: Dictionary = GameState.park.objects[uid]
-	return EnclosureParts.can_move(_item_of(uid), entry, part, cell - entry["cell"])
+	return GameState.park.object_at(cell) == uid and EnclosureParts.can_move(_item_of(uid), entry, part, cell - entry["cell"])
 
 
 func move_part(uid: String, part: String, cell: Vector2i) -> bool:
@@ -134,7 +153,7 @@ func shape_error(item_id: String, uid: String, cells: Array[Vector2i]) -> String
 		return "too_small"
 	if cells.size() > int(_growth_tuning()["max_cells"]):
 		return "too_big"
-	if not GameState.park.can_cover(cells, uid):
+	if not GameState.park.can_cover(cells, item_id, uid):
 		return "no_room"
 	if not EnclosureShape.is_connected_shape(cells):
 		return "cannot_shrink"
@@ -172,7 +191,7 @@ func buy_shape(item_id: String, cells: Array[Vector2i]) -> Dictionary:
 		return _fail(error)
 	var cost := shape_cost(item_id, "", cells.size())
 	var uid := GameState.new_uid("o")
-	GameState.park.set_shape(uid, EnclosureShape.entry_for(item, blank_entry(uid, item_id, cells[0]), cells))
+	GameState.park.set_shape(uid, EnclosureShape.entry_for(item, blank_entry(uid, item_id, cells[0]), cells, GameState.park.guest_cells(cells)))
 	_count_placement()
 	Economy.spend("buy:" + uid, cost, "buy:" + item_id)
 	object_placed.emit(uid)
@@ -193,7 +212,7 @@ func reshape(uid: String, cells: Array[Vector2i]) -> Dictionary:
 		return _fail(error)
 	var cost := shape_cost(item_id, uid, cells.size())
 	var refund := shape_refund(uid, cells.size())
-	GameState.park.set_shape(uid, EnclosureShape.entry_for(_item_of(uid), entry, cells))
+	GameState.park.set_shape(uid, EnclosureShape.entry_for(_item_of(uid), entry, cells, GameState.park.guest_cells(cells)))
 	var operation := "%s:%d" % [uid, GameState.ledger.applied_count()]
 	if refund > 0:
 		Economy.grant("unshape:" + operation, {"coins": refund}, "refund")

@@ -2,7 +2,7 @@ class_name GroundCover
 extends Node2D
 
 const GAP := 4
-const DETAIL_KEYS: Array[String] = ["cover/water_hole", "cover/ice_hole"]
+const DETAIL_KEYS: Array[String] = ["cover/ice_hole"]
 
 static var _atlas: Texture2D
 static var _regions: Dictionary = {}

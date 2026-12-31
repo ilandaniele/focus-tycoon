@@ -11,6 +11,7 @@ const PATH_KINDS := {
 }
 const FLOOR_KINDS := {
 	"meadow": Kind.MEADOW,
+	"farm": Kind.MEADOW,
 	"forest": Kind.LITTER,
 	"ice": Kind.SNOW,
 	"savanna": Kind.SAVANNA,

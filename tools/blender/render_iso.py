@@ -34,7 +34,7 @@ def main(only: list) -> None:
             for mask in range(1, JOIN_MASKS) if "arm" in spec else ():
                 render_object(stage, specs["palette"], "%s_%d" % (key, mask), {**spec, "parts": parts.joined(spec, mask)})
                 rendered += 1
-    for group in ("animals", "visitors"):
+    for group in ("animals", "flyers", "visitors"):
         for actor_id, spec in specs[group].items():
             key = "%s/%s" % (group, actor_id)
             if _wanted(key, only):
@@ -77,7 +77,7 @@ def render_actor(stage: dict, key: str, spec: dict) -> None:
     if "coat" in spec:
         animals.dress({**stage["coats"][spec["coat"]], **spec.get("coat_tune", {})}, plan is not None)
     iso_scene.frame(stage, canvas, anchor)
-    strips = [strip for strip in STRIPS if animals.can(spec, strip[0])]
+    strips = [strip for strip in STRIPS if animals.can(spec, strip[0]) and strip[0] in spec.get("strips", [strip[0]])]
     frames = []
     for action, away in strips:
         animals.face(motion, away)

@@ -69,7 +69,7 @@ static func is_connected_shape(cells: Array[Vector2i]) -> bool:
 
 
 ## The saved entry for a new outline. Its pieces stay where they were whenever that spot is still inside.
-static func entry_for(item: Dictionary, entry: Dictionary, cells: Array[Vector2i]) -> Dictionary:
+static func entry_for(item: Dictionary, entry: Dictionary, cells: Array[Vector2i], taken: Array[Vector2i] = []) -> Dictionary:
 	var shaped := entry.duplicate(true)
 	if not _holds_base(cells, entry["cell"], entry["size"]):
 		shaped["cell"] = _corner(cells)
@@ -79,7 +79,7 @@ static func entry_for(item: Dictionary, entry: Dictionary, cells: Array[Vector2i
 	var base := ParkModel.rect_cells(shaped["cell"], shaped["size"])
 	shaped["extra"] = cells.filter(func(cell: Vector2i) -> bool: return not base.has(cell)) \
 		.map(func(cell: Vector2i) -> Vector2i: return cell - shaped["cell"])
-	EnclosureParts.refit(item, entry, shaped)
+	EnclosureParts.refit(item, entry, shaped, taken)
 	return shaped
 
 

@@ -13,12 +13,14 @@ var store_offers: Dictionary = {}
 var focus_pro: Dictionary = {}
 var rewards: Dictionary = {}
 var gardens: Dictionary = {}
+var sky_birds: Dictionary = {}
 
 
 func _ready() -> void:
 	economy = ConfigLoader.load_json(DATA_DIR + "economy.json")
 	var catalog_file: Dictionary = ConfigLoader.load_json(DATA_DIR + "catalog.json")
 	catalog = _by_id(catalog_file["items"])
+	ParkLayer.learn(catalog)
 	expansions = catalog_file["expansions"]
 	species = _by_id(ConfigLoader.load_json(DATA_DIR + "species.json")["species"])
 	animal_strides = ConfigLoader.load_json(DATA_DIR + "animal_strides.json")
@@ -28,6 +30,7 @@ func _ready() -> void:
 	focus_pro = ConfigLoader.load_json(DATA_DIR + "focus_pro.json")
 	rewards = ConfigLoader.load_json(DATA_DIR + "rewards.json")
 	gardens = ConfigLoader.load_json(DATA_DIR + "gardens.json")
+	sky_birds = ConfigLoader.load_json(DATA_DIR + "sky_birds.json")
 
 
 func item(id: String) -> Dictionary:

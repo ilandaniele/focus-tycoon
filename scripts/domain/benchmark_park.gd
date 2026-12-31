@@ -2,7 +2,7 @@ class_name BenchmarkPark
 extends RefCounted
 
 const OBJECT_COUNT := 180
-const ANIMAL_COUNT := 75
+const ANIMAL_COUNT := 77
 const DAY_SECONDS := 86400
 const DEMO_FOCUS_MINUTES: Array[int] = [50, 25, 75, 40, 100, 60, 45]
 const DEMO_MODES: Array[String] = ["study", "work", "reading", "project"]

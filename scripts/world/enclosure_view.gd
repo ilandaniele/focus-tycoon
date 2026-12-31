@@ -27,9 +27,13 @@ var _parts: Dictionary = {}
 static func details(layer: TileMapLayer, entry: Dictionary) -> Array[Dictionary]:
 	var item := Config.item(entry["item_id"])
 	var found: Array[Dictionary] = []
-	for part in EnclosureParts.ids(item, EnclosureParts.DETAIL):
+	for part in _flat_details(item):
 		found.append({"key": EnclosureParts.art_key(item, part), "at": spot(layer, entry, part), "tint": Color.WHITE})
 	return found
+
+
+static func _flat_details(item: Dictionary) -> Array[String]:
+	return EnclosureParts.ids(item, EnclosureParts.DETAIL).filter(func(part: String) -> bool: return not EnclosureParts.stands(item, part))
 
 
 static func spot(layer: TileMapLayer, entry: Dictionary, part: String) -> Vector2:
@@ -68,7 +72,7 @@ func show_entry(layer: TileMapLayer, entry: Dictionary, animated: bool) -> void:
 	var cells := ParkModel.entry_cells(entry, entry["cell"])
 	for covered in cells:
 		_add_border(item, covered, cells, layer.map_to_local(covered) - position)
-	for part in EnclosureParts.ids(item, EnclosureParts.DECOR):
+	for part in EnclosureParts.standing_ids(item):
 		_add_piece(part, EnclosureParts.art_key(item, part), spot(layer, entry, part) - position, 0)
 	if has_barrier(item):
 		_add_sign(spot(layer, entry, EnclosureParts.SIGN) - position)
@@ -117,7 +121,7 @@ func part_at(world_pos: Vector2) -> Dictionary:
 
 func detail_at(layer: TileMapLayer, world_pos: Vector2) -> String:
 	var item := Config.item(_item_id)
-	for part in EnclosureParts.ids(item, EnclosureParts.DETAIL):
+	for part in _flat_details(item):
 		var picture := ArtRegistry.get_texture(EnclosureParts.art_key(item, part)).get_size() / ArtRegistry.ASSET_SCALE
 		var reach := (picture * 0.4).max(MIN_DETAIL_REACH)
 		if ((world_pos - spot(layer, _entry, part)) / reach).length() < 1.0:

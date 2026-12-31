@@ -46,12 +46,14 @@ static func next_cell(current: Vector2i, previous: Vector2i, cells: Array[Vector
 static func viewing_cells(park: ParkModel, catalog: Dictionary) -> Array[Vector2i]:
 	var views: Array[Vector2i] = []
 	for cell in path_cells(park, catalog):
-		for step in STEPS:
-			var uid := park.object_at(cell + step)
-			if uid != "" and _is_attraction(park, park.objects[uid], catalog):
-				views.append(cell)
-				break
+		if STEPS.any(func(step: Vector2i) -> bool: return _attracts(park, cell + step, catalog)):
+			views.append(cell)
 	return views
+
+
+static func _attracts(park: ParkModel, cell: Vector2i, catalog: Dictionary) -> bool:
+	return [park.object_at(cell), park.yard_at(cell)].any(func(uid: String) -> bool:
+		return uid != "" and _is_attraction(park, park.objects[uid], catalog))
 
 
 static func visitor_count(park: ParkModel, catalog: Dictionary, tuning: Dictionary) -> int:

@@ -14,6 +14,7 @@ var unlocked_size: int
 var objects: Dictionary = {}
 var animals: Dictionary = {}
 var _occupancy: Dictionary = {}
+var _yards: Dictionary = {}
 
 
 func _init(p_map_size: int, p_unlocked_size: int) -> void:
@@ -46,25 +47,50 @@ func grow(new_size: int) -> void:
 	var offset := Vector2i.ONE * ((new_size - map_size) / 2)
 	map_size = new_size
 	_occupancy.clear()
+	_yards.clear()
 	for entry: Dictionary in objects.values():
 		entry["cell"] += offset
 		_occupy(entry["uid"])
 
 
-func can_place(size: Vector2i, cell: Vector2i, ignore_uid: String = "") -> bool:
-	return can_cover(rect_cells(cell, size), ignore_uid)
+func can_place(size: Vector2i, cell: Vector2i, item_id: String = "") -> bool:
+	return can_cover(rect_cells(cell, size), item_id)
 
 
 func can_move(uid: String, cell: Vector2i) -> bool:
-	return objects.has(uid) and can_cover(entry_cells(objects[uid], cell), uid)
+	if not objects.has(uid) or not can_cover(entry_cells(objects[uid], cell), objects[uid]["item_id"], uid):
+		return false
+	var carried := guests_in(uid)
+	var step: Vector2i = cell - objects[uid]["cell"]
+	return carried.all(func(guest: String) -> bool:
+		return cells_of(guest).all(func(covered: Vector2i) -> bool:
+			var occupant: String = _occupancy.get(covered + step, "")
+			return occupant == "" or carried.has(occupant)))
+
+
+## Plants and ornaments standing completely inside an enclosure. They travel with it.
+func guests_in(uid: String) -> Array[String]:
+	var found: Array[String] = []
+	if ParkLayer.of(objects[uid]["item_id"]) != ParkLayer.Layer.YARD:
+		return found
+	for covered in cells_of(uid):
+		var guest: String = _occupancy.get(covered, "")
+		if guest != "" and not found.has(guest) and cells_of(guest).all(func(cell: Vector2i) -> bool: return yard_at(cell) == uid):
+			found.append(guest)
+	return found
+
+
+## Cells of an outline already taken by plants and ornaments.
+func guest_cells(cells: Array[Vector2i]) -> Array[Vector2i]:
+	return cells.filter(func(cell: Vector2i) -> bool: return _occupancy.has(cell))
 
 
 func cells_of(uid: String) -> Array[Vector2i]:
 	return entry_cells(objects[uid], objects[uid]["cell"])
 
 
-func open_cells(cells: Array[Vector2i], ignore_uid: String = "") -> Array[Vector2i]:
-	return cells.filter(func(cell: Vector2i) -> bool: return can_cover([cell], ignore_uid))
+func open_cells(cells: Array[Vector2i], item_id: String, ignore_uid: String = "") -> Array[Vector2i]:
+	return cells.filter(func(cell: Vector2i) -> bool: return can_cover([cell], item_id, ignore_uid))
 
 
 ## A copy to draw while something is being dragged. An empty entry leaves the object out.
@@ -101,30 +127,31 @@ func move_part(uid: String, part: String, cell: Vector2i) -> void:
 	objects[uid].get_or_add("parts", {})[part] = cell - objects[uid]["cell"]
 
 
-func can_cover(cells: Array[Vector2i], ignore_uid: String = "") -> bool:
+func can_cover(cells: Array[Vector2i], item_id: String = "", ignore_uid: String = "") -> bool:
+	var layer := ParkLayer.of(item_id)
 	for covered in cells:
 		if not is_cell_unlocked(covered):
 			return false
-		var occupant: String = _occupancy.get(covered, "")
-		if occupant != "" and occupant != ignore_uid:
-			return false
+		for occupant: String in [_occupancy.get(covered, ""), _yards.get(covered, "")]:
+			if occupant != "" and occupant != ignore_uid and not ParkLayer.can_share(layer, ParkLayer.of(objects[occupant]["item_id"])):
+				return false
 	return true
 
 
-func nearest_free_cell(size: Vector2i, start: Vector2i) -> Vector2i:
+func nearest_free_cell(size: Vector2i, start: Vector2i, item_id: String = "") -> Vector2i:
 	for radius in map_size:
 		for dx in range(-radius, radius + 1):
 			for dy in range(-radius, radius + 1):
 				if maxi(absi(dx), absi(dy)) != radius:
 					continue
 				var candidate := start + Vector2i(dx, dy)
-				if can_place(size, candidate):
+				if can_place(size, candidate, item_id):
 					return candidate
 	return start
 
 
 func place(uid: String, item_id: String, size: Vector2i, cell: Vector2i) -> bool:
-	if objects.has(uid) or not can_place(size, cell):
+	if objects.has(uid) or not can_place(size, cell, item_id):
 		return false
 	objects[uid] = {"uid": uid, "item_id": item_id, "cell": cell, "size": size, "extra": []}
 	_occupy(uid)
@@ -134,9 +161,14 @@ func place(uid: String, item_id: String, size: Vector2i, cell: Vector2i) -> bool
 func move(uid: String, cell: Vector2i) -> bool:
 	if not can_move(uid, cell):
 		return false
-	_release(uid)
-	objects[uid]["cell"] = cell
-	_occupy(uid)
+	var step: Vector2i = cell - objects[uid]["cell"]
+	var moving: Array[String] = guests_in(uid)
+	moving.append(uid)
+	for moved in moving:
+		_release(moved)
+	for moved in moving:
+		objects[moved]["cell"] += step
+		_occupy(moved)
 	return true
 
 
@@ -149,8 +181,13 @@ func remove(uid: String) -> Dictionary:
 	return entry
 
 
+## What stands on a cell: the plant before the enclosure around it.
 func object_at(cell: Vector2i) -> String:
-	return _occupancy.get(cell, "")
+	return _occupancy.get(cell, yard_at(cell))
+
+
+func yard_at(cell: Vector2i) -> String:
+	return _yards.get(cell, "")
 
 
 func animals_in(enclosure_uid: String) -> Array:
@@ -246,10 +283,16 @@ static func entry_cells(entry: Dictionary, cell: Vector2i) -> Array[Vector2i]:
 
 
 func _occupy(uid: String) -> void:
+	var cells_by_layer := _cells_by_layer(uid)
 	for covered in cells_of(uid):
-		_occupancy[covered] = uid
+		cells_by_layer[covered] = uid
 
 
 func _release(uid: String) -> void:
+	var cells_by_layer := _cells_by_layer(uid)
 	for covered in cells_of(uid):
-		_occupancy.erase(covered)
+		cells_by_layer.erase(covered)
+
+
+func _cells_by_layer(uid: String) -> Dictionary:
+	return _yards if ParkLayer.of(objects[uid]["item_id"]) == ParkLayer.Layer.YARD else _occupancy

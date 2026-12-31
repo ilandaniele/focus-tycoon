@@ -43,7 +43,7 @@ func test_a_new_outline_occupies_its_cells_and_frees_the_old_ones() -> void:
 func test_move_carries_extra_cells_and_save_round_trips() -> void:
 	var park := _park_with_enclosure()
 	_reshape(park, park.cells_of("o_1") + ([Vector2i(11, 8)] as Array[Vector2i]))
-	park.place("o_2", "bench", Vector2i.ONE, Vector2i(12, 6))
+	park.place("o_2", "path_dirt", Vector2i.ONE, Vector2i(12, 6))
 	assert_false(park.move("o_1", Vector2i(9, 6)))
 	assert_true(park.move("o_1", Vector2i(8, 9)))
 	assert_eq(park.object_at(Vector2i(11, 9)), "o_1")

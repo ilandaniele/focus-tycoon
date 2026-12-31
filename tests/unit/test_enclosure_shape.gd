@@ -54,7 +54,7 @@ func test_every_piece_gets_its_own_spot_inside_any_outline() -> void:
 			var blank := ParkService.blank_entry("x", item["id"], Vector2i(5, 5))
 			var entry := EnclosureShape.entry_for(item, blank, cells)
 			assert_eq(ParkModel.entry_cells(entry, entry["cell"]).size(), cells.size())
-			var plants := EnclosureParts.decor_cells(item, entry)
+			var plants := EnclosureParts.standing_cells(item, entry)
 			for cell in plants:
 				assert_true(cells.has(cell), "%s %s" % [item["id"], cell])
 				assert_eq(plants.count(cell), 1, item["id"])
