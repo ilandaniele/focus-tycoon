@@ -98,6 +98,7 @@ static func _style_buttons(theme: Theme, scale: float) -> void:
 		_compact_button(theme, type_name, 12)
 	theme.set_color("icon_normal_color", "ChipButton", INK)
 	theme.set_color("icon_hover_color", "ChipButton", INK)
+	_tile_close_button(theme)
 	_segment_button(theme)
 	_filter_chip(theme, scale)
 	_card_tap_area(theme)
@@ -110,6 +111,14 @@ static func _compact_button(theme: Theme, type_name: String, side_margin: int) -
 		var box: StyleBoxFlat = theme.get_stylebox(state, type_name)
 		box.content_margin_left = side_margin
 		box.content_margin_right = side_margin
+
+
+static func _tile_close_button(theme: Theme) -> void:
+	theme.set_type_variation("TileCloseButton", "Button")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var strength := 0.3 if state in ["pressed", "hover_pressed"] else 0.14
+		theme.set_stylebox(state, "TileCloseButton", _box(Color(INK, strength), TILE_RADIUS, 8, 8))
+	theme.set_stylebox("focus", "TileCloseButton", StyleBoxEmpty.new())
 
 
 static func _segment_button(theme: Theme) -> void:

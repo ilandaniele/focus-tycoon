@@ -9,6 +9,7 @@ var _tiles: VBoxContainer
 var _sessions: HBoxContainer
 var _card: StartCard
 var _hidden_by: Dictionary = {}
+var _apps: AppsTile
 
 
 func _ready() -> void:
@@ -21,7 +22,19 @@ func _ready() -> void:
 	_tiles.add_child(_sessions)
 	for mode in SessionModes.ALL:
 		_sessions.add_child(SessionTile.new(mode, choose.bind(mode)))
-	_tiles.add_child(AppsTile.new(open_requested.emit.bind(AppsScreen.ID)))
+	_apps = AppsTile.new(open_requested.emit.bind(AppsScreen.ID))
+	_tiles.add_child(_apps)
+	_apps.add_close(_show_apps.bind(false))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and _apps != null:
+		_show_apps(true)
+
+
+func _show_apps(is_shown: bool) -> void:
+	_apps.visible = is_shown
+	_apps.modulate.a = 1.0
 
 
 func choose(mode: String) -> void:
@@ -60,6 +73,7 @@ func refresh() -> void:
 func hide_like(other: SessionLauncher) -> void:
 	_hidden_by = other._hidden_by
 	visible = _hidden_by.is_empty()
+	ready.connect(_show_apps.bind(other._apps.visible), CONNECT_ONE_SHOT)
 
 
 func set_hidden(reason: String, is_hidden: bool) -> void:

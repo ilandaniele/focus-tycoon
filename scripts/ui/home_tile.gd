@@ -6,6 +6,7 @@ const ANIMAL_FPS := 4.0
 var _tone: String
 var _animal_id: String
 var _animal_side: float
+var _animal_inset := 6.0
 var _landscape: TileLandscape
 var _animal: Sprite2D
 var _column: VBoxContainer
@@ -56,4 +57,4 @@ func _add_animal() -> void:
 
 
 func _place_animal(drawn: Vector2) -> void:
-	_animal.position = Vector2(size.x - drawn.x - 6.0, size.y - drawn.y - 8.0)
+	_animal.position = Vector2(size.x - drawn.x - _animal_inset, size.y - drawn.y - 8.0)

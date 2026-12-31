@@ -44,6 +44,23 @@ func test_the_apps_tile_opens_its_own_screen() -> void:
 	assert_true(_main._screen == null)
 
 
+func test_the_apps_tile_can_be_put_away_until_the_app_opens_again() -> void:
+	GameState.set_setting("reduce_motion", true)
+	var tile: AppsTile = _launcher._apps
+	tile._close.pressed.emit()
+	assert_false(tile.visible)
+	assert_true(_main._screen == null, "closing it does not open its screen")
+	_main.get_node("UI/HUD")._build()
+	_launcher = _main.get_node("UI/HUD").launcher
+	assert_false(_launcher._apps.visible, "a new language keeps it away")
+	_launcher.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_true(_launcher._apps.visible)
+	_launcher._show_apps(false)
+	_main.free()
+	_open_main()
+	assert_true(_launcher._apps.visible)
+
+
 func test_focus_starts_with_the_minutes_chosen_on_the_card() -> void:
 	_launcher.choose(SessionModes.FOCUS)
 	_launcher._card._set_minutes(45)
