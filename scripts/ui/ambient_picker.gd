@@ -3,24 +3,26 @@ extends VBoxContainer
 
 var _initial: String
 var _on_select: Callable
+var _tone: String
 var _current: Label
 var _chips: ChipGroup
 
 
-func _init(initial: String, on_select: Callable) -> void:
+func _init(initial: String, on_select: Callable, tone: String = "") -> void:
+	_tone = tone
 	_initial = initial
 	_on_select = on_select
 
 
 func _ready() -> void:
-	var card := UIKit.card(self)
-	card.add_child(UIKit.section_title(UIKit.t("focus.ambient")))
-	_chips = AmbientChips.create(_initial, _select)
+	var card := UIKit.card(self, SessionTheme.variation(_tone, "Card"))
+	card.add_child(UIKit.label(UIKit.t("focus.ambient"), SessionTheme.variation(_tone, "Heading"), true))
+	_chips = AmbientChips.create(_initial, _select, SessionTheme.variation(_tone, "Chip"))
 	_chips.visible = false
 	var row := UIKit.hbox(12)
-	_current = UIKit.label("", "", true)
+	_current = UIKit.label("", SessionTheme.variation(_tone, "Label"), true)
 	row.add_child(_current)
-	row.add_child(UIKit.button(UIKit.t("focus.ambient.change"), _toggle))
+	row.add_child(UIKit.button(UIKit.t("focus.ambient.change"), _toggle, SessionTheme.variation(_tone, "Chip")))
 	card.add_child(row)
 	card.add_child(_chips)
 	_show_current(_chips.selected_id)

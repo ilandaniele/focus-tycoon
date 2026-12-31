@@ -4,10 +4,10 @@ extends RefCounted
 const CURRENT_META := "ambient_id"
 
 
-static func create(saved_id: String, on_select: Callable) -> ChipGroup:
+static func create(saved_id: String, on_select: Callable, variation: String) -> ChipGroup:
 	var has_premium := _has_premium()
 	var initial := SoundLibrary.playable_ambient(saved_id, has_premium)
-	var group := ChipGroup.new().setup(_options(has_premium), initial)
+	var group := ChipGroup.new().setup(_options(has_premium), initial, variation)
 	group.set_meta(CURRENT_META, initial)
 	group.selected.connect(_on_selected.bind(group, on_select))
 	return group

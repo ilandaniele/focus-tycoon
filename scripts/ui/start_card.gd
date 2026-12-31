@@ -12,7 +12,7 @@ const ENTER_SCALE := 0.96
 
 var mode: String
 var _tone: String
-var _reward: HBoxContainer
+var _reward: AmountsRow
 
 
 func _init(session_mode: String) -> void:
@@ -27,7 +27,7 @@ func _ready() -> void:
 	_add_next_animal(column)
 	column.add_child(UIKit.label(_plan_text(), _tone + "Label"))
 	column.add_child(UIKit.chips(_minute_options(), SessionModes.saved_minutes(mode), _set_minutes, _tone + "Chip", true))
-	_reward = UIKit.hbox(8)
+	_reward = AmountsRow.new(_tone)
 	column.add_child(_reward)
 	_refresh_reward()
 	column.add_child(UIKit.button(UIKit.t(SessionModes.STYLES[mode]["start"]), start_requested.emit, _tone + "Start"))
@@ -58,7 +58,9 @@ func _add_next_animal(column: VBoxContainer) -> void:
 	if gaps.is_empty():
 		text.add_child(UIKit.button(UIKit.t("home.bring"), adopt_requested.emit, _tone + "Chip"))
 		return
-	text.add_child(_amounts_row(UIKit.t("home.missing"), gaps, "%d"))
+	var missing := AmountsRow.new(_tone)
+	missing.show_amounts(UIKit.t("home.missing"), gaps, "%d")
+	text.add_child(missing)
 	var bar := ProgressBar.new()
 	bar.theme_type_variation = _tone + "Progress"
 	bar.show_percentage = false
@@ -67,21 +69,6 @@ func _add_next_animal(column: VBoxContainer) -> void:
 	bar.value = NextAnimal.progress(species["cost"], balances)
 	bar.custom_minimum_size = Vector2(0, 14)
 	text.add_child(bar)
-
-
-func _amounts_row(title: String, amounts: Dictionary, format: String) -> HBoxContainer:
-	var row := UIKit.hbox(8)
-	_fill_amounts(row, title, amounts, format)
-	return row
-
-
-func _fill_amounts(row: HBoxContainer, title: String, amounts: Dictionary, format: String) -> void:
-	row.add_child(UIKit.label(title, _tone + "Label"))
-	for resource: String in ["coins", "nature"]:
-		if int(amounts.get(resource, 0)) > 0:
-			var pill := UIKit.resource_pill(resource, 0)
-			(pill.find_child("Value", true, false) as Label).text = format % int(amounts[resource])
-			row.add_child(pill)
 
 
 func _plan_text() -> String:
@@ -100,8 +87,7 @@ func _set_minutes(minutes: int) -> void:
 
 
 func _refresh_reward() -> void:
-	UIKit.clear(_reward)
-	_fill_amounts(_reward, UIKit.fmt("home.earn", [SessionModes.total_minutes(mode)]), SessionModes.expected_reward(mode), "+%d")
+	_reward.show_amounts(UIKit.fmt("home.earn", [SessionModes.total_minutes(mode)]), SessionModes.expected_reward(mode), "+%d")
 
 
 func _enter() -> void:

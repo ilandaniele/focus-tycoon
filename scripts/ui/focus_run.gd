@@ -4,6 +4,8 @@ extends VBoxContainer
 signal tint_requested(color: Color)
 
 const RING_SIZE := 460.0
+const MORNING := Color("FFEFD0")
+const MORNING_TRACK := Color("F6DBA6")
 
 var _ring: ProgressRing
 var _time: Label
@@ -67,9 +69,10 @@ func _refresh(_state: int = 0) -> void:
 	_pause.visible = not in_break
 	_skip.visible = in_break
 	_ring.color = ThemeFactory.LAVENDER if in_break else ThemeFactory.SUN
+	_ring.track = ThemeFactory.SAND_DARK if in_break else MORNING_TRACK
 	_prize.visible = not in_break
 	_prize.text = UIKit.t("away.paused_reason") if FocusService.paused_by_absence else _prize_text(plan)
-	tint_requested.emit(ThemeFactory.LAVENDER.lightened(0.6) if in_break else ThemeFactory.SAND)
+	tint_requested.emit(ThemeFactory.LAVENDER.lightened(0.6) if in_break else MORNING)
 	_on_ticked(FocusService.remaining_s())
 
 

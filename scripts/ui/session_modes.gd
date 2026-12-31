@@ -46,8 +46,11 @@ static func total_minutes(mode: String) -> int:
 
 
 static func expected_reward(mode: String) -> Dictionary:
+	return reward_for(mode, total_minutes(mode))
+
+
+static func reward_for(mode: String, minutes: int) -> Dictionary:
 	var today: Dictionary = Economy.day_metrics(GameState.today())
-	var minutes := total_minutes(mode)
 	if mode == FOCUS:
 		return RewardCalculator.focus_reward(Config.economy, minutes, true, today["focus_minutes"])
 	return RewardCalculator.meditation_reward(Config.economy, minutes * 60, today["meditation_minutes"])

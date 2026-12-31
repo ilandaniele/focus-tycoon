@@ -80,7 +80,8 @@ func test_back_closes_the_goals_card() -> void:
 
 func test_back_asks_before_ending_a_meditation() -> void:
 	_main.open_screen("meditation")
-	_main._screen._start("box")
+	_main._screen._select("box")
+	_main._screen._start()
 	_main.go_back()
 	assert_true(_dialog() != null)
 	assert_eq(GameState.meditation_sessions.size(), 0)

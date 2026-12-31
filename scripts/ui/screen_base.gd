@@ -24,6 +24,7 @@ func _ready() -> void:
 	_root = UIKit.vbox(16)
 	margin.add_child(_root)
 	I18n.locale_changed.connect(_rebuild)
+	tree_exiting.connect(I18n.locale_changed.disconnect.bind(_rebuild), CONNECT_ONE_SHOT)
 	_rebuild()
 
 
@@ -57,8 +58,8 @@ func _restore_scroll(value: int) -> void:
 		_scroll.scroll_vertical = value
 
 
-func _add_header(title: String) -> void:
-	_root.add_child(UIKit.screen_header(title, _request_close))
+func _add_header(title: String, tone: String = "") -> void:
+	_root.add_child(UIKit.screen_header(title, _request_close, tone))
 
 
 func _add_scroll_body() -> VBoxContainer:

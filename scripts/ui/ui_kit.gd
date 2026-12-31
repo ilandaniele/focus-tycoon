@@ -132,14 +132,14 @@ static func segmented(options: Array, initial: Variant, on_select: Callable) -> 
 	return track
 
 
-static func screen_header(title: String, on_back: Callable) -> MarginContainer:
+static func screen_header(title: String, on_back: Callable, tone: String = "") -> MarginContainer:
 	var header := MarginContainer.new()
-	var title_label := label(title, "TitleLabel")
+	var title_label := label(title, SessionTheme.variation(tone, "Title"))
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(title_label)
 	var back_row := hbox(0)
-	back_row.add_child(button(t("ui.back"), on_back))
+	back_row.add_child(button(t("ui.back"), on_back, SessionTheme.variation(tone, "Chip")))
 	header.add_child(back_row)
 	return header
 
@@ -154,6 +154,14 @@ static func scroll_body(parent: Node) -> ScrollContainer:
 
 static func icon(name: String) -> Texture2D:
 	return ArtRegistry.get_texture("ui/icon_" + name)
+
+
+static func white_icon(name: String) -> Texture2D:
+	var image := icon(name).get_image()
+	for y in image.get_height():
+		for x in image.get_width():
+			image.set_pixel(x, y, Color(Color.WHITE, image.get_pixel(x, y).a))
+	return ImageTexture.create_from_image(image)
 
 
 static func large_icon(name: String, side: int) -> Texture2D:

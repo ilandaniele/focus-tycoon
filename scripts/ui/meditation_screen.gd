@@ -1,63 +1,76 @@
 class_name MeditationScreen
 extends ScreenBase
 
-var _minutes: Dictionary = {}
+const TONE := "Night"
+
+var _id: String
+var _preview: BreathPreview
+var _options: Dictionary = {}
 var _running: bool = false
 var _run: MeditationRun
 
 
+func _ready() -> void:
+	_id = GameState.settings["meditation_id"]
+	super()
+	_bg.add_child(NightSky.new())
+
+
 func start_saved() -> void:
-	var id: String = GameState.settings["meditation_id"]
-	_minutes[id] = int(GameState.settings["meditation_minutes"])
-	_start(id)
+	_start()
 
 
 func _build(_container: VBoxContainer) -> void:
-	_add_header(UIKit.t("hud.meditate"))
+	_add_header(UIKit.t("hud.meditate"), TONE)
 	if _running:
 		return
+	_preview = BreathPreview.new()
 	var column := _add_scroll_body()
-	column.add_child(UIKit.label(UIKit.t("med.disclaimer"), "MutedLabel", true))
-	column.add_child(AmbientPicker.new(GameState.settings.get("meditation_ambient_id", "none"), _set_ambient))
+	column.add_child(_preview)
 	for id: String in Config.meditations:
-		_add_exercise_card(column, Config.meditations[id])
+		_add_option(column, id)
+	column.add_child(AmbientPicker.new(GameState.settings.get("meditation_ambient_id", "none"), _set_ambient, TONE))
+	column.add_child(UIKit.label(UIKit.t("med.disclaimer"), TONE + "Label", true))
+	_root.add_child(UIKit.button(UIKit.t("home.start_meditation"), _start, TONE + "Start"))
+	_select(_id)
+
+
+func _add_option(column: VBoxContainer, id: String) -> void:
+	var exercise: Dictionary = Config.meditations[id]
+	var is_saved: bool = id == GameState.settings["meditation_id"]
+	var option := ExerciseOption.new(exercise, int(GameState.settings["meditation_minutes"] if is_saved else exercise["durations"][0]))
+	option.chosen.connect(_select.bind(id))
+	option.minutes_changed.connect(_save_choice.unbind(1))
+	column.add_child(option)
+	_options[id] = option
+
+
+func _select(id: String) -> void:
+	(_options[_id] as ExerciseOption).set_open(false)
+	_id = id
+	(_options[_id] as ExerciseOption).set_open(true)
+	_preview.show_exercise(Config.meditations[_id])
+	_save_choice()
+
+
+func _save_choice() -> void:
+	GameState.set_setting("meditation_id", _id)
+	GameState.set_setting("meditation_minutes", (_options[_id] as ExerciseOption).minutes)
 
 
 func _set_ambient(id: String) -> void:
 	GameState.set_setting("meditation_ambient_id", id)
 
 
-func _add_exercise_card(parent: Node, exercise: Dictionary) -> void:
-	var id: String = exercise["id"]
-	var durations: Array = exercise["durations"]
-	if not _minutes.has(id):
-		_minutes[id] = int(durations[0])
-	var card := UIKit.card(parent)
-	card.add_child(UIKit.section_title(UIKit.t("med.%s.name" % id)))
-	card.add_child(UIKit.label(UIKit.t("med.%s.desc" % id), "MutedLabel", true))
-	if exercise.has("warning"):
-		card.add_child(UIKit.label(UIKit.t(exercise["warning"]), "", true))
-	var options: Array = []
-	for minutes: int in durations:
-		options.append({"id": minutes, "text": UIKit.fmt("ui.minutes", [minutes])})
-	card.add_child(UIKit.chips(options, _minutes[id], _set_minutes.bind(id)))
-	card.add_child(UIKit.primary_button(UIKit.t("med.start"), _start.bind(id)))
-
-
-func _set_minutes(minutes: int, id: String) -> void:
-	_minutes[id] = minutes
-
-
-func _start(id: String) -> void:
-	var result: Dictionary = MeditationService.start(id, _minutes[id])
+func _start() -> void:
+	var minutes := int(GameState.settings["meditation_minutes"])
+	var result: Dictionary = MeditationService.start(_id, minutes)
 	if not result.get("ok", true):
 		UIKit.toast_error(self, result.get("error", "session_active"))
 		return
-	GameState.set_setting("meditation_id", id)
-	GameState.set_setting("meditation_minutes", _minutes[id])
 	_running = true
 	_rebuild()
-	_run = MeditationRun.new(id, _minutes[id])
+	_run = MeditationRun.new(_id, minutes)
 	_run.finished.connect(_request_close)
 	_root.add_child(_run)
 

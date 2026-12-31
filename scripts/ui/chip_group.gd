@@ -19,7 +19,7 @@ func setup(options: Array, initial: Variant, variation: String = "ChipButton", f
 		button.text = option["text"]
 		button.theme_type_variation = variation
 		if option.get("icon", "") != "":
-			button.icon = UIKit.icon(option["icon"])
+			button.icon = UIKit.white_icon(option["icon"])
 			button.add_theme_constant_override("icon_max_width", ICON_WIDTH)
 		if fill:
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

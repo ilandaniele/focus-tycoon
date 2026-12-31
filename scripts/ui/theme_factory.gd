@@ -96,6 +96,8 @@ static func _style_buttons(theme: Theme, scale: float) -> void:
 		(theme.get_stylebox("normal", type_name) as StyleBoxFlat).shadow_size = 0
 	for type_name in ["ShortcutButton", "ShortcutReadyButton"]:
 		_compact_button(theme, type_name, 12)
+	theme.set_color("icon_normal_color", "ChipButton", INK)
+	theme.set_color("icon_hover_color", "ChipButton", INK)
 	_segment_button(theme)
 	_filter_chip(theme, scale)
 	_card_tap_area(theme)

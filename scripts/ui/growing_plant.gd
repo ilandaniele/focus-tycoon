@@ -5,9 +5,11 @@ const SIDE := 210.0
 const SEED_SCALE := 0.3
 const GROW_SECONDS := 0.6
 const GROW_STEP := 0.01
-const MOUND_COLOR := Color("9CCB86")
-const MOUND_FLATNESS := 0.3
-const MOUND_RISE := 22.0
+const HILL_STEPS := 32
+const HILLS: Array[Dictionary] = [
+	{"color": Color("BFDDA0"), "rise": 66.0, "swing": 26.0, "phase": 0.4},
+	{"color": Color("93C77F"), "rise": 22.0, "swing": 14.0, "phase": 3.9},
+]
 
 var _plant: TextureRect
 var _target := Vector2.ONE * SEED_SCALE
@@ -63,5 +65,16 @@ func _ground() -> Vector2:
 func _draw() -> void:
 	if not fits():
 		return
-	draw_set_transform(_ground() - Vector2(0.0, MOUND_RISE), 0.0, Vector2(1.0, MOUND_FLATNESS))
-	draw_circle(Vector2.ZERO, SIDE * 0.55, MOUND_COLOR, true, -1.0, true)
+	for hill in HILLS:
+		_draw_hill(hill)
+
+
+func _draw_hill(hill: Dictionary) -> void:
+	var screen := Rect2(-global_position, get_viewport_rect().size)
+	var crest: float = _ground().y - hill["rise"]
+	var outline := PackedVector2Array()
+	for step in HILL_STEPS + 1:
+		var along := float(step) / HILL_STEPS
+		outline.append(Vector2(screen.position.x + along * screen.size.x, crest + hill["swing"] * sin(along * TAU + hill["phase"])))
+	outline.append_array([screen.end, Vector2(screen.position.x, screen.end.y)])
+	draw_colored_polygon(outline, hill["color"])
