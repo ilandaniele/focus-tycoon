@@ -35,6 +35,6 @@ func _init(max_width: float, left: float, right: float) -> void:
 
 
 func _center() -> void:
-	var side := extra(size.x, _max_width)
+	var side := extra(get_parent_area_size().x if is_inside_tree() else size.x, _max_width)
 	add_theme_constant_override("margin_left", roundi(_left + side))
 	add_theme_constant_override("margin_right", roundi(_right + side))
