@@ -223,7 +223,7 @@ func _on_placement_changed(active: bool, valid: bool) -> void:
 	_nav.visible = not active
 	launcher.set_hidden("placement", active)
 	_placement.visible = active
-	_placement.show_buttons(not _world.is_shaping())
+	_placement.show_confirm(not _world.is_drawing())
 	_placement.show_mirror(_world.can_mirror_placement())
 	_placement.set_valid(valid, _world.placement_hint(), _world.placement_confirm_key(), _world.placement_cancel_key())
 

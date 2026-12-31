@@ -22,7 +22,6 @@ func _ready() -> void:
 	_build_audio()
 	_build_comfort()
 	_build_reminders()
-	add_child(AppBlockCard.new())
 	if SyncService.enabled():
 		_build_feedback()
 		_build_server_data()

@@ -8,6 +8,7 @@ signal focus_finished(record: Dictionary, reward: Dictionary)
 const NOTIFICATION_ID := "focus_phase_%d"
 
 var pending_summaries: Array = []
+var paused_by_absence := false
 
 var _ui_timer: Timer
 
@@ -18,10 +19,10 @@ func _ready() -> void:
 	_ui_timer.timeout.connect(_on_ui_tick)
 	add_child(_ui_timer)
 	_ui_timer.start()
-	sync_app_block.call_deferred()
 	GameState.state_loaded.connect(_on_state_loaded)
 	phase_changed.connect(sync_app_block.unbind(1))
 	tick_now.call_deferred()
+	sync_app_block.call_deferred()
 
 
 func _notification(what: int) -> void:
@@ -36,11 +37,13 @@ func _notification(what: int) -> void:
 
 
 func start(minutes: int, mode: String, cycles: int = 1, break_min: int = 0) -> Dictionary:
-	if is_active():
+	if is_active() or MeditationService.is_active():
 		return {"ok": false, "error": "session_active"}
 	var focus: Dictionary = Config.economy["focus"]
 	if minutes < int(focus["min_minutes"]) or minutes > int(focus["max_minutes"]):
 		return {"ok": false, "error": "invalid_minutes"}
+	Platform.take_left_at()
+	paused_by_absence = false
 	GameState.timer.start(GameState.now(), GameState.new_uid("s"), minutes, mode, cycles, break_min)
 	GameState.save_now()
 	_platform_call("request_notification_permission", [])
@@ -56,6 +59,7 @@ func pause() -> void:
 
 
 func resume() -> void:
+	paused_by_absence = false
 	GameState.timer.resume(GameState.now())
 	_phase_updated()
 
@@ -96,7 +100,24 @@ func take_pending_summaries() -> Array:
 func tick_now() -> void:
 	if not is_active():
 		return
-	for event: Dictionary in GameState.timer.tick(GameState.now()):
+	_apply_absence()
+	_advance(GameState.now())
+
+
+func _apply_absence() -> void:
+	var left_at := Platform.take_left_at()
+	if left_at == 0:
+		return
+	_advance(left_at)
+	if state() != FocusTimer.State.FOCUS:
+		return
+	GameState.timer.pause(left_at)
+	paused_by_absence = true
+	_phase_updated()
+
+
+func _advance(until: int) -> void:
+	for event: Dictionary in GameState.timer.tick(until):
 		_handle_event(event)
 
 
@@ -147,13 +168,26 @@ func _schedule_phase_notifications() -> void:
 
 
 func _cancel_phase_notifications() -> void:
+	for id in _phase_notification_ids():
+		_platform_call("cancel_notification", [id])
+
+
+func _phase_notification_ids() -> Array[String]:
 	var phases_per_cycle := 2
+	var ids: Array[String] = []
 	for index in int(GameState.timer.to_dict()["cycles"]) * phases_per_cycle:
-		_platform_call("cancel_notification", [NOTIFICATION_ID % index])
+		ids.append(NOTIFICATION_ID % index)
+	return ids
 
 
 func sync_app_block() -> void:
 	_platform_call("sync_app_block", [GameState.timer.focus_windows(GameState.now())])
+	watch_session()
+
+
+func watch_session() -> void:
+	if not MeditationService.is_active():
+		Platform.watch_session("focus", GameState.timer.focus_windows(GameState.now()), _phase_notification_ids())
 
 
 func _platform_call(method: String, args: Array) -> void:

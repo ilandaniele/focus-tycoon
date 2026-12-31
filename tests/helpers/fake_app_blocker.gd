@@ -8,6 +8,8 @@ var reminder_texts: Dictionary = {}
 var windows: Array = []
 var mode: String = ""
 var focus_texts: Dictionary = {}
+var apps: int = 2
+var granted: bool = true
 
 
 func is_supported() -> bool:
@@ -15,11 +17,11 @@ func is_supported() -> bool:
 
 
 func has_permissions() -> bool:
-	return true
+	return granted
 
 
 func selected_count() -> int:
-	return 2
+	return apps
 
 
 func set_mode(new_mode: String) -> void:

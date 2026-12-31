@@ -15,6 +15,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
     </queries>
 
     <application>
@@ -28,7 +32,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Blocks the apps the user chose while the focus session they started runs, and after the daily time limit they set is reached." />
+                android:value="Shows the countdown of the focus or meditation session the user started and pauses it when they switch to another app. Blocks the apps the user chose while the session runs, and after the daily time limit they set is reached." />
         </service>
 
         <receiver

@@ -24,6 +24,7 @@ func _build(_container: VBoxContainer) -> void:
 func _add_setup() -> void:
 	var setup := FocusSetup.new()
 	setup.start_requested.connect(_on_start_requested)
+	setup.apps_requested.connect(open_requested.emit.bind(AppsScreen.ID))
 	_root.add_child(setup)
 
 

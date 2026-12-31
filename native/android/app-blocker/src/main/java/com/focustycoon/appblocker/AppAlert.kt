@@ -9,7 +9,11 @@ import android.os.Build
 import android.widget.Toast
 import org.json.JSONObject
 
-class AppAlert(private val context: Context) {
+class AppAlert(
+    private val context: Context,
+    private val channelId: String = CHANNEL_ID,
+    private val notificationId: Int = NOTIFICATION_ID,
+) {
     private val manager = context.getSystemService(NotificationManager::class.java)
     private var lastShownS = 0L
     private var insideApp = false
@@ -19,8 +23,12 @@ class AppAlert(private val context: Context) {
         insideApp = true
         if (nowS - lastShownS < pause) return
         lastShownS = nowS
+        show(title, body, texts, REENTRY_S * 1000)
+    }
+
+    fun show(title: String, body: String, texts: JSONObject, timeoutMs: Long = 0L) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.areNotificationsEnabled()) {
-            manager.notify(NOTIFICATION_ID, build(title, body, texts))
+            manager.notify(notificationId, build(title, body, texts, timeoutMs))
         } else {
             Toast.makeText(context, "$title\n$body", Toast.LENGTH_LONG).show()
         }
@@ -30,18 +38,18 @@ class AppAlert(private val context: Context) {
         insideApp = false
     }
 
-    private fun build(title: String, body: String, texts: JSONObject): Notification {
+    private fun build(title: String, body: String, texts: JSONObject, timeoutMs: Long): Notification {
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, texts.optString("alert_channel", "Alerts"), NotificationManager.IMPORTANCE_HIGH)
+            NotificationChannel(channelId, texts.optString("alert_channel", "Alerts"), NotificationManager.IMPORTANCE_HIGH)
         )
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
-        return Notification.Builder(context, CHANNEL_ID)
+        return Notification.Builder(context, channelId)
             .setSmallIcon(R.drawable.app_blocker_notification)
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE))
             .setAutoCancel(true)
-            .setTimeoutAfter(REENTRY_S * 1000)
+            .setTimeoutAfter(timeoutMs)
             .build()
     }
 

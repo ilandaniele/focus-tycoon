@@ -8,18 +8,14 @@ signal animal_adopted(uid: String)
 signal animal_renamed(uid: String)
 signal park_expanded(size: int)
 
+const UNMIRRORED: Array[String] = ["enclosure", "path"]
+
 
 func buy_and_place(item_id: String, cell: Vector2i, flipped: bool = false) -> Dictionary:
 	var item := Config.item(item_id)
-	if item.is_empty():
-		return _fail("invalid_item")
-	if Economy.level() < int(item["unlock_level"]):
-		return _fail("locked_level")
-	var entitlement := Config.required_entitlement(item)
-	if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
-		return _fail("premium_required" if item["premium"] else "pack_required")
-	if Config.gift_number(item) > Economy.rewards()["reached"]:
-		return _fail("gift_locked")
+	var locked := _lock_reason(item)
+	if locked != "":
+		return _fail(locked)
 	var size := _size_of(item)
 	if not GameState.park.can_place(size, cell):
 		return _fail("invalid_cell")
@@ -36,12 +32,42 @@ func buy_and_place(item_id: String, cell: Vector2i, flipped: bool = false) -> Di
 	return {"ok": true, "error": "", "uid": uid}
 
 
+func _lock_reason(item: Dictionary) -> String:
+	if item.is_empty():
+		return "invalid_item"
+	if Economy.level() < int(item["unlock_level"]):
+		return "locked_level"
+	var entitlement := Config.required_entitlement(item)
+	if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
+		return "premium_required" if item["premium"] else "pack_required"
+	return "gift_locked" if Config.gift_number(item) > Economy.rewards()["reached"] else ""
+
+
 func move_object(uid: String, cell: Vector2i, flipped: bool = false) -> bool:
 	if not GameState.park.move(uid, cell):
 		return false
 	GameState.park.set_flipped(uid, flipped)
 	GameState.mark_dirty()
 	object_moved.emit(uid)
+	return true
+
+
+func can_mirror(item_id: String) -> bool:
+	var item := Config.item(item_id)
+	return item["category"] not in UNMIRRORED and not item.has("joins")
+
+
+func can_move_part(uid: String, part: String, cell: Vector2i) -> bool:
+	var entry: Dictionary = GameState.park.objects[uid]
+	return EnclosureParts.can_move(_item_of(uid), entry, part, cell - entry["cell"])
+
+
+func move_part(uid: String, part: String, cell: Vector2i) -> bool:
+	if not _is_enclosure(uid) or not can_move_part(uid, part, cell):
+		return false
+	GameState.park.move_part(uid, part, cell)
+	GameState.mark_dirty()
+	object_resized.emit(uid)
 	return true
 
 
@@ -59,9 +85,11 @@ func remove_object(uid: String) -> Dictionary:
 
 
 func refund_for(uid: String) -> int:
-	var entry: Dictionary = GameState.park.objects[uid]
-	var value := EnclosureSizing.value_coins(Config.item(entry["item_id"]), entry["extra"].size(), _growth_tuning())
-	return floori(value * float(Config.economy["refund_ratio"]))
+	var item := _item_of(uid)
+	var cost: Dictionary = item["cost"]
+	if _is_enclosure(uid):
+		cost = EnclosureSizing.shape_cost(item, GameState.park.cells_of(uid).size(), _growth_tuning())
+	return floori(int(cost.get("coins", 0)) * float(Config.economy["refund_ratio"]))
 
 
 func growth_of(uid: String) -> Dictionary:
@@ -99,40 +127,81 @@ func capacity_of(uid: String) -> int:
 	return EnclosureSizing.capacity(_item_of(uid), GameState.park.cells_of(uid).size())
 
 
-func cell_cost_of(uid: String) -> Dictionary:
-	return EnclosureSizing.cell_cost(_item_of(uid), _growth_tuning())
+## Error key for an outline, or "" when it can be built. A new enclosure has an empty uid.
+func shape_error(item_id: String, uid: String, cells: Array[Vector2i]) -> String:
+	var item := Config.item(item_id)
+	if cells.size() < int(_growth_tuning()["min_cells"]):
+		return "too_small"
+	if cells.size() > int(_growth_tuning()["max_cells"]):
+		return "too_big"
+	if not GameState.park.can_cover(cells, uid):
+		return "no_room"
+	if not EnclosureShape.is_connected_shape(cells):
+		return "cannot_shrink"
+	if uid != "" and EnclosureSizing.capacity(item, cells.size()) < GameState.park.animals_in(uid).size():
+		return "animals_need_room"
+	return "" if GameState.ledger.can_afford(shape_cost(item_id, uid, cells.size())) else "insufficient_funds"
 
 
-func add_enclosure_cell(uid: String, cell: Vector2i) -> Dictionary:
+func cell_cost(item_id: String) -> Dictionary:
+	return EnclosureSizing.cell_cost(Config.item(item_id), _growth_tuning())
+
+
+func shape_cost(item_id: String, uid: String, cell_count: int) -> Dictionary:
+	var item := Config.item(item_id)
+	if uid == "":
+		return EnclosureSizing.shape_cost(item, cell_count, _growth_tuning())
+	var cost := cell_cost(item_id)
+	for resource: String in cost:
+		cost[resource] *= maxi(0, cell_count - GameState.park.cells_of(uid).size())
+	return cost
+
+
+func shape_refund(uid: String, cell_count: int) -> int:
+	var removed := maxi(0, GameState.park.cells_of(uid).size() - cell_count)
+	var coins := int(cell_cost(GameState.park.objects[uid]["item_id"]).get("coins", 0))
+	return floori(coins * removed * float(Config.economy["refund_ratio"]))
+
+
+func buy_shape(item_id: String, cells: Array[Vector2i]) -> Dictionary:
+	var item := Config.item(item_id)
+	var error := _lock_reason(item)
+	if error == "":
+		error = shape_error(item_id, "", cells) if item["category"] == "enclosure" else "invalid_item"
+	if error != "":
+		return _fail(error)
+	var cost := shape_cost(item_id, "", cells.size())
+	var uid := GameState.new_uid("o")
+	GameState.park.set_shape(uid, EnclosureShape.entry_for(item, blank_entry(uid, item_id, cells[0]), cells))
+	_count_placement()
+	Economy.spend("buy:" + uid, cost, "buy:" + item_id)
+	object_placed.emit(uid)
+	return {"ok": true, "error": "", "uid": uid}
+
+
+func blank_entry(uid: String, item_id: String, cell: Vector2i) -> Dictionary:
+	return {"uid": uid, "item_id": item_id, "cell": cell, "size": _size_of(Config.item(item_id)), "extra": []}
+
+
+func reshape(uid: String, cells: Array[Vector2i]) -> Dictionary:
 	if not _is_enclosure(uid):
 		return _fail("invalid_uid")
-	if GameState.park.cells_of(uid).size() >= int(_growth_tuning()["max_cells"]) or not GameState.park.shape_candidates(uid).has(cell):
-		return _fail("no_room")
-	var cost := cell_cost_of(uid)
-	if not GameState.ledger.can_afford(cost):
-		return _fail("insufficient_funds")
-	GameState.park.add_cell(uid, cell)
-	Economy.spend("shape:%s:%d" % [uid, GameState.ledger.applied_count()], cost, "grow:" + GameState.park.objects[uid]["item_id"])
+	var entry: Dictionary = GameState.park.objects[uid]
+	var item_id: String = entry["item_id"]
+	var error := shape_error(item_id, uid, cells)
+	if error != "":
+		return _fail(error)
+	var cost := shape_cost(item_id, uid, cells.size())
+	var refund := shape_refund(uid, cells.size())
+	GameState.park.set_shape(uid, EnclosureShape.entry_for(_item_of(uid), entry, cells))
+	var operation := "%s:%d" % [uid, GameState.ledger.applied_count()]
+	if refund > 0:
+		Economy.grant("unshape:" + operation, {"coins": refund}, "refund")
+	else:
+		Economy.spend("shape:" + operation, cost, "grow:" + item_id)
 	GameState.mark_dirty()
 	object_resized.emit(uid)
-	return {"ok": true, "error": ""}
-
-
-func remove_enclosure_cell(uid: String, cell: Vector2i) -> Dictionary:
-	if not _is_enclosure(uid):
-		return _fail("invalid_uid")
-	if not GameState.park.is_extra_cell(uid, cell):
-		return _fail("base_cell")
-	var remaining := GameState.park.cells_of(uid).size() - 1
-	if EnclosureSizing.capacity(_item_of(uid), remaining) < GameState.park.animals_in(uid).size():
-		return _fail("enclosure_full")
-	if not GameState.park.remove_cell(uid, cell):
-		return _fail("cannot_shrink")
-	var refund := floori(int(cell_cost_of(uid).get("coins", 0)) * float(Config.economy["refund_ratio"]))
-	Economy.grant("unshape:%s:%d" % [uid, GameState.ledger.applied_count()], {"coins": refund}, "refund")
-	GameState.mark_dirty()
-	object_resized.emit(uid)
-	return {"ok": true, "error": ""}
+	return {"ok": true, "error": "", "uid": uid}
 
 
 func _is_enclosure(uid: String) -> bool:

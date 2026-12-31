@@ -46,8 +46,8 @@ func set_valid(valid: bool, hint: String = "", confirm_key: String = "build.conf
 	_confirm.disabled = not valid
 
 
-func show_buttons(available: bool) -> void:
-	_buttons.visible = available
+func show_confirm(available: bool) -> void:
+	_confirm.visible = available
 
 
 func show_mirror(available: bool) -> void:

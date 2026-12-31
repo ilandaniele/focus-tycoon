@@ -3,6 +3,8 @@ extends Camera2D
 
 signal tapped(world_pos: Vector2)
 signal dragged(world_pos: Vector2)
+signal drag_ended
+signal drag_cancelled
 
 const ZOOM_MIN := 0.5
 const ZOOM_MAX := 2.0
@@ -89,6 +91,8 @@ func _pointer_pressed(id: int, screen_pos: Vector2) -> void:
 		_dragging_ghost = drag_filter.is_valid() and drag_filter.call(_to_world(screen_pos))
 	else:
 		_tap_possible = false
+		if _dragging_ghost:
+			drag_cancelled.emit()
 		_dragging_ghost = false
 		_pinch_distance = _pointer_distance()
 		_pinch_zoom = zoom.x
@@ -101,6 +105,8 @@ func _pointer_released(id: int, screen_pos: Vector2) -> void:
 		and Time.get_ticks_msec() - _press_ms < TAP_MAX_MS \
 		and screen_pos.distance_to(_press_position) < TAP_MAX_MOVE
 	_pointers.erase(id)
+	if _dragging_ghost:
+		drag_ended.emit()
 	_dragging_ghost = false
 	_tap_possible = false
 	if was_tap:

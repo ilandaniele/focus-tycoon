@@ -225,14 +225,14 @@ class Swimmer(Plan):
         for index in range(self.links):
             name = "spine%d" % index
             rig.bone(name, (0.0, start + length * index / self.links, height), previous)
-            begins = ramp(far, index - 0.5, index + 0.5) if index else ramp(far, 0.0, 0.5)
+            begins = ramp(far, index - 0.5, index + 0.5) if index else 1.0
             ends = ramp(far, index + 0.5, index + 1.5) if index < self.links - 1 else 0.0
             chain.append((name, begins - ends))
             previous = name
         fins = self.spec.get("fins")
         if fins:
             self._add_fins(fins)
-        rig.split(np.ones(len(rig.points)), chain)
+        rig.split(ramp(far, 0.0, 1.0), chain)
 
     def _add_fins(self, fins: dict) -> None:
         rig = self.rig
@@ -377,11 +377,11 @@ class Pulser(Plan):
         for index in range(self.links):
             name = "strand%d" % index
             rig.bone(name, (0.0, 0.0, top - (top - rig.low[2]) * index / self.links), previous)
-            begins = ramp(below, index - 0.5, index + 0.5) if index else ramp(below, 0.0, 0.5)
+            begins = ramp(below, index - 0.5, index + 0.5) if index else 1.0
             ends = ramp(below, index + 0.5, index + 1.5) if index < self.links - 1 else 0.0
             chain.append((name, begins - ends))
             previous = name
-        rig.split(np.ones(len(rig.points)), chain)
+        rig.split(ramp(below, 0.0, 1.0), chain)
 
     def poses(self, action: str, phase: float) -> tuple:
         strong = 1.0 if action == "walk" else 0.6

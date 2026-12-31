@@ -67,13 +67,15 @@ def render_actor(stage: dict, key: str, spec: dict) -> None:
     count = stage["animal_frames"]
     iso_scene.reset({**stage, "ambient": stage["animal_ambient"]})
     shape = {**stage["animal_shape"], **spec.get("shape", {})}
-    motion, plan = animals.load(os.path.join(ART_DIR, spec["model"]), spec, shape)
+    motion, plan = animals.load(ART_DIR, spec, shape)
     look = {**stage["animal_look"], **spec.get("look", {})}
-    animals.soften(look["subdivision"], look["sheen"])
+    animals.soften(look["subdivision"], look["sheen"], "coat" in spec)
     animals.tint(spec.get("tint", 1.0))
     animals.dye(spec.get("dye", {}))
     if "white" in spec:
         animals.whiten(spec["white"] == "speckled")
+    if "coat" in spec:
+        animals.dress({**stage["coats"][spec["coat"]], **spec.get("coat_tune", {})}, plan is not None)
     iso_scene.frame(stage, canvas, anchor)
     strips = [strip for strip in STRIPS if animals.can(spec, strip[0])]
     frames = []

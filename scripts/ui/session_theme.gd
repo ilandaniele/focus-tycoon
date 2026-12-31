@@ -4,6 +4,7 @@ extends RefCounted
 const TONES := {
 	"Day": {"base": ThemeFactory.SUN, "ink": ThemeFactory.DAY_INK, "soft": Color("FFD27A"), "strong": Color("4A2606"), "on_strong": Color("FFF3D6")},
 	"Night": {"base": ThemeFactory.VIOLET, "ink": Color("FFFFFF"), "soft": Color("5645A0"), "strong": Color("F3E9FF"), "on_strong": Color("382B73")},
+	"Calm": {"base": Color("1F7A6B"), "ink": Color("FFFFFF"), "soft": Color("176054"), "strong": Color("E6FBF3"), "on_strong": Color("124A40")},
 }
 const FONT_STATES: Array[String] = ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]
 
@@ -19,6 +20,8 @@ static func apply(theme: Theme, scale: float) -> void:
 		theme.set_type_variation(tone + "Panel", "PanelContainer")
 		theme.set_stylebox("panel", tone + "Panel", ThemeFactory._box(colors["base"], ThemeFactory.TILE_RADIUS, 26, 22))
 		_button(theme, tone + "Tile", colors["base"], colors["ink"], ThemeFactory.TILE_RADIUS)
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			ThemeFactory.soften(theme.get_stylebox(state, tone + "Tile"), 14, 6, 0.18)
 		_button(theme, tone + "Link", Color(colors["base"], 0.0), colors["ink"], ThemeFactory.RADIUS)
 		_button(theme, tone + "Start", colors["strong"], colors["on_strong"], ThemeFactory.RADIUS)
 		theme.set_font_size("font_size", tone + "Start", roundi(ThemeFactory.BASE_FONT * 1.15 * scale))

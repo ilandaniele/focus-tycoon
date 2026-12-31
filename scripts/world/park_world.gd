@@ -1,11 +1,15 @@
 class_name ParkWorld
 extends Node2D
 
-signal object_tapped(uid: String)
+signal object_tapped(uid: String, part: String)
 signal animal_tapped(uid: String, actor: AnimalActor)
 signal placement_changed(active: bool, valid: bool)
 signal tap_resolved(result: Dictionary)
+signal nothing_tapped
+signal edit_started
+signal edit_finished(result: Dictionary)
 
+const SHEET_GAP := 40.0
 const REPEATABLE: Array[String] = ["path", "plant"]
 const ANIMAL_SCENE := preload("res://scenes/world/animal_actor.tscn")
 
@@ -13,6 +17,8 @@ var _objects: Dictionary = {}
 var _actors: Dictionary = {}
 var _shown_scales: Dictionary = {}
 var _crowd := VisitorCrowd.new()
+var _marker := SelectionMarker.new()
+var _editor := SelectionEditor.new()
 
 @onready var _island_edge: IslandEdge = $IslandEdge
 @onready var _ground: TileMapLayer = $Ground
@@ -33,15 +39,24 @@ func _ready() -> void:
 	_beds.scale = Vector2.ONE / ArtRegistry.ASSET_SCALE
 	_placement.setup(_ground, _ghost, _grid_overlay)
 	_placement.changed.connect(placement_changed.emit)
+	add_child(_marker)
+	add_child(_editor)
+	_editor.setup(_ground, _marker, _camera, _entities, _refresh_ground)
+	_editor.track(_objects, _actors)
+	_editor.started.connect(edit_started.emit)
+	_editor.finished.connect(_on_edit_finished)
 	_camera.tapped.connect(_on_tapped)
 	_camera.dragged.connect(_on_dragged)
-	_camera.drag_filter = _placement.hits_ghost
+	_camera.drag_ended.connect(_editor.release)
+	_camera.drag_cancelled.connect(_editor.cancel)
+	_camera.drag_filter = _grab
 	GameState.state_loaded.connect(rebuild)
 	ParkService.object_placed.connect(_on_object_placed)
 	ParkService.object_moved.connect(_on_object_moved)
 	ParkService.object_removed.connect(_on_object_removed)
 	ParkService.object_resized.connect(_on_object_resized)
 	ParkService.animal_adopted.connect(_on_animal_adopted)
+	GameState.settings_changed.connect(_on_setting_changed)
 	Economy.resources_changed.connect(_on_resources_changed)
 	ParkService.park_expanded.connect(_on_park_expanded)
 	rebuild()
@@ -57,28 +72,52 @@ func set_active(active: bool) -> void:
 func begin_placement(item_id: String) -> void:
 	var size := IsoGrid.size_of(Config.item(item_id))
 	var start := GameState.park.nearest_free_cell(size, IsoGrid.origin_for(IsoGrid.cell_at(_ground, _camera.position), size))
-	_placement.begin_item(PlacementController.Mode.PLACE, item_id, size, "", start)
+	_placement.begin_item(item_id, size, start)
 
 
-func begin_move(uid: String) -> void:
-	var entry: Dictionary = GameState.park.objects[uid]
-	_placement.begin_item(PlacementController.Mode.MOVE, entry["item_id"], entry["size"], uid, entry["cell"])
+func begin_draw(item_id: String) -> void:
+	_placement.begin_draw(item_id)
+	_editor.begin_draw(item_id)
 
 
-func begin_shape(uid: String) -> void:
-	_placement.begin_shape(uid)
+func select(uid: String, part: String = EnclosureParts.WHOLE) -> void:
+	_editor.select(uid, part)
+
+
+func deselect() -> void:
+	_editor.clear()
+
+
+## Moves the camera when the selected object is under a panel that starts at that height of the screen.
+func reveal(uid: String, panel_top: float) -> void:
+	var lowest := -INF
+	for cell in GameState.park.cells_of(uid):
+		lowest = maxf(lowest, _ground.map_to_local(cell).y + IsoGrid.TILE.y / 2.0)
+	var hidden := (get_canvas_transform() * Vector2(0, lowest)).y + SHEET_GAP - panel_top
+	if hidden > 0.0:
+		_camera.focus_to(_camera.position + Vector2(0, hidden / _camera.zoom.y))
+
+
+func _grab(world_pos: Vector2) -> bool:
+	if _placement.is_placing():
+		return _placement.hits_ghost(world_pos)
+	return _editor.grab(world_pos)
+
+
+func _on_edit_finished(result: Dictionary) -> void:
+	if _placement.mode == PlacementController.Mode.DRAW and result["ok"]:
+		cancel_placement()
+	edit_finished.emit(result)
 
 
 func placement_hint() -> String:
 	if _placement.mode == PlacementController.Mode.ADOPT:
 		return UIKit.t("build.adopt_hint")
-	if not is_shaping():
-		return ""
-	return UIKit.fmt("build.shape_hint", [int(ParkService.cell_cost_of(_placement.uid).get("coins", 0))])
+	return UIKit.t("build.draw_hint") if is_drawing() else ""
 
 
-func is_shaping() -> bool:
-	return _placement.mode == PlacementController.Mode.SHAPE
+func is_drawing() -> bool:
+	return _placement.mode == PlacementController.Mode.DRAW
 
 
 func can_mirror_placement() -> bool:
@@ -116,7 +155,7 @@ func confirm_placement() -> Dictionary:
 
 func _continue_or_finish() -> void:
 	var item := Config.item(_placement.item_id)
-	if _placement.mode == PlacementController.Mode.PLACE and _can_repeat(item):
+	if _can_repeat(item):
 		_placement.paint_next()
 	else:
 		_placement.cancel()
@@ -128,6 +167,7 @@ func _can_repeat(item: Dictionary) -> bool:
 
 
 func cancel_placement() -> void:
+	_editor.clear()
 	_placement.cancel()
 
 
@@ -137,6 +177,7 @@ func focus_cell(cell: Vector2i) -> void:
 
 func rebuild() -> void:
 	var park := GameState.park
+	_editor.clear()
 	for node: Node in _entities.get_children():
 		if node != _wild_props:
 			node.queue_free()
@@ -158,9 +199,6 @@ func rebuild() -> void:
 
 
 func _commit_placement() -> Dictionary:
-	if _placement.mode == PlacementController.Mode.MOVE:
-		var moved := ParkService.move_object(_placement.uid, _placement.cell, _placement.flipped)
-		return {"ok": moved, "error": "" if moved else "invalid_cell", "uid": _placement.uid}
 	return ParkService.buy_and_place(_placement.item_id, _placement.cell, _placement.flipped)
 
 
@@ -169,8 +207,7 @@ func _paint_ground() -> void:
 	_island_edge.setup(_ground, GameState.park.map_size)
 
 
-func _refresh_ground() -> void:
-	var park := GameState.park
+func _refresh_ground(park: ParkModel = GameState.park) -> void:
 	var map := GroundMap.new(park)
 	_ground_view.refresh(_ground, park, map)
 	_cover.refresh(_ground, park, map)
@@ -211,6 +248,7 @@ func _spawn_animal(uid: String) -> void:
 	var actor: AnimalActor = ANIMAL_SCENE.instantiate()
 	_entities.add_child(actor)
 	actor.setup(entry["species_id"], entry["enclosure_uid"], _enclosure_points(entry["enclosure_uid"]))
+	actor.set_points(_points_for(actor))
 	_actors[uid] = actor
 	_show_growth(uid, actor)
 
@@ -239,15 +277,34 @@ func _refresh_visitors() -> void:
 
 func _enclosure_points(enclosure_uid: String) -> Array[Vector2]:
 	var enclosure: Dictionary = GameState.park.objects[enclosure_uid]
-	var decor := EnclosureView.decor_cells(enclosure["item_id"], enclosure["size"])
+	var decor := EnclosureParts.decor_cells(Config.item(enclosure["item_id"]), enclosure)
 	var points: Array[Vector2] = []
 	for covered in GameState.park.cells_of(enclosure_uid):
-		if not decor.has(covered - enclosure["cell"]):
+		if not decor.has(covered):
 			points.append(_ground.map_to_local(covered))
 	return points
 
 
+func _points_for(actor: AnimalActor) -> Array[Vector2]:
+	var points := _enclosure_points(actor.enclosure_uid)
+	if GameState.settings["park_style"] == "forest" and actor.can_roam():
+		points.append_array(_open_points())
+	return points
+
+
+func _open_points() -> Array[Vector2]:
+	var park := GameState.park
+	var points: Array[Vector2] = []
+	for x in park.map_size:
+		for y in park.map_size:
+			var cell := Vector2i(x, y)
+			if park.is_cell_unlocked(cell) and park.object_at(cell) == "":
+				points.append(_ground.map_to_local(cell))
+	return points
+
+
 func _on_object_placed(uid: String) -> void:
+	_refresh_all_points()
 	_refresh_visitors()
 	_refresh_ground_cover()
 	var entry: Dictionary = GameState.park.objects[uid]
@@ -262,6 +319,8 @@ func _on_object_placed(uid: String) -> void:
 func _on_animal_adopted(uid: String) -> void:
 	_refresh_visitors()
 	_spawn_animal(uid)
+	var home: String = GameState.park.animals[uid]["enclosure_uid"]
+	_objects[home].place(_ground, GameState.park.objects[home]["cell"])
 	WorldFx.celebrate(_entities, _actors[uid].position, _actors[uid])
 
 
@@ -273,19 +332,23 @@ func _on_object_moved(uid: String) -> void:
 	_objects[uid].place(_ground, GameState.park.objects[uid]["cell"])
 	if _objects[uid] is PlacedObject:
 		_objects[uid].flip_h = GameState.park.is_flipped(uid)
-	_refresh_actor_points(uid)
+	_refresh_all_points()
 
 
 func _on_object_resized(uid: String) -> void:
 	_refresh_ground()
 	_objects[uid].place(_ground, GameState.park.objects[uid]["cell"])
-	_refresh_actor_points(uid)
+	_refresh_all_points()
 
 
-func _refresh_actor_points(enclosure_uid: String) -> void:
+func _refresh_all_points() -> void:
 	for actor: AnimalActor in _actors.values():
-		if actor.enclosure_uid == enclosure_uid:
-			actor.set_points(_enclosure_points(enclosure_uid))
+		actor.set_points(_points_for(actor))
+
+
+func _on_setting_changed(key: String) -> void:
+	if key == "park_style":
+		rebuild()
 
 
 func _on_object_removed(uid: String) -> void:
@@ -295,6 +358,7 @@ func _on_object_removed(uid: String) -> void:
 		_objects.erase(uid)
 		_shown_scales.erase(uid)
 	_refresh_ground_cover()
+	_refresh_all_points()
 
 
 func _on_resources_changed(_balances: Dictionary) -> void:
@@ -308,6 +372,7 @@ func _on_park_expanded(_size: int) -> void:
 	_paint_ground()
 	_refresh_ground()
 	_refresh_visitors()
+	_refresh_all_points()
 	_grid_overlay.queue_redraw()
 
 
@@ -318,14 +383,15 @@ func _on_tapped(world_pos: Vector2) -> void:
 			_tap_object(world_pos, cell)
 		PlacementController.Mode.ADOPT:
 			_tap_adopt_target(cell)
-		PlacementController.Mode.SHAPE:
-			_tap_shape(cell)
-		_:
+		PlacementController.Mode.PLACE:
 			_move_ghost_to(cell)
 
 
 func _on_dragged(world_pos: Vector2) -> void:
-	_move_ghost_to(IsoGrid.cell_at(_ground, world_pos))
+	if _placement.is_placing():
+		_move_ghost_to(IsoGrid.cell_at(_ground, world_pos))
+	else:
+		_editor.drag(world_pos)
 
 
 func _move_ghost_to(cell: Vector2i) -> void:
@@ -337,11 +403,13 @@ func _tap_object(world_pos: Vector2, cell: Vector2i) -> void:
 	if animal_uid != "":
 		_greet(animal_uid)
 		return
-	var uid := _sprite_hit(world_pos)
-	if uid == "":
-		uid = GameState.park.object_at(cell)
-	if uid != "":
-		object_tapped.emit(uid)
+	var hit := _sprite_hit(world_pos)
+	if hit.is_empty():
+		hit = _ground_hit(world_pos, GameState.park.object_at(cell))
+	if hit.is_empty():
+		nothing_tapped.emit()
+	else:
+		object_tapped.emit(hit["uid"], hit["part"])
 
 
 func _greet(animal_uid: String) -> void:
@@ -359,30 +427,33 @@ func _animal_hit(world_pos: Vector2) -> String:
 	return front
 
 
-func _sprite_hit(world_pos: Vector2) -> String:
-	var front: PlacedObject = null
-	for node: Node2D in _objects.values():
-		if node is PlacedObject and node.hits(world_pos) and (front == null or node.position.y > front.position.y):
-			front = node
-	return front.uid if front != null else ""
+func _sprite_hit(world_pos: Vector2) -> Dictionary:
+	var front: Dictionary = {}
+	for uid: String in _objects:
+		var hit := _object_hit(_objects[uid], world_pos)
+		if not hit.is_empty() and (front.is_empty() or hit["depth"] > front["depth"]):
+			front = hit.merged({"uid": uid})
+	return front
+
+
+func _object_hit(node: Node2D, world_pos: Vector2) -> Dictionary:
+	if node is EnclosureView:
+		var hit: Dictionary = node.part_at(world_pos)
+		return hit.merged({"part": EnclosureParts.WHOLE}, true) if hit.get("part", "") == EnclosureParts.BORDER else hit
+	return {"part": EnclosureParts.WHOLE, "depth": node.position.y} if node.hits(world_pos) else {}
+
+
+func _ground_hit(world_pos: Vector2, uid: String) -> Dictionary:
+	if uid == "":
+		return {}
+	var view: Node2D = _objects.get(uid)
+	return {"uid": uid, "part": view.detail_at(_ground, world_pos) if view is EnclosureView else EnclosureParts.WHOLE}
 
 
 func _tap_adopt_target(cell: Vector2i) -> void:
 	var uid := GameState.park.object_at(cell)
 	if _placement.adopt_targets.has(uid):
 		tap_resolved.emit(_adopt_into(uid))
-
-
-func _tap_shape(cell: Vector2i) -> void:
-	var uid := _placement.uid
-	if not GameState.park.touches_shape(uid, cell):
-		cancel_placement()
-		return
-	var owned := GameState.park.object_at(cell) == uid
-	var result := ParkService.remove_enclosure_cell(uid, cell) if owned else ParkService.add_enclosure_cell(uid, cell)
-	if result["ok"]:
-		_placement.refresh()
-	tap_resolved.emit(result)
 
 
 func _adopt_into(enclosure_uid: String) -> Dictionary:

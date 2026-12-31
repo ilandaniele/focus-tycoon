@@ -14,6 +14,7 @@ uniform sampler2D coverage : filter_linear, repeat_disable;
 uniform sampler2D kinds : filter_nearest, repeat_disable;
 uniform vec2 origin;
 uniform float map_size = 34.0;
+uniform float soft_floors = 0.0;
 
 varying vec2 world;
 varying vec2 cell;
@@ -66,6 +67,8 @@ void fragment() {
 		} else if (material == WATER) {
 			base = water(cell, cover.b);
 		}
-		COLOR.rgb = base * mix(0.74, 1.0, smoothstep(0.5, 0.78, cover.b));
+		vec3 edged = base * mix(0.74, 1.0, smoothstep(0.5, 0.78, cover.b));
+		vec3 blended = mix(turf, base, smoothstep(0.58, 0.82, cover.b + rough * 0.6));
+		COLOR.rgb = mix(edged, blended, material == WATER ? 0.0 : soft_floors);
 	}
 }

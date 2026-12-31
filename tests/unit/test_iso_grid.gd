@@ -8,7 +8,7 @@ func _layer() -> TileMapLayer:
 
 
 func test_cells_of_covers_footprint_row_major() -> void:
-	var cells := IsoGrid.cells_of(Vector2i(2, 3), Vector2i(2, 2))
+	var cells := ParkModel.rect_cells(Vector2i(2, 3), Vector2i(2, 2))
 	assert_eq(cells.size(), 4)
 	assert_true(cells.has(Vector2i(2, 3)) and cells.has(Vector2i(3, 4)))
 	assert_false(cells.has(Vector2i(4, 3)))
@@ -65,3 +65,8 @@ func test_map_rect_spans_whole_diamond() -> void:
 	assert_near(rect.position.y, 0.0)
 	assert_near(rect.end.y, 48.0 * 32.0)
 	layer.free()
+
+
+func test_a_distance_in_cells_converts_both_ways() -> void:
+	for step: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(-2, 3)]:
+		assert_eq(IsoGrid.cells_between(IsoGrid.offset_of(step)), step)

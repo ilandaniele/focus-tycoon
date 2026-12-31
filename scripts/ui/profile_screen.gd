@@ -30,7 +30,7 @@ func _set_tab(tab: String) -> void:
 func _add_settings(column: VBoxContainer) -> void:
 	column.add_child(SettingsPanel.new())
 	column.add_child(UIKit.button(UIKit.t("profile.restore"), _restore))
-	if Platform.store.accepts_codes():
+	if Platform.store.redeems_codes():
 		column.add_child(UIKit.button(UIKit.t("redeem.open"), RedeemDialog.open.bind(self)))
 	_add_credits(column)
 	if OS.is_debug_build():

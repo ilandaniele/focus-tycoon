@@ -15,6 +15,7 @@ const BASE_FONT := 26
 const MIN_TOUCH := 56
 const RADIUS := 20
 const TILE_RADIUS := 34
+const SWITCH_SIZE := Vector2i(84, 48)
 const NAV_FONT_RATIO := 0.8
 const FONT_PATH := "res://assets/fonts/Nunito.ttf"
 const REGULAR_WEIGHT := 600
@@ -98,6 +99,7 @@ static func _style_buttons(theme: Theme, scale: float) -> void:
 	_segment_button(theme)
 	_filter_chip(theme, scale)
 	_card_tap_area(theme)
+	_switch(theme)
 
 
 static func _compact_button(theme: Theme, type_name: String, side_margin: int) -> void:
@@ -154,6 +156,29 @@ static func _card_tap_area(theme: Theme) -> void:
 		theme.set_stylebox(state, "CardTapArea", outline)
 
 
+static func _switch(theme: Theme) -> void:
+	theme.set_type_variation("Switch", "CheckButton")
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		theme.set_stylebox(state, "Switch", StyleBoxEmpty.new())
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		theme.set_color(state, "Switch", INK)
+	theme.set_icon("checked", "Switch", _switch_texture(LEAF, true))
+	theme.set_icon("unchecked", "Switch", _switch_texture(Color(INK, 0.28), false))
+
+
+static func _switch_texture(track: Color, is_on: bool) -> ImageTexture:
+	var side := SWITCH_SIZE.y
+	var image := Image.create_empty(SWITCH_SIZE.x, side, false, Image.FORMAT_RGBA8)
+	var knob := Vector2(SWITCH_SIZE.x - side / 2.0 if is_on else side / 2.0, side / 2.0)
+	for x in SWITCH_SIZE.x:
+		for y in side:
+			var point := Vector2(x + 0.5, y + 0.5)
+			var spine := Vector2(clampf(point.x, side / 2.0, SWITCH_SIZE.x - side / 2.0), side / 2.0)
+			var color := Color(track, track.a * clampf(side / 2.0 - point.distance_to(spine), 0.0, 1.0))
+			image.set_pixel(x, y, color.blend(Color(CREAM, clampf(side / 2.0 - 5.0 - point.distance_to(knob), 0.0, 1.0))))
+	return ImageTexture.create_from_image(image)
+
+
 static func _button_variant(theme: Theme, type_name: String, color: Color, pressed_color: Color, radius: int) -> void:
 	if type_name != "Button":
 		theme.set_type_variation(type_name, "Button")
@@ -168,17 +193,19 @@ static func _button_variant(theme: Theme, type_name: String, color: Color, press
 static func _button_box(color: Color, radius: int, shade: float) -> StyleBoxFlat:
 	var shaded := color.lightened(shade) if shade >= 0.0 else color.darkened(-shade)
 	var box := _box(shaded, radius, 20, 12)
-	box.shadow_color = Color(0, 0, 0, 0.1)
-	box.shadow_size = 4
-	box.shadow_offset = Vector2(0, 2)
+	soften(box, 4, 2, 0.1)
 	return box
+
+
+static func soften(box: StyleBoxFlat, blur: int, drop: float, strength: float) -> void:
+	box.shadow_color = Color(INK, strength)
+	box.shadow_size = blur
+	box.shadow_offset = Vector2(0, drop)
 
 
 static func _style_panels(theme: Theme) -> void:
 	var card := _box(CREAM, RADIUS, 18, 16)
-	card.shadow_color = Color(0, 0, 0, 0.12)
-	card.shadow_size = 8
-	card.shadow_offset = Vector2(0, 3)
+	soften(card, 8, 3, 0.12)
 	theme.set_type_variation("CardPanel", "PanelContainer")
 	theme.set_stylebox("panel", "CardPanel", card)
 	theme.set_type_variation("ToastPanel", "PanelContainer")

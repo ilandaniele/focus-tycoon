@@ -24,8 +24,11 @@ class BlockerService : Service() {
     private lateinit var tracker: UsageTracker
     private lateinit var overlay: ShieldOverlay
     private lateinit var alert: AppAlert
+    private lateinit var guard: SessionGuard
     private lateinit var power: PowerManager
     private var notificationText = ""
+    private var notificationDetail = ""
+    private var countdownEnd = 0L
     private var warned = false
 
     private val tick = object : Runnable {
@@ -39,6 +42,7 @@ class BlockerService : Service() {
         store = BlockerStore(this)
         tracker = UsageTracker(this)
         alert = AppAlert(this)
+        guard = SessionGuard(this, store)
         overlay = ShieldOverlay(this) { store.extendedUntil = nowSeconds() + EXTENSION_S }
         power = getSystemService(Context.POWER_SERVICE) as PowerManager
     }
@@ -60,17 +64,23 @@ class BlockerService : Service() {
 
     private fun check(): Boolean {
         val now = nowSeconds()
-        if (!store.hasWork(now) || !Permissions.hasAll(this)) {
+        val blocking = canBlock(this, store, now)
+        if (!blocking && !store.hasSession(now)) {
             stopSelf()
             return false
         }
-        tracker.update(System.currentTimeMillis())
+        if (Permissions.hasUsageAccess(this)) tracker.update(System.currentTimeMillis())
+        if (blocking) checkBlockedApps(now) else overlay.hide()
+        guard.check(tracker.foregroundApp, overlay.isShown, now)
+        refreshNotification(now, blocking)
+        return true
+    }
+
+    private fun checkBlockedApps(now: Long) {
         val focus = store.windows.firstOrNull { now >= it.start && now < it.end }
         val usedMinutes = (tracker.usedMs(store.blockedPackages) / 60000).toInt()
-        refreshNotification(focus != null, usedMinutes)
         val shield = if (tracker.foregroundApp in store.blockedPackages) shieldFor(focus, usedMinutes) else null
         interrupt(shield, focus != null, now)
-        return true
     }
 
     private fun interrupt(shield: Shield?, focusing: Boolean, now: Long) {
@@ -93,7 +103,7 @@ class BlockerService : Service() {
         val usedMinutes = (tracker.usedMs(setOf(app)) / 60000).toInt()
         alert.remind(
             texts.optString("remind_title", "%s").format(labelOf(app)),
-            texts.optString("remind_body", "%d").format(usedMinutes),
+            if (usedMinutes == 0) texts.optString("alert_body") else texts.optString("remind_body", "%d").format(usedMinutes),
             texts, now, store.reminderMinutes * 60L,
         )
     }
@@ -141,22 +151,46 @@ class BlockerService : Service() {
         warned = close
     }
 
-    private fun refreshNotification(focusing: Boolean, usedMinutes: Int) {
+    private fun refreshNotification(now: Long, blocking: Boolean) {
+        val plan = store.session?.takeUnless { it.isOver(now) }
+        val window = plan?.windowAt(now)
         val text = when {
-            focusing -> store.texts.optString("notification")
+            plan == null -> blockingText(now)
+            store.leftAt > 0L -> plan.texts.optString("paused")
+            window == null -> plan.texts.optString("resting")
+            else -> plan.texts.optString("running")
+        }
+        val detail = when {
+            plan == null -> ""
+            store.leftAt > 0L -> plan.texts.optString("paused_body")
+            blocking && store.windows.isNotEmpty() -> store.texts.optString("notification")
+            else -> ""
+        }
+        val end = if (store.leftAt > 0L) 0L else window?.end ?: 0L
+        if (text == notificationText && detail == notificationDetail && end == countdownEnd) return
+        notificationText = text
+        notificationDetail = detail
+        countdownEnd = end
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification())
+    }
+
+    private fun blockingText(now: Long): String {
+        val usedMinutes = (tracker.usedMs(store.blockedPackages) / 60000).toInt()
+        return when {
+            store.windows.any { now >= it.start && now < it.end } -> store.texts.optString("notification")
             store.dailyLimitMinutes > 0 -> store.texts.optString("limit_status", "%d/%d").format(usedMinutes, store.dailyLimitMinutes)
             else -> store.texts.optString("remind_notification")
         }
-        if (text == notificationText) return
-        notificationText = text
-        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification())
     }
 
     private fun startInForeground() {
         val manager = getSystemService(NotificationManager::class.java)
-        if (notificationText.isEmpty()) notificationText = store.texts.optString("notification")
+        val sessionTexts = store.session?.texts
+        if (notificationText.isEmpty()) {
+            notificationText = sessionTexts?.optString("running") ?: store.texts.optString("notification")
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val texts = store.texts
+            val texts = sessionTexts ?: store.texts
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, texts.optString("channel", "Focus"), NotificationManager.IMPORTANCE_LOW)
             )
@@ -181,6 +215,10 @@ class BlockerService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         }
+        if (notificationDetail.isNotEmpty()) builder.setContentText(notificationDetail)
+        if (countdownEnd > 0L) {
+            builder.setWhen(countdownEnd * 1000).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+        }
         return builder
             .setSmallIcon(R.drawable.app_blocker_notification)
             .setContentTitle(notificationText)
@@ -202,9 +240,13 @@ class BlockerService : Service() {
         private fun nowSeconds() = System.currentTimeMillis() / 1000
 
         fun sync(context: Context) {
-            val needed = BlockerStore(context).hasWork(nowSeconds()) && Permissions.hasAll(context)
+            val store = BlockerStore(context)
+            val needed = canBlock(context, store, nowSeconds()) || store.hasSession(nowSeconds())
             if (needed) start(context) else context.stopService(Intent(context, BlockerService::class.java))
         }
+
+        private fun canBlock(context: Context, store: BlockerStore, now: Long) =
+            store.hasBlockingWork(now) && Permissions.hasAll(context)
 
         private fun start(context: Context) {
             val intent = Intent(context, BlockerService::class.java)

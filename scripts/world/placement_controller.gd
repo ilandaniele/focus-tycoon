@@ -3,18 +3,15 @@ extends Node
 
 signal changed(active: bool, valid: bool)
 
-enum Mode { NONE, PLACE, MOVE, ADOPT, SHAPE }
+enum Mode { NONE, PLACE, ADOPT, DRAW }
 
-const UNMIRRORED: Array[String] = ["enclosure", "path"]
 const VALID_TINT := Color(0.45, 1.0, 0.55, 0.7)
 const INVALID_TINT := Color(1.0, 0.4, 0.35, 0.7)
 const GRID_TINT := Color(1, 1, 1, 0.35)
-const CANDIDATE_TINT := Color(0.55, 0.85, 1.0, 0.75)
 const MARKER_LIFT := Vector2(0, -56)
 
 var mode := Mode.NONE
 var item_id := ""
-var uid := ""
 var cell := Vector2i.ZERO
 var size := Vector2i.ONE
 var valid := false
@@ -41,19 +38,18 @@ func setup(ground: TileMapLayer, ghost: Sprite2D, overlay: Node2D) -> void:
 	_overlay.draw.connect(_draw_overlay)
 
 
-func begin_item(new_mode: Mode, new_item_id: String, new_size: Vector2i, new_uid: String, start_cell: Vector2i) -> void:
-	mode = new_mode
+func begin_item(new_item_id: String, new_size: Vector2i, start_cell: Vector2i) -> void:
+	mode = Mode.PLACE
 	painted = false
 	_paint_step = Vector2i.RIGHT
 	item_id = new_item_id
 	size = new_size
-	uid = new_uid
 	adopt_targets.clear()
-	_set_flipped(GameState.park.is_flipped(uid))
+	_set_flipped(false)
 	var texture := ArtRegistry.get_texture(ArtRegistry.item_key(item_id))
 	_ghost.texture = texture
 	_ghost.offset = -ArtRegistry.object_pivot(texture, IsoGrid.size_of(Config.item(item_id)))
-	_scale_ghost(ParkService.growth_scale(uid) if mode == Mode.MOVE else ParkService.starting_scale(item_id))
+	_scale_ghost(ParkService.starting_scale(item_id))
 	_show()
 	move_to(start_cell)
 
@@ -69,23 +65,19 @@ func begin_adopt(species_id: String, targets: Array[String]) -> void:
 	changed.emit(true, not targets.is_empty())
 
 
-func begin_shape(enclosure_uid: String) -> void:
+func begin_draw(new_item_id: String) -> void:
 	cancel()
-	mode = Mode.SHAPE
-	uid = enclosure_uid
+	mode = Mode.DRAW
+	item_id = new_item_id
 	_show()
 	_ghost.visible = false
-	refresh()
-
-
-func refresh() -> void:
 	_overlay.queue_redraw()
 	changed.emit(true, true)
 
 
 func move_to(new_cell: Vector2i) -> void:
 	cell = new_cell
-	valid = _is_valid()
+	valid = GameState.park.can_place(size, cell)
 	_ghost.position = IsoGrid.footprint_center(_ground, cell, size)
 	_ghost.self_modulate = VALID_TINT if valid else INVALID_TINT
 	_marker.texture = ArtRegistry.get_texture("ui/mark_ok" if valid else "ui/mark_bad")
@@ -104,8 +96,7 @@ func paint_next() -> void:
 
 
 func can_mirror() -> bool:
-	var item := Config.item(item_id)
-	return is_placing() and item["category"] not in UNMIRRORED and not item.has("joins")
+	return is_placing() and ParkService.can_mirror(item_id)
 
 
 func mirror() -> void:
@@ -131,11 +122,11 @@ func cancel() -> void:
 
 
 func is_placing() -> bool:
-	return mode == Mode.PLACE or mode == Mode.MOVE
+	return mode == Mode.PLACE
 
 
 func hits_ghost(world_pos: Vector2) -> bool:
-	return is_placing() and _footprint().has(IsoGrid.cell_at(_ground, world_pos))
+	return is_placing() and ParkModel.rect_cells(cell, size).has(IsoGrid.cell_at(_ground, world_pos))
 
 
 func _scale_ghost(factor: float) -> void:
@@ -149,20 +140,6 @@ func _show() -> void:
 	_overlay.visible = true
 
 
-func _is_valid() -> bool:
-	return GameState.park.can_move(uid, cell) if mode == Mode.MOVE else GameState.park.can_place(size, cell)
-
-
-func _footprint() -> Array[Vector2i]:
-	if mode != Mode.MOVE:
-		return IsoGrid.cells_of(cell, size)
-	var shift: Vector2i = cell - GameState.park.objects[uid]["cell"]
-	var cells: Array[Vector2i] = []
-	for covered in GameState.park.cells_of(uid):
-		cells.append(covered + shift)
-	return cells
-
-
 func _draw_overlay() -> void:
 	var texture := ArtRegistry.get_texture("terrain/grid_ok")
 	var park := GameState.park
@@ -171,16 +148,11 @@ func _draw_overlay() -> void:
 			if park.is_cell_unlocked(Vector2i(x, y)):
 				_draw_cell(texture, Vector2i(x, y), GRID_TINT)
 	if is_placing():
-		for footprint_cell in _footprint():
+		for footprint_cell in ParkModel.rect_cells(cell, size):
 			_draw_cell(texture, footprint_cell, VALID_TINT if valid else INVALID_TINT)
 	for enclosure_uid in adopt_targets:
 		for footprint_cell in park.cells_of(enclosure_uid):
 			_draw_cell(texture, footprint_cell, VALID_TINT)
-	if mode == Mode.SHAPE:
-		for footprint_cell in park.cells_of(uid):
-			_draw_cell(texture, footprint_cell, VALID_TINT)
-		for candidate in park.shape_candidates(uid):
-			_draw_cell(texture, candidate, CANDIDATE_TINT)
 
 
 func _draw_cell(texture: Texture2D, grid_cell: Vector2i, tint: Color) -> void:

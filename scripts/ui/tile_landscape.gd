@@ -3,17 +3,21 @@ extends Control
 
 const HILL_STEPS := 24
 const CORNER_STEPS := 8
-const DAY_HILLS: Array[Color] = [Color("F28A2E"), Color("D96A1D")]
-const NIGHT_HILLS: Array[Color] = [Color("4D3D95"), Color("382B73")]
+const HILL_COLORS := {
+	"Day": [Color("F28A2E"), Color("D96A1D")],
+	"Night": [Color("4D3D95"), Color("382B73")],
+	"Calm": [Color("196457"), Color("124A40")],
+}
+const HILL_HEIGHTS := {"Day": [0.66, 0.79], "Night": [0.66, 0.79], "Calm": [0.5, 0.67]}
 const SUN := Color("FFE08A")
 const MOON := Color("F3E9FF")
 const STARS: Array[Vector2] = [Vector2(0.1, 0.58), Vector2(0.3, 0.55), Vector2(0.36, 0.42), Vector2(0.62, 0.38)]
 
-var _is_night: bool
+var _tone: String
 
 
-func _init(is_night: bool) -> void:
-	_is_night = is_night
+func _init(tone: String) -> void:
+	_tone = tone
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -21,13 +25,12 @@ func _init(is_night: bool) -> void:
 func _draw() -> void:
 	if minf(size.x, size.y) < ThemeFactory.TILE_RADIUS * 4.0:
 		return
-	if _is_night:
+	if _tone == "Night":
 		_draw_moon()
-	else:
+	elif _tone == "Day":
 		draw_circle(Vector2(size.x * 0.8, size.y * 0.42), 36.0, SUN, true, -1.0, true)
-	var hills := NIGHT_HILLS if _is_night else DAY_HILLS
-	_draw_hill(hills[0], 0.66, 0.07, 0.6)
-	_draw_hill(hills[1], 0.79, 0.04, 3.4)
+	_draw_hill(HILL_COLORS[_tone][0], HILL_HEIGHTS[_tone][0], 0.07, 0.6)
+	_draw_hill(HILL_COLORS[_tone][1], HILL_HEIGHTS[_tone][1], 0.04, 3.4)
 
 
 func _draw_moon() -> void:

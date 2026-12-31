@@ -27,7 +27,7 @@ func _adopt(species_id: String, enclosure_id: String) -> AnimalActor:
 
 func test_tapping_an_animal_greets_it_instead_of_opening_the_enclosure() -> void:
 	var opened: Array[String] = []
-	_world.object_tapped.connect(func(uid: String) -> void: opened.append(uid))
+	_world.object_tapped.connect(func(uid: String, _part: String) -> void: opened.append(uid))
 	var rabbit := _adopt("rabbit", "enclosure_meadow")
 	_world._on_tapped(rabbit.position + Vector2(0, -10))
 	assert_eq(_tapped.size(), 1)
@@ -43,10 +43,10 @@ func test_small_animals_keep_a_finger_sized_touch_area() -> void:
 
 func test_swimmers_get_the_water_material_and_flyers_hover() -> void:
 	var fish := _adopt("clownfish", "enclosure_aquarium")
-	assert_eq(fish.get_node("Sprite2D").material, AnimalActor.SWIMMER_MATERIAL)
+	assert_eq(fish.get_node("Sprite2D").material.shader, AnimalActor.SWIMMER_SHADER)
 	var bee := _adopt("bee", "enclosure_insectarium")
 	assert_eq(bee.get_node("Sprite2D").position.y, -AnimalActor.FLY_HEIGHT)
-	assert_true(bee.get_node("Sprite2D").material == null)
+	assert_eq(bee.get_node("Sprite2D").material.shader, AnimalActor.ANIMAL_SHADER)
 
 
 func test_every_species_moves_in_a_known_way() -> void:

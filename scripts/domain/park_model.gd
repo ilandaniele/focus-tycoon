@@ -52,31 +52,38 @@ func grow(new_size: int) -> void:
 
 
 func can_place(size: Vector2i, cell: Vector2i, ignore_uid: String = "") -> bool:
-	return _can_cover(_footprint(size, cell), ignore_uid)
+	return can_cover(rect_cells(cell, size), ignore_uid)
 
 
 func can_move(uid: String, cell: Vector2i) -> bool:
-	return objects.has(uid) and _can_cover(_cells(objects[uid], cell), uid)
+	return objects.has(uid) and can_cover(entry_cells(objects[uid], cell), uid)
 
 
 func cells_of(uid: String) -> Array[Vector2i]:
-	return _cells(objects[uid], objects[uid]["cell"])
+	return entry_cells(objects[uid], objects[uid]["cell"])
 
 
-func shape_candidates(uid: String) -> Array[Vector2i]:
-	var cells := cells_of(uid)
-	var found: Array[Vector2i] = []
-	for covered in cells:
-		for step in SHAPE_STEPS:
-			var next := covered + step
-			if not cells.has(next) and not found.has(next) and _can_cover([next] as Array[Vector2i], uid):
-				found.append(next)
-	return found
+func open_cells(cells: Array[Vector2i], ignore_uid: String = "") -> Array[Vector2i]:
+	return cells.filter(func(cell: Vector2i) -> bool: return can_cover([cell], ignore_uid))
 
 
-func touches_shape(uid: String, cell: Vector2i) -> bool:
-	var cells := cells_of(uid)
-	return cells.has(cell) or SHAPE_STEPS.any(func(step: Vector2i) -> bool: return cells.has(cell + step))
+## A copy to draw while something is being dragged. An empty entry leaves the object out.
+func preview_with(uid: String, entry: Dictionary) -> ParkModel:
+	var preview := ParkModel.new(map_size, unlocked_size)
+	preview.objects = objects.duplicate()
+	preview.objects.erase(uid)
+	if not entry.is_empty():
+		preview.objects[uid] = entry
+	for placed: String in preview.objects:
+		preview._occupy(placed)
+	return preview
+
+
+func set_shape(uid: String, entry: Dictionary) -> void:
+	if objects.has(uid):
+		_release(uid)
+	objects[uid] = entry
+	_occupy(uid)
 
 
 func is_flipped(uid: String) -> bool:
@@ -90,32 +97,11 @@ func set_flipped(uid: String, flipped: bool) -> void:
 		objects[uid].erase("flipped")
 
 
-func add_cell(uid: String, cell: Vector2i) -> bool:
-	if not objects.has(uid) or not shape_candidates(uid).has(cell):
-		return false
-	objects[uid]["extra"].append(cell - objects[uid]["cell"])
-	_occupancy[cell] = uid
-	return true
+func move_part(uid: String, part: String, cell: Vector2i) -> void:
+	objects[uid].get_or_add("parts", {})[part] = cell - objects[uid]["cell"]
 
 
-func is_extra_cell(uid: String, cell: Vector2i) -> bool:
-	return objects.has(uid) and objects[uid]["extra"].has(cell - objects[uid]["cell"])
-
-
-func remove_cell(uid: String, cell: Vector2i) -> bool:
-	if not is_extra_cell(uid, cell):
-		return false
-	var extra: Array = objects[uid]["extra"]
-	var offset: Vector2i = cell - objects[uid]["cell"]
-	extra.erase(offset)
-	if not _is_connected(cells_of(uid)):
-		extra.append(offset)
-		return false
-	_occupancy.erase(cell)
-	return true
-
-
-func _can_cover(cells: Array[Vector2i], ignore_uid: String) -> bool:
+func can_cover(cells: Array[Vector2i], ignore_uid: String = "") -> bool:
 	for covered in cells:
 		if not is_cell_unlocked(covered):
 			return false
@@ -211,6 +197,9 @@ func to_dict() -> Dictionary:
 			saved_objects[uid]["flipped"] = true
 		if not entry["extra"].is_empty():
 			saved_objects[uid]["extra"] = entry["extra"].map(func(offset: Vector2i) -> Array: return [offset.x, offset.y])
+		for part: String in entry.get("parts", {}):
+			var offset: Vector2i = entry["parts"][part]
+			saved_objects[uid].get_or_add("parts", {})[part] = [offset.x, offset.y]
 	return {"map_size": map_size, "unlocked_size": unlocked_size, "objects": saved_objects, "animals": animals.duplicate(true)}
 
 
@@ -228,6 +217,9 @@ static func from_dict(d: Dictionary) -> ParkModel:
 		if entry.has("start_xp"):
 			park.set_start_xp(uid, int(entry["start_xp"]))
 		park.set_flipped(uid, entry.get("flipped", false))
+		for part: String in entry.get("parts", {}):
+			var offset: Array = entry["parts"][part]
+			park.move_part(uid, part, cell + Vector2i(int(offset[0]), int(offset[1])))
 		park._occupy(uid)
 	park.animals = d.get("animals", {}).duplicate(true)
 	return park
@@ -242,31 +234,15 @@ func _margin() -> int:
 	return (map_size - unlocked_size) / 2
 
 
-func _footprint(size: Vector2i, cell: Vector2i) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
-	for x in size.x:
-		for y in size.y:
-			cells.append(cell + Vector2i(x, y))
-	return cells
+static func rect_cells(cell: Vector2i, size: Vector2i) -> Array[Vector2i]:
+	return EnclosureShape.box(cell, cell + size - Vector2i.ONE)
 
 
-func _cells(entry: Dictionary, cell: Vector2i) -> Array[Vector2i]:
-	var cells := _footprint(entry["size"], cell)
+static func entry_cells(entry: Dictionary, cell: Vector2i) -> Array[Vector2i]:
+	var cells := rect_cells(cell, entry["size"])
 	for offset: Vector2i in entry["extra"]:
 		cells.append(cell + offset)
 	return cells
-
-
-func _is_connected(cells: Array[Vector2i]) -> bool:
-	var reached: Array[Vector2i] = [cells[0]]
-	var index := 0
-	while index < reached.size():
-		for step in SHAPE_STEPS:
-			var next := reached[index] + step
-			if cells.has(next) and not reached.has(next):
-				reached.append(next)
-		index += 1
-	return reached.size() == cells.size()
 
 
 func _occupy(uid: String) -> void:

@@ -113,25 +113,50 @@ func test_adopt_flow_and_errors() -> void:
 	assert_true(GameState.park.objects.has(enclosure))
 
 
+func _cells(uid: String, added: Array[Vector2i], removed: Array[Vector2i] = []) -> Array[Vector2i]:
+	return (GameState.park.cells_of(uid) + added).filter(func(cell: Vector2i) -> bool: return not removed.has(cell))
+
+
 func test_shape_enclosure_spends_per_cell_and_refunds() -> void:
 	_fund(269)
 	var enclosure: String = ParkService.buy_and_place("enclosure_meadow", Vector2i(13, 13))["uid"]
 	assert_eq(ParkService.capacity_of(enclosure), 3)
-	for cell: Vector2i in [Vector2i(16, 13), Vector2i(17, 13), Vector2i(16, 15)]:
-		assert_true(ParkService.add_enclosure_cell(enclosure, cell)["ok"], str(cell))
+	assert_true(ParkService.reshape(enclosure, _cells(enclosure, [Vector2i(16, 13), Vector2i(17, 13), Vector2i(16, 15)]))["ok"])
 	assert_eq(Economy.balance("coins"), 0)
 	assert_eq(ParkService.capacity_of(enclosure), 4)
-	assert_eq(ParkService.add_enclosure_cell(enclosure, Vector2i(18, 13))["error"], "insufficient_funds")
-	assert_eq(ParkService.add_enclosure_cell(enclosure, Vector2i(20, 13))["error"], "no_room")
-	assert_eq(ParkService.add_enclosure_cell("missing", Vector2i(16, 13))["error"], "invalid_uid")
-	assert_eq(ParkService.remove_enclosure_cell(enclosure, Vector2i(16, 13))["error"], "cannot_shrink")
-	assert_eq(ParkService.remove_enclosure_cell(enclosure, Vector2i(13, 13))["error"], "base_cell")
-	assert_true(ParkService.remove_enclosure_cell(enclosure, Vector2i(17, 13))["ok"])
+	assert_eq(ParkService.reshape(enclosure, _cells(enclosure, [Vector2i(18, 13)]))["error"], "insufficient_funds")
+	assert_eq(ParkService.reshape(enclosure, _cells(enclosure, [Vector2i(20, 13)]))["error"], "cannot_shrink")
+	assert_eq(ParkService.reshape(enclosure, _cells(enclosure, [Vector2i(2, 2)]))["error"], "no_room")
+	assert_eq(ParkService.reshape("missing", [Vector2i(16, 13)])["error"], "invalid_uid")
+	assert_eq(ParkService.reshape(enclosure, _cells(enclosure, [], [Vector2i(16, 13)]))["error"], "cannot_shrink")
+	assert_eq(ParkService.reshape(enclosure, [Vector2i(13, 13)])["error"], "too_small")
+	assert_true(ParkService.reshape(enclosure, _cells(enclosure, [], [Vector2i(17, 13)]))["ok"])
 	assert_eq(Economy.balance("coins"), 11)
 	GameState.save_now()
 	GameState.load_or_new()
 	assert_eq(GameState.park.cells_of(enclosure).size(), 11)
 	assert_eq(ParkService.remove_object(enclosure)["refund"], floori((200 + 2 * 23) * 0.5))
+
+
+func test_an_enclosure_never_gets_too_small_for_its_animals() -> void:
+	_fund(1000, 100)
+	var enclosure: String = ParkService.buy_and_place("enclosure_meadow", Vector2i(13, 13))["uid"]
+	for _i in 3:
+		assert_true(ParkService.adopt("rabbit", enclosure)["ok"])
+	assert_eq(ParkService.reshape(enclosure, EnclosureShape.box(Vector2i(13, 13), Vector2i(14, 15)))["error"], "animals_need_room")
+
+
+func test_a_drawn_enclosure_costs_its_size_and_never_pays_back_more() -> void:
+	_fund(2000, 500)
+	for item: Dictionary in Config.items_in("enclosure"):
+		if int(item["unlock_level"]) > Economy.level():
+			assert_eq(ParkService.buy_shape(item["id"], EnclosureShape.box(Vector2i(13, 13), Vector2i(14, 14)))["error"], "locked_level")
+			continue
+		var before := Economy.balance("coins")
+		var drawn := ParkService.buy_shape(item["id"], EnclosureShape.box(Vector2i(13, 13), Vector2i(14, 14)))
+		assert_true(drawn["ok"], item["id"])
+		ParkService.remove_object(drawn["uid"])
+		assert_true(Economy.balance("coins") < before)
 
 
 func test_adopt_requires_level_and_funds() -> void:

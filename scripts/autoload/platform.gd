@@ -4,6 +4,7 @@ const ANDROID_RUNTIME := "AndroidRuntime"
 
 var store: StoreService = MockStore.new()
 var app_blocker: AppBlockerBackend = AppBlockerBackend.new()
+var session_guard: SessionGuardBackend = SessionGuardBackend.new()
 var _notifications: NotificationBackend = NullNotificationBackend.new()
 
 
@@ -18,6 +19,10 @@ func _ready() -> void:
 		_notifications = PluginNotificationBackend.new(_attach(NotificationScheduler.new()))
 	if NativeAppBlocker.available():
 		app_blocker = NativeAppBlocker.new(Engine.get_singleton(NativeAppBlocker.SINGLETON))
+		if OS.get_name() == "Android":
+			session_guard = AndroidSessionGuard.new(Engine.get_singleton(NativeAppBlocker.SINGLETON))
+	elif WebSessionGuard.available():
+		session_guard = WebSessionGuard.new()
 	print("Platform backends: %s, %s, %s" % [_name(store), _name(_notifications), _name(app_blocker)])
 
 
@@ -58,6 +63,28 @@ func sync_app_block(windows: Array) -> void:
 		app_blocker.start_blocking(windows, AppBlockTexts.shield())
 	else:
 		app_blocker.stop_blocking()
+
+
+func watch_session(kind: String, windows: Array, notification_ids: Array = []) -> void:
+	if not session_guard.is_supported():
+		return
+	if windows.is_empty():
+		session_guard.stop()
+		return
+	session_guard.watch({
+		"windows": windows,
+		"pauses": GameState.settings["away_pause"],
+		"grace_s": int(Config.economy["away_grace_s"]),
+		"alarms": notification_ids.map(PluginNotificationBackend.numeric_id),
+		"texts": AppBlockTexts.guard(kind),
+	})
+
+
+func take_left_at() -> int:
+	var at := session_guard.left_at()
+	if at > 0:
+		session_guard.clear_left()
+	return at
 
 
 func app_block_ready() -> bool:

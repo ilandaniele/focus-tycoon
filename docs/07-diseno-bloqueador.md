@@ -51,7 +51,7 @@ Camino único: Screen Time API (iOS 16+, autorización individual).
   - Las cuatro extensiones y el App Group no se pueden declarar desde Godot. Se agregan al proyecto de Xcode exportado con un script posterior al export (XcodeGen o la gema `xcodeproj`), que corre en el workflow de macOS de GitHub Actions.
 
 ### Web
-No disponible. La opción no aparece.
+El bloqueo no está disponible y la opción no aparece. El freno del contador sí (ver abajo).
 
 ## Arquitectura en el juego
 - `FocusTimer.focus_windows(now)` (dominio, con tests): devuelve las ventanas de foco que quedan, sin los descansos. Si la sesión está en pausa o terminó, la lista está vacía.
@@ -83,6 +83,14 @@ No disponible. La opción no aparece.
 
 ### Recordatorio para cerrar la app
 Ajuste `app_reminder_min` (0, 1, 5, 10 o 15; apagado por defecto). El servicio avisa "Cierra <app>" con los minutos de hoy al entrar a una app elegida y repite mientras siga abierta, con o sin sesión y sin límite diario. No bloquea nada. En iPhone todavía no existe; en la web no es posible.
+
+### Freno del contador al usar otra app
+Ajuste `away_pause` (prendido por defecto; pide el permiso con una explicación al empezar la primera sesión). Vale para foco y meditación. Pausa el tiempo, no quita nada: la sesión sigue donde estaba al tocar "Reanudar".
+
+- **Sigue contando:** juego minimizado, pantalla de inicio, pantalla apagada, Ajustes del teléfono o la pantalla de bloqueo del juego.
+- **Android:** el servicio muestra un aviso fijo con la cuenta regresiva durante toda la sesión. Si otra app está abierta `away_grace_s` segundos, guarda la hora, cancela los avisos de fin de fase y avisa. Solo necesita "Acceso al uso". Sin ese permiso el contador sigue.
+- **Web:** `IdleDetector` (Chrome y Edge) dice si la persona usa la computadora, no qué abre. Si está activa fuera del juego por más de un minuto, se frena desde el momento en que empezó. Sin permiso, en Firefox o en Safari el contador sigue.
+- **iPhone:** no es posible saber si hay otra app abierta. La opción no aparece.
 
 ## Fases y costo
 1. **Android, solo medir** (permiso de uso, lista de apps, "Ver mi uso"): 2 a 3 días. No exige declaraciones especiales en Play.

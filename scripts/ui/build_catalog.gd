@@ -3,14 +3,18 @@ extends ScreenBase
 
 signal placement_requested(item_id: String)
 signal adopt_requested(species_id: String)
+signal draw_requested(item_id: String)
 
 const TABS: Array[String] = ["build", "animals", "park"]
 const CATEGORIES: Array[String] = ["plant", "path", "decor", "building", "enclosure"]
+const PARK_STYLES: Array[String] = ["zoo", "forest"]
+const ENCLOSURE_WAYS: Array[String] = ["ready", "own"]
 const LIST_FADE_SECONDS := 0.18
 const MAX_WIDTH := 1280.0
 
 var _tab: String = "build"
 var _category: String = "plant"
+var _enclosure_way: String = "ready"
 var _animate_list := false
 
 
@@ -23,7 +27,11 @@ func _build(_container: VBoxContainer) -> void:
 	_root.add_child(UIKit.segmented(_options("build.tab.", TABS), _tab, _set_tab))
 	if _tab == "build":
 		_root.add_child(UIKit.chips(_options("cat.", CATEGORIES), _category, _set_category, "FilterChip"))
+		if _category == "enclosure":
+			_root.add_child(UIKit.segmented(_options("build.way.", ENCLOSURE_WAYS), _enclosure_way, _set_enclosure_way))
 	var column := _add_scroll_body()
+	if _tab == "park":
+		_add_style(column)
 	if _animate_list:
 		_fade_in(column)
 	var cards := CatalogCard.grid(column)
@@ -57,6 +65,15 @@ func _set_category(category: String) -> void:
 	_rebuild_animated()
 
 
+func _set_enclosure_way(way: String) -> void:
+	_enclosure_way = way
+	_rebuild_animated()
+
+
+func _is_drawing_own() -> bool:
+	return _category == "enclosure" and _enclosure_way == "own"
+
+
 func _rebuild_animated() -> void:
 	_animate_list = true
 	_rebuild()
@@ -70,7 +87,10 @@ func _fade_in(column: Control) -> void:
 
 
 func _choose_item(item_id: String) -> void:
-	placement_requested.emit(item_id)
+	if _is_drawing_own():
+		draw_requested.emit(item_id)
+	else:
+		placement_requested.emit(item_id)
 
 
 func _choose_species(species_id: String) -> void:
@@ -87,10 +107,13 @@ func _fill_build(cards: GridContainer) -> void:
 			reason = UIKit.t("error.premium_required" if item["premium"] else "error.pack_required")
 		elif Config.gift_number(item) > gifts_reached:
 			reason = UIKit.fmt("rewards.gift", [Config.gift_number(item)])
-		CatalogCard.add(cards, UIKit.t("item." + id), _item_detail(item), item["cost"], int(item["unlock_level"]), _choose_item.bind(id), ArtRegistry.item_thumbnail(id), reason)
+		var cost: Dictionary = ParkService.cell_cost(id) if _is_drawing_own() else item["cost"]
+		CatalogCard.add(cards, UIKit.t("item." + id), _item_detail(item), cost, int(item["unlock_level"]), _choose_item.bind(id), ArtRegistry.item_thumbnail(id), reason)
 
 
 func _item_detail(item: Dictionary) -> String:
+	if _is_drawing_own():
+		return UIKit.fmt("build.own_detail", [UIKit.t("biome." + str(item["biome"]))])
 	var size: Array = item["size"]
 	var detail := "%dx%d" % [int(size[0]), int(size[1])]
 	if item["category"] == "enclosure":
@@ -106,6 +129,19 @@ func _fill_animals(cards: GridContainer) -> void:
 			reason = UIKit.t("error.no_enclosure")
 		var detail := UIKit.t("biome." + str(species["biome"]))
 		CatalogCard.add(cards, UIKit.t("species." + id), detail, species["cost"], int(species["unlock_level"]), _choose_species.bind(id), ArtRegistry.species_thumbnail(id), reason)
+
+
+func _add_style(column: VBoxContainer) -> void:
+	var style: String = GameState.settings["park_style"]
+	var card := UIKit.card(column)
+	card.add_child(UIKit.label(UIKit.t("park_style.title"), "HeaderLabel"))
+	card.add_child(UIKit.segmented(_options("park_style.", PARK_STYLES), style, _set_style))
+	card.add_child(UIKit.label(UIKit.t("park_style.%s_help" % style), "MutedLabel", true))
+
+
+func _set_style(style: String) -> void:
+	GameState.set_setting("park_style", style)
+	_rebuild()
 
 
 func _fill_park(cards: GridContainer) -> void:

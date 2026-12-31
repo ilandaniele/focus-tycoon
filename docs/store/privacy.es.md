@@ -37,7 +37,12 @@ El bloqueo de apps está desactivado por defecto, tanto durante el foco como por
 - En Android, la app usa los permisos «Acceso al uso» (para saber qué app está abierta y cuánto usaste hoy las que elegiste) y «Mostrar sobre otras apps» (para taparlas durante una sesión de foco que iniciaste o al llegar al límite diario que pusiste).
 - Con un límite diario, el control funciona todo el día, también con el juego cerrado y después de reiniciar el teléfono. Una notificación te avisa mientras está activo.
 
-La lista de apps elegidas y los datos de uso se quedan en tu dispositivo: no se envían a nuestro servidor, no se comparten y no se usan para publicidad. Puedes desactivarlo cuando quieras en Perfil y quitar los permisos en los ajustes del teléfono.
+## Pausa del contador
+Durante una sesión de foco o meditación, el contador se puede frenar cuando usas otra cosa. Puedes apagarlo cuando quieras en «Pausar apps», en la pantalla principal.
+- En Android usa el permiso "Acceso al uso" para saber qué app está abierta, solo mientras dura la sesión. Se muestra un aviso con el tiempo que falta.
+- En la web, en Chrome y Edge, el navegador te pide permiso para decirle al juego si estás usando la computadora. No vemos qué programas ni páginas abres.
+
+La lista de apps elegidas y los datos de uso se quedan en tu dispositivo: no se envían a nuestro servidor, no se comparten y no se usan para publicidad. Puedes desactivarlo cuando quieras en «Pausar apps», en la pantalla principal, y quitar los permisos en los ajustes del teléfono.
 
 ## Para qué usamos los datos
 - Hacer funcionar el juego y guardar tu progreso.

@@ -5,23 +5,31 @@ signal start_requested(mode: String)
 signal open_requested(screen_name: String)
 signal adopt_requested
 
-var _tiles: HBoxContainer
+var _tiles: VBoxContainer
+var _sessions: HBoxContainer
 var _card: StartCard
 var _hidden_by: Dictionary = {}
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tiles = UIKit.hbox(12)
+	_tiles = UIKit.vbox(12)
 	_tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tiles)
+	_sessions = UIKit.hbox(12)
+	_sessions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tiles.add_child(_sessions)
 	for mode in SessionModes.ALL:
-		_tiles.add_child(SessionTile.new(mode, choose.bind(mode)))
+		_sessions.add_child(SessionTile.new(mode, choose.bind(mode)))
+	_tiles.add_child(AppsTile.new(open_requested.emit.bind(AppsScreen.ID)))
 
 
 func choose(mode: String) -> void:
 	if mode == SessionModes.FOCUS and FocusService.is_active():
 		open_requested.emit(mode)
+		return
+	if SessionModes.is_locked(mode):
+		UIKit.toast(self, UIKit.t("home.locked_toast"))
 		return
 	close_card()
 	_card = StartCard.new(mode)
@@ -45,7 +53,7 @@ func close_card() -> bool:
 
 
 func refresh() -> void:
-	for tile: SessionTile in _tiles.get_children():
+	for tile: SessionTile in _sessions.get_children():
 		tile.refresh()
 
 

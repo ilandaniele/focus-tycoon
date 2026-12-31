@@ -8,7 +8,6 @@ const PRESS_SCALE := 0.97
 const PRESS_SECONDS := 0.12
 const COUNT_SECONDS := 0.6
 const COST_ICON_SIZE := 28.0
-const SWITCH_LABEL_RATIO := 1.6
 
 
 static func t(key: String) -> String:
@@ -236,16 +235,17 @@ static func labeled_slider(text: String, value: float, on_change: Callable) -> V
 	return column
 
 
-static func switch_row(text: String, value: bool, on_change: Callable) -> HBoxContainer:
-	var row := hbox(12)
-	var caption := label(text, "", true)
-	caption.size_flags_stretch_ratio = SWITCH_LABEL_RATIO
-	row.add_child(caption)
-	var options := [{"id": true, "text": t("ui.on")}, {"id": false, "text": t("ui.off")}]
-	var toggle := chips(options, value, on_change)
-	toggle.alignment = FlowContainer.ALIGNMENT_END
-	row.add_child(toggle)
-	return row
+static func switch_row(text: String, value: bool, on_change: Callable) -> CheckButton:
+	var toggle := CheckButton.new()
+	toggle.text = text
+	toggle.theme_type_variation = "Switch"
+	toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	toggle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toggle.custom_minimum_size = Vector2(0, ThemeFactory.MIN_TOUCH)
+	toggle.mouse_filter = Control.MOUSE_FILTER_PASS
+	toggle.button_pressed = value
+	toggle.toggled.connect(on_change)
+	return toggle
 
 
 static func progress_text(current: int, target: int) -> String:

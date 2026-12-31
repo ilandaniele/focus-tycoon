@@ -86,12 +86,16 @@ func test_mirroring_is_kept_when_placing_and_when_moving() -> void:
 	_world.mirror_placement()
 	var uid: String = _world.confirm_placement()["uid"]
 	assert_true(GameState.park.is_flipped(uid))
-	_world.begin_move(uid)
-	_world.confirm_placement()
+	_world.select(uid)
+	var from := _world._ground.map_to_local(GameState.park.objects[uid]["cell"])
+	assert_true(_world._grab(from))
+	_world._on_dragged(from + IsoGrid.offset_of(Vector2(1, 0)))
+	_world._editor.release()
 	assert_true(GameState.park.is_flipped(uid))
-	_world.begin_move(uid)
-	_world.mirror_placement()
-	_world.confirm_placement()
+	var host := Control.new()
+	_world.get_tree().root.add_child(host)
+	ObjectSheet.open(host, _world, uid)._mirror()
+	host.free()
 	assert_false(GameState.park.is_flipped(uid))
 
 
