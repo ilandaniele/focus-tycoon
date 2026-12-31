@@ -8,7 +8,7 @@ const START = 1_000_000;
 let page;
 
 function openPage(permission = "granted") {
-	page = { time: START, notices: [], worker: null, detector: null };
+	page = { time: START, notices: [], closed: 0, worker: null, detector: null };
 	const document = { title: "Focus Tycoon", hidden: false, hasFocus: () => !document.hidden };
 	class IdleDetector {
 		static requestPermission = async () => permission;
@@ -17,13 +17,21 @@ function openPage(permission = "granted") {
 			this.screenState = "unlocked";
 			page.detector = this;
 		}
-		addEventListener() {}
+		addEventListener(_name, listener) {
+			this.change = (state) => {
+				this.userState = state;
+				listener();
+			};
+		}
 		async start() {}
 	}
 	class Notification {
 		static permission = permission;
 		constructor(title) {
 			page.notices.push(title);
+		}
+		close() {
+			page.closed++;
 		}
 	}
 	class Worker {
@@ -69,7 +77,7 @@ test("working on something else pauses from the moment it began", () => {
 	start();
 	pass(300);
 	page.document.hidden = true;
-	pass(70);
+	pass(9);
 	assert.equal(page.guard.leftAt(), START + 301);
 	assert.deepEqual(page.notices, ["Paused"]);
 	page.guard.clearLeft();
@@ -79,12 +87,36 @@ test("working on something else pauses from the moment it began", () => {
 test("a short look at another window changes nothing", () => {
 	start();
 	page.document.hidden = true;
-	pass(40);
+	pass(6);
 	page.document.hidden = false;
 	pass(5);
 	page.document.hidden = true;
-	pass(40);
+	pass(6);
 	assert.equal(page.guard.leftAt(), 0);
+});
+
+test("minimizing and walking away takes the pause back", () => {
+	start();
+	pass(300);
+	page.document.hidden = true;
+	pass(62);
+	assert.equal(page.guard.leftAt(), START + 301);
+	page.detector.change("idle");
+	assert.equal(page.guard.leftAt(), 0);
+	assert.equal(page.closed, 1);
+	pass(600);
+	assert.equal(page.guard.leftAt(), 0);
+	page.detector.change("active");
+	pass(9);
+	assert.equal(page.guard.leftAt(), START + 962);
+});
+
+test("resting after working on something else keeps the pause", () => {
+	start();
+	page.document.hidden = true;
+	pass(200);
+	page.detector.change("idle");
+	assert.equal(page.guard.leftAt(), START + 1);
 });
 
 test("the setting and the end of the session stop the watch", () => {
