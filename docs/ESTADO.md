@@ -83,7 +83,7 @@
 - [x] 6.66 Plantas dentro de los recintos (2026-12-31, publicado en la web el mismo día; Android todavía no): `ParkLayer` separa suelo, recinto y planta; al estirar o mover un cerco las plantas quedan adentro y se mueven con él.
 - [x] 6.67 Granja, agua y aves (2026-12-31, publicado en la web el mismo día; Android todavía no): recinto y hábitat `farm` (vaca, cerdo, oveja, gallina, cabra; las tres primeras salieron de pradera, las ya adoptadas siguen donde estaban), bebedero de madera en lugar del charco, agua con reflejo (`tools/blender/surfaces.py`), aves sueltas según los hábitats (`data/sky_birds.json`, `SkyLife`, `SkyFlock`); sin aves con movimiento reducido o ahorro de batería.
 - [x] 6.68 Pausar apps con cruz y pausa rápida en PC (2026-12-31, publicado en la web el mismo día; Android todavía no): la tarjeta se cierra y vuelve al abrir la app; en la web la sesión se pausa y avisa a los 8 s de dejar la pestaña si se sigue usando la PC.
-- [x] 6.69 Meditar en gris durante el foco (2026-12-31, sin publicar): sin candado; al tocarlo, un pop-up explica por qué (`shaders/greyed.gdshader`).
+- [x] 6.69 Meditar en gris durante el foco (2026-12-31, publicado en la web el mismo día; Android todavía no): sin candado; al tocarlo, un pop-up explica por qué (`shaders/greyed.gdshader`).
 
 ## Verificación actual
 - `godot --path . --headless -s res://tests/run_tests.gd`: 466 tests, 0 fallos, 0 `SCRIPT ERROR`. El runner cuenta como fallo un script de test que no compila y un test que dispara un error de script en ejecución (un `Logger` registrado con `OS.add_logger` los cuenta).
