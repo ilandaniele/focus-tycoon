@@ -14,7 +14,7 @@ Video: `docs/store/app-blocker-demo.mp4` (2 min 45 s, versión 8, grabado en el 
 
 > Focus Tycoon is a focus timer. The user can optionally choose apps that distract them and have the game react when they open those apps: while a focus session is running, after a daily time limit the user sets, or as a repeating reminder to close them. All options are off by default. The user picks the reaction: a notification only, a full-screen notice that can also open the app for 5 minutes, or a full-screen notice with only a button back to the game. The foreground service runs only when the user has turned an option on, granted the permissions and chosen at least one app: during a focus session, or all day while a daily limit or the reminder is on (it resumes after a restart). The service checks which app is in the foreground to know when to react. A visible notification stays on while the service runs, showing the minutes used today when a daily limit is set. The service stops when the session is paused, ends or is cancelled, and when the user turns the daily limit and the reminder off. No app usage data leaves the device.
 
-**Agregar al subir la versión 15** (el servicio ahora también corre en toda sesión de foco o meditación):
+**Agregado con la versión 15 (2026-12-30), resumido para entrar en 1000 letras** (el servicio ahora también corre en toda sesión de foco o meditación):
 
 > During a focus or meditation session the user started, the service also shows an ongoing notification with the countdown. If the user grants Usage access and keeps the "Pause the timer if I use another app" setting on, the service pauses the countdown and alerts the user when another app stays open for a few seconds. It stops when the session ends.
 
