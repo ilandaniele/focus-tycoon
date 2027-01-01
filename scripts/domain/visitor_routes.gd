@@ -7,7 +7,7 @@ const STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1),
 static func path_cells(park: ParkModel, catalog: Dictionary) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	for entry: Dictionary in park.objects.values():
-		if _category(entry, catalog) == "path":
+		if _category(entry, catalog) == "path" or catalog[entry["item_id"]].get("walkable", false):
 			cells.append(entry["cell"])
 	return cells
 
@@ -59,7 +59,10 @@ static func _attracts(park: ParkModel, cell: Vector2i, catalog: Dictionary) -> b
 static func visitor_count(park: ParkModel, catalog: Dictionary, tuning: Dictionary) -> int:
 	if path_cells(park, catalog).is_empty():
 		return 0
-	var attractions := park.objects.values().filter(func(entry: Dictionary) -> bool: return _is_attraction(park, entry, catalog)).size()
+	var attractions := 0
+	for entry: Dictionary in park.objects.values():
+		if _is_attraction(park, entry, catalog):
+			attractions += park.level_of(entry["uid"])
 	return mini(int(tuning["max"]), int(tuning["base"]) + attractions * int(tuning["per_attraction"]))
 
 

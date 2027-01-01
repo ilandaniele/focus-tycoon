@@ -5,7 +5,7 @@ const DAYS := 30
 const CHART_HEIGHT := 300.0
 
 
-static func add(column: VBoxContainer, today: String, tz: int) -> void:
+static func add(column: Container, today: String, tz: int) -> void:
 	var card := UIKit.card(column)
 	if not Platform.store.has_entitlement(StoreService.PREMIUM):
 		card.add_child(UIKit.section_title(UIKit.t("stats_pro.title")))

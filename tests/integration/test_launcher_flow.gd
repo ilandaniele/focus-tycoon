@@ -10,6 +10,7 @@ func before_each() -> void:
 	MeditationService.finish(false)
 	GameState.reset_for_tests("user://test_launcher_flow/", FakeClock.new())
 	GameState.progress["tutorial_done"] = true
+	Economy.claim_daily_gift()
 	_open_main()
 
 

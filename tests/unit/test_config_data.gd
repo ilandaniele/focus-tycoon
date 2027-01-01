@@ -25,7 +25,7 @@ func test_economy_matches_gdd() -> void:
 
 
 func test_catalog_matches_gdd() -> void:
-	assert_eq(Config.catalog.size(), 139)
+	assert_eq(Config.catalog.size(), 172)
 	assert_eq(Config.item("tree_oak")["cost"]["coins"], 25)
 	assert_eq(Config.item("path_wood")["unlock_level"], 4)
 	assert_eq(Ints.of(Config.item("fountain")["size"]), [2, 2])
@@ -38,7 +38,7 @@ func test_catalog_matches_gdd() -> void:
 	assert_eq(Config.items_in("enclosure").size(), 8)
 	assert_eq(Config.items_in("path").size(), 4)
 	assert_eq(Config.items_in("plant").size(), 83)
-	assert_eq(Config.items_in("building").size(), 5)
+	assert_eq(Config.items_in("building").size(), 16)
 	assert_eq(Config.item("hedge")["unlock_level"], 1)
 	assert_true(Config.item("missing").is_empty())
 

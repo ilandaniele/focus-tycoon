@@ -7,7 +7,7 @@ signal draw_requested(item_id: String)
 signal carry_requested(kind: String, id: String, screen_pos: Vector2)
 
 const TABS: Array[String] = ["build", "animals", "park"]
-const CATEGORIES: Array[String] = ["plant", "path", "decor", "building", "enclosure"]
+const SHELVES: Array[String] = ["plant", "path", "water", "decor", "building", "fun", "enclosure"]
 const PARK_STYLES: Array[String] = ["zoo", "forest"]
 const ENCLOSURE_WAYS: Array[String] = ["ready", "own"]
 const FADE_SECONDS := 0.18
@@ -30,7 +30,7 @@ func show_item(id: String) -> void:
 	if Config.species.has(id):
 		place["tab"] = "animals"
 	else:
-		place = {"tab": "build", "category": Config.item(id)["category"], "way": "ready"}
+		place = {"tab": "build", "category": Config.shelf_of(Config.item(id)), "way": "ready"}
 	_rebuild_animated()
 	_bring_into_view.call_deferred(id)
 
@@ -64,7 +64,7 @@ func _build(container: VBoxContainer) -> void:
 	container.add_child(_tabs_row())
 	match place["tab"]:
 		"build":
-			container.add_child(UIKit.chips(_options("cat.", CATEGORIES), place["category"], _go.bind("category"), "FilterChip"))
+			container.add_child(UIKit.chips(_options("cat.", _shelves()), place["category"], _go.bind("category"), "FilterChip"))
 			if place["category"] == "enclosure":
 				container.add_child(UIKit.segmented(_options("build.way.", ENCLOSURE_WAYS), place["way"], _go.bind("way")))
 			_show_cards(container, _build_entries())
@@ -75,6 +75,13 @@ func _build(container: VBoxContainer) -> void:
 			container.add_child(UIKit.segmented(_options("park_style.", PARK_STYLES), GameState.settings["park_style"], _set_style))
 			container.add_child(UIKit.label(UIKit.t("park_style.%s_help" % GameState.settings["park_style"]), "MutedLabel", true))
 			_show_cards(container, _park_entries())
+
+
+func _shelves() -> Array[String]:
+	var shelves: Array[String] = []
+	if not Seasons.current(Config.seasons, GameState.today()).is_empty():
+		shelves.append("season")
+	return shelves + SHELVES
 
 
 func _tabs_row() -> HBoxContainer:
@@ -137,7 +144,9 @@ func _is_drawing_own() -> bool:
 
 
 func _build_entries() -> Array:
-	return Config.items_in(place["category"]).map(_item_entry)
+	var open := Seasons.current(Config.seasons, GameState.today())
+	return Config.items_on(place["category"]).filter(func(item: Dictionary) -> bool:
+		return not item.has("season") or open.has(item["season"])).map(_item_entry)
 
 
 func _item_entry(item: Dictionary) -> Dictionary:
@@ -156,17 +165,17 @@ func _item_entry(item: Dictionary) -> Dictionary:
 
 
 func _item_block(item: Dictionary) -> String:
-	var entitlement := Config.required_entitlement(item)
-	if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
-		return UIKit.t("error.premium_required" if item["premium"] else "error.pack_required")
-	if Config.gift_number(item) > int(Economy.rewards()["reached"]):
+	var reason := ParkService.block_reason(item)
+	if reason == "gift_locked":
 		return UIKit.fmt("rewards.gift", [Config.gift_number(item)])
-	return ""
+	return "" if reason == "" else UIKit.t("error." + reason)
 
 
 func _item_detail(item: Dictionary) -> String:
 	if _is_drawing_own():
 		return UIKit.fmt("build.own_detail", [UIKit.t("biome." + str(item["biome"]))])
+	if item.has("season"):
+		return UIKit.t("season." + item["season"])
 	if item["category"] == "enclosure":
 		return UIKit.fmt("build.enclosure_detail", [UIKit.t("biome." + str(item["biome"])), int(item["capacity"])])
 	return ""

@@ -60,5 +60,9 @@ func _tuning() -> Dictionary:
 	return Config.economy["visitors"]
 
 
+func _sleeps() -> bool:
+	return false
+
+
 func _gestures() -> Array:
 	return []

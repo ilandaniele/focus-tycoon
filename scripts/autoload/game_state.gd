@@ -13,7 +13,7 @@ const DEFAULT_SETTINGS: Dictionary = {
 	"default_minutes": 25, "default_mode": "study", "break_min": 5, "cycles": 1,
 	"pro_plan_start": "", "exam_day": "", "exam_hours": 10,
 	"app_block": false, "app_block_mode": "interrupt", "app_limit_min": 0, "app_reminder_min": 0,
-	"away_pause": true, "away_asked": false, "park_style": "zoo",
+	"away_pause": true, "away_asked": false, "park_style": "zoo", "sky_cycle": true,
 }
 
 var clock: Clock = Clock.new()
@@ -142,7 +142,7 @@ func _apply_data(data: Dictionary) -> void:
 	meditation_sessions = data["meditation_sessions"]
 	progress.merge(data["progress"], true)
 	settings.merge(data["settings"], true)
-	if park.objects.is_empty() and not progress.has("tutorial_played"):
+	if park.own_objects().is_empty() and not progress.has("tutorial_played"):
 		progress["tutorial_done"] = false
 
 

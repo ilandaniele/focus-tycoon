@@ -32,15 +32,15 @@
 		]}
 	],
 	"achievements": [
-		{"id": "first_session", "metric": "sessions_completed_total", "target": 1, "reward": {"coins": 20}},
-		{"id": "focus_10_hours", "metric": "focus_minutes_total", "target": 600, "reward": {"coins": 150}},
-		{"id": "first_animal", "metric": "animals_total", "target": 1, "reward": {"nature": 30}},
-		{"id": "all_species", "metric": "species_distinct", "target": 77, "reward": {"coins": 300}},
-		{"id": "meditate_7_days", "metric": "meditation_days_distinct", "target": 7, "reward": {"nature": 50}},
-		{"id": "level_5", "metric": "level", "target": 5, "reward": {"coins": 100}},
-		{"id": "garden_japanese", "metric": "garden_japanese", "target": 5, "reward": {"coins": 150, "nature": 20}},
-		{"id": "garden_tropical", "metric": "garden_tropical", "target": 5, "reward": {"coins": 150, "nature": 20}},
-		{"id": "garden_desert", "metric": "garden_desert", "target": 5, "reward": {"coins": 150, "nature": 20}},
-		{"id": "garden_rose", "metric": "garden_rose", "target": 5, "reward": {"coins": 150, "nature": 20}}
+		{"id": "first_session", "icon": "focus", "metric": "sessions_completed_total", "target": 1, "reward": {"coins": 20}},
+		{"id": "focus_10_hours", "icon": "wisdom_tree", "metric": "focus_minutes_total", "target": 600, "reward": {"coins": 150}},
+		{"id": "first_animal", "icon": "rabbit", "metric": "animals_total", "target": 1, "reward": {"nature": 30}},
+		{"id": "all_species", "icon": "lion", "metric": "species_distinct", "target": 77, "reward": {"coins": 300}},
+		{"id": "meditate_7_days", "icon": "meditate", "metric": "meditation_days_distinct", "target": 7, "reward": {"nature": 50}},
+		{"id": "level_5", "icon": "trophy_gold", "metric": "level", "target": 5, "reward": {"coins": 100}},
+		{"id": "garden_japanese", "icon": "bonsai", "metric": "garden_japanese", "target": 5, "reward": {"coins": 150, "nature": 20}},
+		{"id": "garden_tropical", "icon": "palm_tree", "metric": "garden_tropical", "target": 5, "reward": {"coins": 150, "nature": 20}},
+		{"id": "garden_desert", "icon": "cactus_flowering", "metric": "garden_desert", "target": 5, "reward": {"coins": 150, "nature": 20}},
+		{"id": "garden_rose", "icon": "rose_bush", "metric": "garden_rose", "target": 5, "reward": {"coins": 150, "nature": 20}}
 	]
 }

@@ -1,6 +1,8 @@
 class_name ObjectivesCard
 extends PanelContainer
 
+signal claimed(reward: Dictionary)
+
 var _body: VBoxContainer
 
 
@@ -72,7 +74,7 @@ func _claim(id: String) -> void:
 	if not result.get("ok", false):
 		UIKit.toast_error(self, result.get("error", "not_done"))
 	else:
-		_celebrate()
+		_celebrate(result["reward"])
 	refresh()
 
 
@@ -81,9 +83,10 @@ func _claim_mission(chain_id: String) -> void:
 	if not result.get("ok", false):
 		UIKit.toast_error(self, result.get("error", "not_done"))
 	else:
-		_celebrate()
+		_celebrate(result["reward"])
 	refresh()
 
 
-func _celebrate() -> void:
+func _celebrate(reward: Dictionary) -> void:
 	Juice.celebrate(self)
+	claimed.emit(reward)

@@ -14,6 +14,8 @@ var focus_pro: Dictionary = {}
 var rewards: Dictionary = {}
 var gardens: Dictionary = {}
 var sky_birds: Dictionary = {}
+var sky: Dictionary = {}
+var seasons: Dictionary = {}
 
 
 func _ready() -> void:
@@ -31,6 +33,8 @@ func _ready() -> void:
 	rewards = ConfigLoader.load_json(DATA_DIR + "rewards.json")
 	gardens = ConfigLoader.load_json(DATA_DIR + "gardens.json")
 	sky_birds = ConfigLoader.load_json(DATA_DIR + "sky_birds.json")
+	sky = ConfigLoader.load_json(DATA_DIR + "sky.json")
+	seasons = ConfigLoader.load_json(DATA_DIR + "seasons.json")
 
 
 func item(id: String) -> Dictionary:
@@ -53,6 +57,19 @@ func items_of_product(product: String) -> Array:
 	if product.is_empty():
 		return []
 	return catalog.values().filter(func(definition: Dictionary) -> bool: return required_entitlement(definition) == product)
+
+
+func found_items() -> Array:
+	return catalog.values().filter(func(definition: Dictionary) -> bool: return definition.get("found", false))
+
+
+## Where an item is shown in the catalog. What an item is stays in its category.
+func shelf_of(definition: Dictionary) -> String:
+	return "season" if definition.has("season") else definition.get("shelf", definition["category"])
+
+
+func items_on(shelf: String) -> Array:
+	return catalog.values().filter(func(definition: Dictionary) -> bool: return shelf_of(definition) == shelf)
 
 
 func items_in(category: String) -> Array:

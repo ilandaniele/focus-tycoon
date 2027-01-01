@@ -3,6 +3,9 @@ extends PanelContainer
 
 signal dismissed
 
+const BAR_HEIGHT := 14.0
+const NEXT_SIDE := 130.0
+
 var uid: String = ""
 var part: String = EnclosureParts.WHOLE
 var _world: Variant = null
@@ -29,6 +32,8 @@ func _ready() -> void:
 		return
 	column.add_child(UIKit.label(UIKit.t("item." + item_id), "HeaderLabel"))
 	_add_growth_stage(column, uid)
+	_add_hours(column)
+	_add_upgrade(column, entry)
 	if Config.item(item_id)["category"] == "enclosure":
 		_add_enclosure(column)
 	else:
@@ -39,6 +44,42 @@ func _ready() -> void:
 		row.add_child(UIKit.button(UIKit.t("build.mirror"), _mirror))
 	row.add_child(UIKit.button(UIKit.fmt("sheet.remove", [ParkService.refund_for(uid)]), _remove))
 	row.add_child(UIKit.button(UIKit.t("ui.close"), _dismiss))
+
+
+func _add_hours(column: VBoxContainer) -> void:
+	var growth := ParkService.hours_growth(uid)
+	if growth.is_empty():
+		return
+	column.add_child(UIKit.label(UIKit.fmt("sheet.hours", [floori(growth["hours"]), int(growth["target"])]), "MutedLabel", true))
+	column.add_child(UIKit.gap_bar(growth["hours"] / growth["target"], BAR_HEIGHT))
+
+
+func _add_upgrade(column: VBoxContainer, entry: Dictionary) -> void:
+	var steps: Array = Config.item(entry["item_id"]).get("upgrades", [])
+	if steps.is_empty():
+		return
+	var level := GameState.park.level_of(uid)
+	column.add_child(UIKit.label(UIKit.fmt("sheet.level", [level, steps.size() + 1]), "MutedLabel"))
+	var cost := ParkService.upgrade_cost(uid)
+	if cost.is_empty():
+		return
+	var row := UIKit.hbox(14)
+	row.add_child(UIKit.picture(ArtRegistry.art_thumbnail(ArtRegistry.entry_key(entry.merged({"level": level + 1}, true))), NEXT_SIDE))
+	var side := UIKit.vbox(8)
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.add_child(UIKit.cost_row(cost))
+	side.add_child(UIKit.primary_button(UIKit.fmt("sheet.upgrade", [level + 1]), _upgrade))
+	row.add_child(side)
+	column.add_child(row)
+
+
+func _upgrade() -> void:
+	var result: Dictionary = ParkService.upgrade(uid)
+	if result["ok"]:
+		_dismiss()
+	else:
+		UIKit.toast_error(self, result["error"])
 
 
 func _add_part(column: VBoxContainer, item: Dictionary) -> void:

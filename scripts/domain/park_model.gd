@@ -8,6 +8,7 @@ const SHAPE_STEPS: Array[Vector2i] = [
 ]
 const MAX_ANIMAL_NAME := 20
 const ALREADY_GROWN := -1
+const STARTER_PREFIX := "s"
 
 var map_size: int
 var unlocked_size: int
@@ -22,9 +23,12 @@ func _init(p_map_size: int, p_unlocked_size: int) -> void:
 	unlocked_size = p_unlocked_size
 
 
+func unlocked_rect() -> Rect2i:
+	return Rect2i(Vector2i.ONE * _margin(), Vector2i.ONE * unlocked_size)
+
+
 func is_cell_unlocked(cell: Vector2i) -> bool:
-	var margin := _margin()
-	return cell.x >= margin and cell.y >= margin and cell.x < margin + unlocked_size and cell.y < margin + unlocked_size
+	return unlocked_rect().has_point(cell)
 
 
 @warning_ignore("integer_division")
@@ -198,6 +202,23 @@ func add_animal(uid: String, species_id: String, enclosure_uid: String) -> void:
 	animals[uid] = {"uid": uid, "species_id": species_id, "enclosure_uid": enclosure_uid}
 
 
+static func is_starter(uid: String) -> bool:
+	return uid.begins_with(STARTER_PREFIX + "_")
+
+
+## Objects the player put there, without the ones the park came with.
+func own_objects() -> Array:
+	return objects.keys().filter(func(uid: String) -> bool: return not is_starter(uid))
+
+
+func level_of(uid: String) -> int:
+	return int(objects[uid].get("level", 1))
+
+
+func set_level(uid: String, level: int) -> void:
+	objects[uid]["level"] = level
+
+
 func set_start_xp(uid: String, xp: int) -> void:
 	_living(uid)["start_xp"] = xp
 
@@ -230,6 +251,8 @@ func to_dict() -> Dictionary:
 		saved_objects[uid] = {"uid": uid, "item_id": entry["item_id"], "cell": [cell.x, cell.y], "size": [size.x, size.y]}
 		if entry.has("start_xp"):
 			saved_objects[uid]["start_xp"] = entry["start_xp"]
+		if entry.has("level"):
+			saved_objects[uid]["level"] = entry["level"]
 		if is_flipped(uid):
 			saved_objects[uid]["flipped"] = true
 		if not entry["extra"].is_empty():
@@ -253,6 +276,8 @@ static func from_dict(d: Dictionary) -> ParkModel:
 		park.objects[uid] = {"uid": uid, "item_id": entry["item_id"], "cell": cell, "size": size, "extra": extra}
 		if entry.has("start_xp"):
 			park.set_start_xp(uid, int(entry["start_xp"]))
+		if entry.has("level"):
+			park.set_level(uid, int(entry["level"]))
 		park.set_flipped(uid, entry.get("flipped", false))
 		for part: String in entry.get("parts", {}):
 			var offset: Array = entry["parts"][part]

@@ -4,9 +4,14 @@ signal resources_changed(balances: Dictionary)
 signal level_up(level: int, unlocked: Array)
 signal objectives_changed
 signal achievement_earned(id: String)
+signal animal_gilded(uid: String)
 
 const GIFT_PREFIX := "gift:"
 const SURPRISE_PREFIX := "surprise:"
+const VISIT_PREFIX := "visit:"
+const FIND_PREFIX := "find:"
+const GOLDEN_PREFIX := "golden:"
+const TIP_PREFIX := "tip:%s:"
 
 var _checking_achievements := false
 
@@ -158,12 +163,68 @@ func open_surprises() -> Dictionary:
 	var tuning: Dictionary = Config.rewards["surprise"]
 	var sessions := _surprise_sessions_today()
 	var rolls: Array = []
+	var finds: Array[String] = []
 	for index in sessions.size():
 		if _is_unopened(sessions[index]):
 			var opened := SurpriseChest.roll(tuning, sessions[index], index + 1)
 			grant(_surprise_key(sessions[index]), opened["reward"], "surprise")
 			rolls.append(opened)
-	return SurpriseChest.merge(tuning, rolls)
+			var found := SurpriseChest.find(tuning, sessions[index], _finds_left())
+			if found != "":
+				_keep_find(found)
+				finds.append(found)
+	return SurpriseChest.merge(tuning, rolls).merged({"finds": finds})
+
+
+func has_found(item_id: String) -> bool:
+	return GameState.ledger.has_key(FIND_PREFIX + item_id)
+
+
+func is_golden(animal_uid: String) -> bool:
+	return GameState.ledger.has_key(GOLDEN_PREFIX + animal_uid)
+
+
+## Ornaments not found yet and animals without a golden coat.
+func _finds_left() -> Array:
+	var items := Config.found_items().map(func(item: Dictionary) -> String: return item["id"])
+	return items.filter(func(id: String) -> bool: return not has_found(id)) + GameState.park.animals.keys().filter(func(uid: String) -> bool: return not is_golden(uid))
+
+
+func _keep_find(id: String) -> void:
+	if Config.catalog.has(id):
+		grant(FIND_PREFIX + id, {}, "find")
+	else:
+		grant(GOLDEN_PREFIX + id, {}, "find")
+		animal_gilded.emit(id)
+
+
+func has_daily_gift() -> bool:
+	return GameState.progress["tutorial_done"] and not GameState.ledger.has_key(VISIT_PREFIX + GameState.today())
+
+
+## The gift of each visit. It counts visits, not days in a row, so a day away loses nothing.
+func daily_gift_number() -> int:
+	return GameState.ledger.count_keys(VISIT_PREFIX) % Config.rewards["daily_gift"].size()
+
+
+func claim_daily_gift() -> Dictionary:
+	if not has_daily_gift():
+		return {"ok": false, "error": "already_claimed"}
+	var reward: Dictionary = Config.rewards["daily_gift"][daily_gift_number()]
+	var result := grant(VISIT_PREFIX + GameState.today(), reward, "daily_gift")
+	return {"ok": result["ok"], "error": result["error"], "reward": reward}
+
+
+func tips_left() -> int:
+	return int(Config.economy["tips"]["daily_most"]) - GameState.ledger.count_keys(TIP_PREFIX % GameState.today())
+
+
+func collect_tip() -> int:
+	if tips_left() <= 0:
+		return 0
+	var coins := int(Config.economy["tips"]["coins"])
+	grant(TIP_PREFIX % GameState.today() + str(tips_left()), {"coins": coins}, "tip")
+	return coins
 
 
 func _surprise_sessions_today() -> Array:
@@ -199,7 +260,7 @@ func totals() -> Dictionary:
 		"sessions_completed_total": completed,
 		"focus_minutes_total": focus_minutes,
 		"animals_total": GameState.park.animals.size(),
-		"objects_total": GameState.park.objects.size(),
+		"objects_total": GameState.park.own_objects().size(),
 		"species_distinct": species_ids.size(),
 		"meditation_days_distinct": Stats.distinct_meditation_days(GameState.meditation_sessions, tz, min_seconds),
 		"level": level(),

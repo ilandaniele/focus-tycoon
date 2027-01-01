@@ -31,6 +31,7 @@ var _modal_open: bool = false
 var _perf_overlay: PerfOverlay
 var _waiting_toasts: Array[String] = []
 var _tray_place: Dictionary = {}
+var _gift_day := ""
 var _last_back_ms: int = -REPEATED_BACK_MS
 
 
@@ -63,13 +64,31 @@ func _ready() -> void:
 		service.started.connect(AwayPause.offer_once.bind(_dialogs))
 	_collect_pending_summaries()
 	_resume_ambient()
+	ParkService.lay_starter_park()
+	_world.rebuild()
 	_tutorial.start_if_needed()
+	_greet()
 	RedeemLink.redeem_pending(_dialogs)
 	if StoreLink.pending():
 		open_screen("shop")
 	GameState.state_loaded.connect(_sync_perf_overlay)
 	if OS.is_debug_build() and _benchmark_requested():
 		GameState.start_benchmark()
+
+
+## What waits for the player when they come back: last week, and the gift of the day.
+func _greet() -> void:
+	Reminder.refresh()
+	if not GameState.progress["tutorial_done"]:
+		return
+	var recap := WeekRecapDialog.take()
+	if not recap.is_empty():
+		_modal_queue.append(WeekRecapDialog.show_card.bind(_dialogs, recap))
+	var is_busy: bool = FocusService.is_active() or MeditationService.is_active()
+	if Economy.has_daily_gift() and _gift_day != GameState.today() and not is_busy:
+		_gift_day = GameState.today()
+		_modal_queue.append(DailyGiftDialog.show_card.bind(_dialogs))
+	_pump_modals.call_deferred()
 
 
 func _benchmark_requested() -> bool:
@@ -149,6 +168,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_on_system_back()
+	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready():
+		_greet()
 
 
 func _on_system_back() -> void:
@@ -231,6 +252,9 @@ func _on_tap_resolved(result: Dictionary) -> void:
 func _on_object_tapped(uid: String, part: String) -> void:
 	_dismiss_sheet()
 	_world.select(uid, part)
+	var sound: String = Config.item(GameState.park.objects[uid]["item_id"]).get("sound", "")
+	if sound != "":
+		AudioService.hear(sound)
 	_sheet = ObjectSheet.open(_host, _world, uid, part)
 	var reason := "sheet%d" % _sheet.get_instance_id()
 	_hud.launcher.set_hidden(reason, true)

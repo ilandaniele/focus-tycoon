@@ -1,0 +1,16 @@
+{
+	"tints": [
+		[0, "8A97D6"], [5, "96A2DA"], [6.5, "F4C9B8"], [8, "FFF6E8"], [10, "FFFFFF"],
+		[17, "FFFFFF"], [18.5, "FFE0B8"], [19.5, "F2B8A8"], [21, "9AA3DC"], [24, "8A97D6"]
+	],
+	"night": [20, 6.5],
+	"weather": {"hours": 3, "weights": {"clear": 62, "clouds": 24, "rain": 14}},
+	"weather_tints": {"clear": "FFFFFF", "clouds": "F1F3F8", "rain": "D3DCEA"},
+	"lights": {
+		"lamp": [76, 1.0], "garden_lamp": [60, 0.9], "lantern_premium": [60, 0.9], "moon_lamp": [50, 1.0], "snow_lantern": [40, 0.8],
+		"firefly_jar": [30, 0.8], "star_lights": [60, 1.1], "lit_pine": [60, 1.1], "campfire": [20, 1.2], "bonfire": [26, 1.5],
+		"lighthouse": [165, 2.2], "observatory": [30, 1.4], "zen_garden": [30, 1.0], "cabin": [30, 1.2], "cafe": [40, 1.4], "library": [40, 1.5],
+		"carousel": [90, 2.0], "ferris_wheel": [100, 2.2], "christmas_tree": [80, 2.0], "gingerbread_house": [34, 1.5], "jack_o_lantern": [18, 1.0],
+		"witch_cauldron": [34, 1.0], "crystal_flower": [44, 1.0], "shooting_star": [50, 1.1]
+	}
+}

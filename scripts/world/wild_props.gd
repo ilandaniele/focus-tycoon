@@ -2,7 +2,7 @@ class_name WildProps
 extends Node2D
 
 
-func paint(layer: TileMapLayer, park: ParkModel) -> void:
+func paint(layer: TileMapLayer, park: ParkModel, rails: Array[Vector2i] = []) -> void:
 	for child: Node in get_children():
 		child.queue_free()
 	var entrance := park.entrance_cells()
@@ -11,7 +11,7 @@ func paint(layer: TileMapLayer, park: ParkModel) -> void:
 	for x in park.map_size:
 		for y in park.map_size:
 			var cell := Vector2i(x, y)
-			if park.is_cell_unlocked(cell) or entrance.has(cell):
+			if park.is_cell_unlocked(cell) or entrance.has(cell) or rails.has(cell):
 				continue
 			var key := Scenery.prop_key(cell, _borders_open_ground(park, cell))
 			if key != "":

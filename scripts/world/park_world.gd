@@ -22,6 +22,11 @@ var _marker := SelectionMarker.new()
 var _editor := SelectionEditor.new()
 var _flock := SkyFlock.new()
 var _carry := ItemCarry.new()
+var _wild_life := WildLife.new()
+var _sky := SkyView.new()
+var _tips := TipBubbles.new()
+var _rails := RailLoop.new()
+var _has_rails := false
 
 @onready var _island_edge: IslandEdge = $IslandEdge
 @onready var _ground: TileMapLayer = $Ground
@@ -46,6 +51,12 @@ func _ready() -> void:
 	add_child(_editor)
 	add_child(_flock)
 	add_child(_carry)
+	_rails.z_index = _beds.z_index
+	add_child(_rails)
+	add_child(_tips)
+	_tips.setup(_crowd)
+	add_child(_sky)
+	_sky.setup(_camera)
 	_carry.setup(_camera)
 	_carry.moved.connect(_on_carry_moved)
 	_carry.dropped.connect(_on_carry_dropped)
@@ -63,6 +74,8 @@ func _ready() -> void:
 	ParkService.object_moved.connect(_on_object_moved)
 	ParkService.object_removed.connect(_on_object_removed)
 	ParkService.object_resized.connect(_on_object_resized)
+	ParkService.object_upgraded.connect(_on_object_upgraded)
+	Economy.animal_gilded.connect(_on_animal_gilded)
 	ParkService.animal_adopted.connect(_on_animal_adopted)
 	GameState.settings_changed.connect(_on_setting_changed)
 	Economy.resources_changed.connect(_on_resources_changed)
@@ -205,7 +218,7 @@ func _continue_or_finish() -> void:
 
 
 func _can_repeat(item: Dictionary) -> bool:
-	var paintable: bool = REPEATABLE.has(item["category"]) or item.has("joins")
+	var paintable: bool = REPEATABLE.has(item["category"]) or item.has("joins") or item.has("bed")
 	return paintable and GameState.progress["tutorial_done"] and GameState.ledger.can_afford(item["cost"])
 
 
@@ -229,7 +242,9 @@ func rebuild() -> void:
 	_actors.clear()
 	_shown_scales.clear()
 	_crowd.forget()
+	_wild_life.forget()
 	_paint_ground()
+	_sky.cover(IsoGrid.map_rect(_ground, park.map_size))
 	_refresh_ground()
 	for uid: String in park.objects:
 		if not ArtRegistry.is_path(park.objects[uid]["item_id"]):
@@ -247,7 +262,10 @@ func _commit_placement() -> Dictionary:
 
 
 func _paint_ground() -> void:
-	_wild_props.paint(_ground, GameState.park)
+	var rails := RailLoop.cells(GameState.park)
+	_has_rails = not rails.is_empty()
+	_wild_props.paint(_ground, GameState.park, rails)
+	_rails.refresh(_entities, _ground, GameState.park)
 	_island_edge.setup(_ground, GameState.park.map_size)
 
 
@@ -294,6 +312,8 @@ func _spawn_animal(uid: String) -> void:
 	actor.setup(entry["species_id"], entry["enclosure_uid"], _enclosure_points(entry["enclosure_uid"]))
 	actor.set_points(_points_for(actor))
 	_actors[uid] = actor
+	if Economy.is_golden(uid):
+		actor.gild()
 	_show_growth(uid, actor)
 
 
@@ -316,7 +336,10 @@ func _refresh_growth(nodes: Dictionary) -> bool:
 
 
 func _refresh_visitors() -> void:
+	if _has_rails == RailLoop.cells(GameState.park).is_empty():
+		_paint_ground()
 	_crowd.refresh(_entities, _ground, GameState.park)
+	_wild_life.refresh(_entities, _ground, GameState.park)
 	_flock.refresh(IsoGrid.map_rect(_ground, GameState.park.map_size), GameState.park)
 
 
@@ -387,6 +410,17 @@ func _on_object_resized(uid: String) -> void:
 	_refresh_all_points()
 
 
+func _on_object_upgraded(uid: String) -> void:
+	_objects[uid].show_entry(GameState.park.objects[uid])
+	WorldFx.celebrate(_entities, _objects[uid].position, _objects[uid])
+	_refresh_visitors()
+
+
+func _on_animal_gilded(uid: String) -> void:
+	if _actors.has(uid):
+		_actors[uid].gild()
+
+
 func _refresh_all_points() -> void:
 	for actor: AnimalActor in _actors.values():
 		actor.set_points(_points_for(actor))
@@ -445,6 +479,8 @@ func _move_ghost_to(cell: Vector2i) -> void:
 
 
 func _tap_object(world_pos: Vector2, cell: Vector2i) -> void:
+	if _tips.collect_at(world_pos):
+		return
 	var animal_uid := _animal_hit(world_pos)
 	if animal_uid != "":
 		_greet(animal_uid)

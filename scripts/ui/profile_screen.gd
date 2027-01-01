@@ -10,6 +10,10 @@ const TABS: Array[String] = ["collection", "settings"]
 var _tab := "collection"
 
 
+func _max_width() -> float:
+	return WIDE_SHEET
+
+
 func _build(_container: VBoxContainer) -> void:
 	_add_header(UIKit.t("hud.profile"))
 	var options := TABS.map(func(tab: String) -> Dictionary: return {"id": tab, "text": UIKit.t("profile.tab." + tab)})

@@ -7,6 +7,7 @@ signal open_requested(screen_name: String)
 enum Backdrop { NONE, STILL, LIVE }
 
 const SHEET_TOP := 150.0
+const WIDE_SHEET := 1240.0
 
 var _bg: ColorRect
 var _root: VBoxContainer
@@ -94,6 +95,13 @@ func _restore_scroll(value: int) -> void:
 
 func _add_header(title: String, tone: String = "") -> void:
 	_root.add_child(UIKit.screen_header(title, _request_close, tone))
+
+
+func _add_card_columns() -> CardColumns:
+	_scroll = UIKit.scroll_body(_root)
+	var columns := CardColumns.new()
+	_scroll.add_child(columns)
+	return columns
 
 
 func _add_scroll_body() -> VBoxContainer:

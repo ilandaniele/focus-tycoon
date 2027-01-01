@@ -14,6 +14,8 @@ const LEAF := Color("5FAF7A")
 const BASE_FONT := 26
 const MIN_TOUCH := 56
 const RADIUS := 20
+const EDGE := 5
+const EDGE_SHADE := 0.2
 const TILE_RADIUS := 34
 const SWITCH_SIZE := Vector2i(84, 48)
 const NAV_FONT_RATIO := 0.8
@@ -93,7 +95,11 @@ static func _style_buttons(theme: Theme, scale: float) -> void:
 	_button_variant(theme, "NavReadyButton", SUN, SUN, RADIUS)
 	for type_name in ["NavButton", "NavReadyButton"]:
 		_compact_button(theme, type_name, 4)
-		(theme.get_stylebox("normal", type_name) as StyleBoxFlat).shadow_size = 0
+		for state in ["normal", "hover"]:
+			var flat: StyleBoxFlat = theme.get_stylebox(state, type_name)
+			flat.shadow_size = 0
+			if type_name == "NavButton":
+				flat.border_width_bottom = 0
 	for type_name in ["ShortcutButton", "ShortcutReadyButton"]:
 		_compact_button(theme, type_name, 12)
 	theme.set_color("icon_normal_color", "ChipButton", INK)
@@ -125,6 +131,7 @@ static func _segment_button(theme: Theme) -> void:
 	theme.set_type_variation("SegmentButton", "Button")
 	var idle := _box(Color(CREAM, 0.0), RADIUS - 6, 12, 10)
 	var active := _button_box(CREAM, RADIUS - 6, 0.0)
+	active.border_width_bottom = 0
 	active.content_margin_left = 12
 	active.content_margin_right = 12
 	active.content_margin_top = 10
@@ -195,8 +202,8 @@ static func _button_variant(theme: Theme, type_name: String, color: Color, press
 		theme.set_type_variation(type_name, "Button")
 	theme.set_stylebox("normal", type_name, _button_box(color, radius, 0.0))
 	theme.set_stylebox("hover", type_name, _button_box(color, radius, 0.05))
-	theme.set_stylebox("pressed", type_name, _button_box(pressed_color, radius, 0.0 if pressed_color != color else -0.08))
-	theme.set_stylebox("hover_pressed", type_name, _button_box(pressed_color, radius, 0.0 if pressed_color != color else -0.08))
+	for state in ["pressed", "hover_pressed"]:
+		theme.set_stylebox(state, type_name, _sunk(_button_box(pressed_color, radius, 0.0 if pressed_color != color else -0.04)))
 	theme.set_stylebox("disabled", type_name, _button_box(color.lerp(SAND, 0.65), radius, 0.0))
 	theme.set_stylebox("focus", type_name, StyleBoxEmpty.new())
 
@@ -205,6 +212,21 @@ static func _button_box(color: Color, radius: int, shade: float) -> StyleBoxFlat
 	var shaded := color.lightened(shade) if shade >= 0.0 else color.darkened(-shade)
 	var box := _box(shaded, radius, 20, 12)
 	soften(box, 4, 2, 0.1)
+	_raise(box, EDGE)
+	return box
+
+
+## The darker edge under a button is what makes it look thick.
+static func _raise(box: StyleBoxFlat, edge: int) -> void:
+	box.border_width_bottom = edge
+	box.border_color = box.bg_color.darkened(EDGE_SHADE)
+
+
+static func _sunk(box: StyleBoxFlat) -> StyleBoxFlat:
+	_raise(box, 1)
+	box.content_margin_top += EDGE - 1
+	box.content_margin_bottom -= EDGE - 1
+	box.shadow_size = 0
 	return box
 
 

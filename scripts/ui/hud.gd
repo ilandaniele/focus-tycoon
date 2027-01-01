@@ -126,6 +126,7 @@ func _build_top() -> VBoxContainer:
 	column.add_child(_extras)
 	_extras.add_child(_build_shortcuts())
 	_objectives = ObjectivesCard.new()
+	_objectives.claimed.connect(_fly_reward)
 	_extras.add_child(_objectives)
 	_prize = NextPrizeCard.new()
 	_prize.ready_chosen.connect(prize_requested.emit)
@@ -154,6 +155,17 @@ func _refresh_shortcuts() -> void:
 	var rewards_text := UIKit.fmt("hud.rewards_ready", [pending]) if pending > 0 else UIKit.t("hud.rewards")
 	_show_state("rewards", rewards_text, "NavReadyButton" if pending > 0 else "NavButton")
 	_show_state("objectives", ObjectivesCard.summary(), "ShortcutReadyButton" if ObjectivesCard.has_claimable() else "ShortcutButton")
+	Juice.beckon(_buttons["objectives"], ObjectivesCard.has_claimable())
+	Juice.beckon(_buttons["rewards"], pending > 0)
+
+
+func _fly_reward(reward: Dictionary) -> void:
+	if UIKit.reduce_motion():
+		return
+	var pills := {"coins": _coins, "nature": _nature}
+	for resource: String in pills:
+		if reward.has(resource):
+			Juice.fly(self, resource, int(reward[resource]), _objectives.get_global_rect().get_center(), pills[resource])
 
 
 func _show_state(id: String, text: String, variation: String) -> void:

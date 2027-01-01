@@ -12,6 +12,7 @@ const OBJECT_CANVAS := {
 }
 const ANIMAL_CANVAS := Vector2i(96, 96)
 const ANIMATION_FRAMES := {"idle": 6, "walk": 12, "walk_away": 12, "eat": 6}
+const SPIN_FRAMES := 10
 const BASE_ANIMATIONS: Array[String] = ["idle", "walk"]
 const DETAIL_MEMORY_BYTES := 3 * 1024 * 1024 * 1024
 const FOOT_MARGIN := 20.0
@@ -31,12 +32,12 @@ static func get_texture(key: String) -> Texture2D:
 	return _cache[key]
 
 static func item_thumbnail(item_id: String) -> Texture2D:
-	return _thumbnail(item_key(item_id))
+	return art_thumbnail(item_key(item_id))
 
 static func species_thumbnail(species_id: String) -> Texture2D:
-	return _thumbnail("animals/" + species_id)
+	return art_thumbnail("animals/" + species_id)
 
-static func _thumbnail(art_key: String) -> Texture2D:
+static func art_thumbnail(art_key: String) -> Texture2D:
 	var key := "thumbnail/" + art_key
 	if not _cache.has(key):
 		var image := _load_image(art_key)
@@ -52,6 +53,15 @@ static func _thumbnail(art_key: String) -> Texture2D:
 static func item_key(item_id: String) -> String:
 	return ("paths/" if is_path(item_id) else "objects/") + item_id
 
+static func entry_key(entry: Dictionary) -> String:
+	var level := int(entry.get("level", 1))
+	return item_key(entry["item_id"]) if level == 1 else "%s_%d" % [item_key(entry["item_id"]), level]
+
+## A strip with the turning frames of an object, or null when nothing in it turns.
+static func spin_strip(art_key: String) -> Texture2D:
+	var key := art_key + "_spin"
+	return get_texture(key) if ResourceLoader.exists("%s%s.png" % [ASSET_DIR, key]) else null
+
 static func joined_key(item_id: String, mask: int) -> String:
 	return item_key(item_id) if mask == 0 else "%s_%d" % [item_key(item_id), mask]
 
@@ -64,8 +74,8 @@ static func canvas_size(size: Vector2i) -> Vector2i:
 	var span := size.x + size.y
 	return Vector2i(span * 64, span * 32 + 128)
 
-static func object_pivot(texture: Texture2D, size: Vector2i) -> Vector2:
-	return Vector2(texture.get_width() / 2.0, texture.get_height() - (size.x + size.y) * 16.0)
+static func object_pivot(texture: Texture2D, size: Vector2i, frames: int = 1) -> Vector2:
+	return Vector2(texture.get_width() / 2.0 / frames, texture.get_height() - (size.x + size.y) * 16.0)
 
 static func animal_pivot(frame: Vector2) -> Vector2:
 	return Vector2(frame.x / 2.0, frame.y - FOOT_MARGIN)

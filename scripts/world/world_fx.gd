@@ -6,6 +6,8 @@ const POP_START_RATIO := 0.6
 const HEART_RISE := 34.0
 const HEART_SIDE := 40.0
 const HEART_SECONDS := 0.9
+const GLITTER_AMOUNT := 5
+const GLITTER_SECONDS := 1.6
 const BURST_AMOUNT := 18
 const BURST_LIFETIME := 0.8
 const BURST_GRAVITY := Vector2(0, 420)
@@ -31,9 +33,16 @@ static func pop(target: Node2D) -> void:
 
 static func heart(parent: Node2D, height: float) -> void:
 	AudioService.play_sfx("pop")
+	rise(parent, "fx/heart", height / 2.0)
+
+
+## A small picture that floats up from a node and fades away.
+static func rise(parent: Node2D, art_key: String, height: float, side: float = 0.0) -> void:
 	var sprite := Sprite2D.new()
-	sprite.texture = ArtRegistry.get_texture("fx/heart")
-	sprite.position = Vector2(HEART_SIDE, -height / 2.0)
+	sprite.texture = ArtRegistry.get_texture(art_key)
+	if side > 0.0:
+		sprite.scale = Vector2.ONE * side / sprite.texture.get_width()
+	sprite.position = Vector2(HEART_SIDE, -height)
 	sprite.z_index = 10
 	parent.add_child(sprite)
 	var tween := sprite.create_tween()
@@ -63,6 +72,21 @@ static func burst(parent: Node, at: Vector2, amount: int = BURST_AMOUNT, power: 
 	particles.finished.connect(particles.queue_free)
 	parent.add_child(particles)
 	particles.emitting = true
+
+
+static func glitter(parent: Node2D, height: float) -> void:
+	var sparks := CPUParticles2D.new()
+	sparks.texture = ArtRegistry.get_texture("fx/spark")
+	sparks.position = Vector2(0, -height / 2.0)
+	sparks.z_index = 1
+	sparks.amount = GLITTER_AMOUNT
+	sparks.lifetime = GLITTER_SECONDS
+	sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	sparks.emission_sphere_radius = height / 2.0
+	sparks.gravity = Vector2(0, -14)
+	sparks.scale_amount_min = 0.5
+	sparks.color_ramp = _fade_ramp()
+	parent.add_child(sparks)
 
 
 static func _palette_ramp() -> Gradient:

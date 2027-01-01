@@ -6,6 +6,10 @@ const VISITOR_SCENE := preload("res://scenes/world/visitor_actor.tscn")
 var _visitors: Array[VisitorActor] = []
 
 
+func visitors() -> Array[VisitorActor]:
+	return _visitors
+
+
 func forget() -> void:
 	_visitors.clear()
 

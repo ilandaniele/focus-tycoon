@@ -6,6 +6,7 @@ const MUSIC_PATH := "res://assets/audio/park_music.ogg"
 const MUSIC_FADE_S := 2.0
 const AMBIENT_FADE_IN_S := 1.5
 const AMBIENT_FADE_OUT_S := 0.6
+const HEAR_SECONDS := 7.0
 const SILENT_DB := -40.0
 
 var _ambient_player := AudioStreamPlayer.new()
@@ -67,6 +68,11 @@ func preview_ambient(id: String) -> void:
 		return
 	play_ambient(id)
 	_previewing = true
+
+
+func hear(id: String) -> void:
+	preview_ambient(id)
+	get_tree().create_timer(HEAR_SECONDS).timeout.connect(end_preview)
 
 
 func end_preview() -> void:

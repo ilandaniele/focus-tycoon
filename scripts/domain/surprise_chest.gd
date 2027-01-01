@@ -21,6 +21,15 @@ static func roll(tuning: Dictionary, session: Dictionary, number_today: int) -> 
 	return {"tier": tier["id"], "reward": {"coins": _between(rng, tier["coins"]), "nature": _between(rng, tier["nature"])}}
 
 
+## Now and then a chest also brings something that cannot be bought. Empty when it does not.
+static func find(tuning: Dictionary, session: Dictionary, left: Array) -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("find@%s@%d" % [session["id"], int(session["ended_at"])])
+	if left.is_empty() or rng.randf() >= float(tuning["find_chance"]):
+		return ""
+	return left[rng.randi_range(0, left.size() - 1)]
+
+
 static func merge(tuning: Dictionary, rolls: Array) -> Dictionary:
 	var order: Array = tuning["tiers"].map(func(tier: Dictionary) -> String: return tier["id"])
 	var best := 0

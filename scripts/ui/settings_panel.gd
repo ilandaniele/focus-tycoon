@@ -1,5 +1,5 @@
 class_name SettingsPanel
-extends VBoxContainer
+extends CardColumns
 
 const VOLUMES: Array[Dictionary] = [
 	{"key": "vol_master", "label": "profile.vol_master"},
@@ -8,8 +8,6 @@ const VOLUMES: Array[Dictionary] = [
 	{"key": "vol_sfx", "label": "profile.vol_sfx"},
 ]
 const TEXT_SCALES: Array[float] = [1.0, 1.25, 1.5]
-const REMINDER_ID := "daily_reminder"
-const DAY_S := 86400
 
 var _hour_label: Label
 var _hour_stepper: HBoxContainer
@@ -17,7 +15,6 @@ var _player_id_label: Label
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 16)
 	_build_language()
 	_build_audio()
 	_build_comfort()
@@ -47,6 +44,7 @@ func _build_comfort() -> void:
 	card.add_child(UIKit.switch_row(UIKit.t("profile.vibration"), _setting("vibration", true), _set_setting.bind("vibration")))
 	card.add_child(UIKit.switch_row(UIKit.t("profile.reduce_motion"), _setting("reduce_motion", false), _set_setting.bind("reduce_motion")))
 	card.add_child(UIKit.switch_row(UIKit.t("profile.battery_saver"), _setting("battery_saver", false), _set_setting.bind("battery_saver")))
+	card.add_child(UIKit.switch_row(UIKit.t("profile.sky_cycle"), _setting("sky_cycle", true), _set_setting.bind("sky_cycle")))
 	card.add_child(UIKit.label(UIKit.t("profile.text_size"), "HeaderLabel"))
 	var options: Array = []
 	for scale in TEXT_SCALES:
@@ -124,23 +122,14 @@ func _set_setting(value: Variant, key: String) -> void:
 func _set_reminders_enabled(enabled: bool) -> void:
 	GameState.set_setting("reminders_enabled", enabled)
 	_hour_stepper.visible = enabled
-	_apply_reminder()
+	Reminder.refresh()
 
 
 func _step_hour(delta: int) -> void:
 	GameState.set_setting("reminder_hour", posmod(int(_setting("reminder_hour", 9)) + delta, 24))
 	_refresh_hour()
-	_apply_reminder()
+	Reminder.refresh()
 
 
 func _refresh_hour() -> void:
 	_hour_label.text = "%02d:00" % int(_setting("reminder_hour", 9))
-
-
-func _apply_reminder() -> void:
-	if not _setting("reminders_enabled", false):
-		Platform.cancel_notification(REMINDER_ID)
-		return
-	var local_s: int = GameState.now() + GameState.clock.tz_offset_seconds()
-	var wait_s := posmod(int(_setting("reminder_hour", 9)) * 3600 - local_s % DAY_S, DAY_S)
-	Platform.schedule_notification(REMINDER_ID, maxi(wait_s, 60), UIKit.t("reminder.title"), UIKit.t("reminder.body"), DAY_S)

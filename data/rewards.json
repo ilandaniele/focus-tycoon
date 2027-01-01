@@ -4,12 +4,22 @@
 	"surprise": {
 		"min_minutes": 15,
 		"boost_every": 3,
+		"find_chance": 0.08,
 		"tiers": [
 			{"id": "common", "weight": 70, "coins": [5, 10], "nature": [0, 0]},
 			{"id": "rare", "weight": 25, "coins": [15, 25], "nature": [2, 3]},
 			{"id": "epic", "weight": 5, "coins": [50, 80], "nature": [6, 10]}
 		]
 	},
+	"daily_gift": [
+		{"coins": 20},
+		{"nature": 3},
+		{"coins": 30},
+		{"nature": 5},
+		{"coins": 40},
+		{"nature": 6},
+		{"coins": 100, "nature": 8}
+	],
 	"gifts": [
 		{"coins": 40},
 		{"nature": 8},

@@ -7,6 +7,10 @@ const EMPTY_PICTURE_ITEM := "tree_small"
 const EMPTY_PICTURE_SIZE := 200.0
 
 
+func _max_width() -> float:
+	return WIDE_SHEET
+
+
 func _build(_container: VBoxContainer) -> void:
 	_add_header(UIKit.t("hud.stats"))
 	var tz: int = GameState.clock.tz_offset_seconds()
@@ -17,7 +21,7 @@ func _build(_container: VBoxContainer) -> void:
 		FocusProCard.add(body, today, tz, _rebuild)
 		return
 	var first_day := DayKey.add_days(today, 1 - DAYS)
-	var column := _add_scroll_body()
+	var column := _add_card_columns()
 	_add_chart(column, today, tz)
 	_add_summary(column, Stats.summary(GameState.focus_sessions, first_day, today, tz))
 	_add_meditation(column, first_day, tz)
@@ -25,7 +29,7 @@ func _build(_container: VBoxContainer) -> void:
 	FocusProCard.add(column, today, tz, _rebuild)
 
 
-func _add_empty(column: VBoxContainer) -> void:
+func _add_empty(column: Container) -> void:
 	var card := UIKit.card(column)
 	card.add_child(UIKit.picture(ArtRegistry.item_thumbnail(EMPTY_PICTURE_ITEM), EMPTY_PICTURE_SIZE))
 	for text: Label in [UIKit.label(UIKit.t("stats.empty"), "HeaderLabel", true), UIKit.label(UIKit.t("stats.empty_body"), "MutedLabel", true)]:
@@ -34,7 +38,7 @@ func _add_empty(column: VBoxContainer) -> void:
 	card.add_child(UIKit.primary_button(UIKit.t("stats.empty_action"), open_requested.emit.bind("focus")))
 
 
-func _add_chart(column: VBoxContainer, today: String, tz: int) -> void:
+func _add_chart(column: Container, today: String, tz: int) -> void:
 	var card := UIKit.card(column)
 	card.add_child(UIKit.section_title(UIKit.t("stats.last_7_days")))
 	var chart := BarChart.new()
@@ -43,7 +47,7 @@ func _add_chart(column: VBoxContainer, today: String, tz: int) -> void:
 	card.add_child(chart)
 
 
-func _add_summary(column: VBoxContainer, summary: Dictionary) -> void:
+func _add_summary(column: Container, summary: Dictionary) -> void:
 	var card := UIKit.card(column)
 	card.add_child(UIKit.label(UIKit.fmt("stats.week_total", [roundi(float(summary["total_min"]))]), "HeaderLabel", true))
 	card.add_child(UIKit.label(UIKit.fmt("stats.completed", [int(summary["completed"])]), "", true))
@@ -56,7 +60,7 @@ func _add_summary(column: VBoxContainer, summary: Dictionary) -> void:
 		card.add_child(UIKit.label("%s: %s" % [UIKit.t("mode." + mode), UIKit.fmt("ui.minutes", [roundi(float(by_mode[mode]))])], "", true))
 
 
-func _add_meditation(column: VBoxContainer, first_day: String, tz: int) -> void:
+func _add_meditation(column: Container, first_day: String, tz: int) -> void:
 	var total := 0.0
 	for offset in DAYS:
 		total += Stats.meditation_minutes(GameState.meditation_sessions, DayKey.add_days(first_day, offset), tz, 0)

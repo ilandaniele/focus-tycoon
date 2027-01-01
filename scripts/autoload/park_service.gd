@@ -4,11 +4,27 @@ signal object_placed(uid: String)
 signal object_moved(uid: String)
 signal object_removed(uid: String)
 signal object_resized(uid: String)
+signal object_upgraded(uid: String)
 signal animal_adopted(uid: String)
 signal animal_renamed(uid: String)
 signal park_expanded(size: int)
 
+const SAPLING_SCALE := 0.35
 const UNMIRRORED: Array[String] = ["enclosure", "path"]
+
+
+## The first day does not start on empty grass.
+func lay_starter_park() -> void:
+	var park := GameState.park
+	if GameState.progress["tutorial_done"] or not park.objects.is_empty():
+		return
+	var corner := park.unlocked_rect().position
+	for piece: Dictionary in Config.economy["starter_park"]:
+		var size := _size_of(Config.item(piece["item"]))
+		var uid := GameState.new_uid(ParkModel.STARTER_PREFIX)
+		park.place(uid, piece["item"], size, corner + Vector2i(int(piece["at"][0]), int(piece["at"][1])))
+		park.set_flipped(uid, piece.get("flipped", false))
+	GameState.mark_dirty()
 
 
 func buy_and_place(item_id: String, cell: Vector2i, flipped: bool = false) -> Dictionary:
@@ -41,7 +57,24 @@ func _lock_reason(item: Dictionary) -> String:
 	var entitlement := Config.required_entitlement(item)
 	if not entitlement.is_empty() and not Platform.store.has_entitlement(entitlement):
 		return "premium_required" if item["premium"] else "pack_required"
-	return "gift_locked" if Config.gift_number(item) > Economy.rewards()["reached"] else ""
+	if Config.gift_number(item) > Economy.rewards()["reached"]:
+		return "gift_locked"
+	if item.has("season") and not Seasons.is_open(Config.seasons[item["season"]], GameState.today()):
+		return "out_of_season"
+	return _find_block(item) if item.get("found", false) else ""
+
+
+func _find_block(item: Dictionary) -> String:
+	if not Economy.has_found(item["id"]):
+		return "not_found"
+	var is_placed := GameState.park.objects.values().any(func(entry: Dictionary) -> bool: return entry["item_id"] == item["id"])
+	return "already_placed" if is_placed else ""
+
+
+## Why an item cannot be built even with enough level, or "".
+func block_reason(item: Dictionary) -> String:
+	var reason := _lock_reason(item)
+	return "" if reason == "locked_level" else reason
 
 
 func move_object(uid: String, cell: Vector2i, flipped: bool = false) -> bool:
@@ -104,11 +137,45 @@ func remove_object(uid: String) -> Dictionary:
 
 
 func refund_for(uid: String) -> int:
+	if ParkModel.is_starter(uid):
+		return 0
 	var item := _item_of(uid)
-	var cost: Dictionary = item["cost"]
+	var cost: Dictionary = item["cost"].duplicate()
+	for step: Dictionary in item.get("upgrades", []).slice(0, GameState.park.level_of(uid) - 1):
+		cost["coins"] += step["coins"]
 	if _is_enclosure(uid):
 		cost = EnclosureSizing.shape_cost(item, GameState.park.cells_of(uid).size(), _growth_tuning())
 	return floori(int(cost.get("coins", 0)) * float(Config.economy["refund_ratio"]))
+
+
+## What the next level of a building costs, or nothing when it has no more.
+func upgrade_cost(uid: String) -> Dictionary:
+	var steps: Array = _item_of(uid).get("upgrades", [])
+	var level := GameState.park.level_of(uid)
+	return steps[level - 1] if level <= steps.size() else {}
+
+
+func upgrade(uid: String) -> Dictionary:
+	var cost := upgrade_cost(uid)
+	if cost.is_empty():
+		return _fail("already_owned")
+	if not GameState.ledger.can_afford(cost):
+		return _fail("insufficient_funds")
+	var level := GameState.park.level_of(uid) + 1
+	GameState.park.set_level(uid, level)
+	Economy.spend("upgrade:%s:%d" % [uid, level], cost, "upgrade")
+	GameState.mark_dirty()
+	object_upgraded.emit(uid)
+	return {"ok": true, "error": ""}
+
+
+## The tree that grows with every hour of focus. Empty for the rest.
+func hours_growth(uid: String) -> Dictionary:
+	var target := float(_item_of(uid).get("full_grown_hours", 0.0)) if GameState.park.objects.has(uid) else 0.0
+	if target == 0.0:
+		return {}
+	var hours := float(Economy.totals()["focus_minutes_total"]) / 60.0
+	return {"hours": hours, "target": target, "scale": lerpf(SAPLING_SCALE, 1.0, minf(hours / target, 1.0))}
 
 
 func growth_of(uid: String) -> Dictionary:
@@ -135,7 +202,8 @@ func grown_with(xp: int) -> Dictionary:
 
 
 func growth_scale(uid: String) -> float:
-	return growth_of(uid).get("scale", 1.0)
+	var by_hours := hours_growth(uid)
+	return by_hours["scale"] if not by_hours.is_empty() else growth_of(uid).get("scale", 1.0)
 
 
 func starting_scale(item_id: String) -> float:

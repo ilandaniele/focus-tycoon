@@ -24,6 +24,9 @@ const ARRIVE_PX := 2.0
 const PASS_BY_PX := 16.0
 const FACING_SPEED := 4.0
 const STRAY_PX := 200.0
+const GOLD := Color(1.3, 1.02, 0.42)
+const NIGHT_REST := 3.0
+const SNORE_CHANCE := 0.6
 const ANIMAL_SHADER := preload("res://shaders/animal.gdshader")
 const SWIMMER_SHADER := preload("res://shaders/swimmer.gdshader")
 
@@ -56,13 +59,19 @@ var _gesture_tween: Tween
 @onready var _shadow: Sprite2D = $Shadow
 
 
-func setup(new_species_id: String, new_enclosure_uid: String, points: Array[Vector2]) -> void:
+func setup(new_species_id: String, new_enclosure_uid: String, points: Array[Vector2], moves: String = "") -> void:
 	species_id = new_species_id
 	enclosure_uid = new_enclosure_uid
 	var species: Dictionary = Config.species[species_id]
-	_moves = species.get("moves", "walk")
+	_moves = moves if moves != "" else species.get("moves", "walk")
 	_begin("animals/" + species_id, WALK_PX_PER_SECOND * float(species["speed"]), float(species["scale"]))
 	set_points(points)
+
+
+func gild() -> void:
+	_rest_tint = GOLD
+	_settle()
+	WorldFx.glitter(self, tag_height())
 
 
 func can_roam() -> bool:
@@ -290,6 +299,12 @@ func _walk_towards(direction: Vector2) -> String:
 func _rest(pause: float) -> void:
 	_walking = false
 	_rest_left = pause
+	if _sleeps():
+		_rest_left *= NIGHT_REST
+		_play("idle")
+		if _wander_rng.randf() < SNORE_CHANCE:
+			WorldFx.rise(self, "fx/zzz", tag_height())
+		return
 	if _wants_to_eat():
 		var bite: float = ArtRegistry.ANIMATION_FRAMES["eat"] / ANIMATION_FPS["eat"]
 		_rest_left = ceilf(pause / bite) * bite
@@ -297,6 +312,10 @@ func _rest(pause: float) -> void:
 		return
 	_play("idle")
 	_maybe_gesture()
+
+
+func _sleeps() -> bool:
+	return _moves in ["walk", "hop"] and SkyView.is_night()
 
 
 func _wants_to_eat() -> bool:

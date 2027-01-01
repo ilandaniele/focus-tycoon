@@ -4,7 +4,7 @@ extends RefCounted
 const SCHEDULE_PREVIEW_DAYS := 7
 
 
-static func add(column: VBoxContainer, today: String, tz: int, on_change: Callable) -> void:
+static func add(column: Container, today: String, tz: int, on_change: Callable) -> void:
 	var card := UIKit.card(column)
 	card.add_child(UIKit.section_title(UIKit.t("focus_pro.title")))
 	if not Platform.store.has_entitlement(StoreService.FOCUS_PRO):

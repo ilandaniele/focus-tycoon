@@ -3,12 +3,17 @@ extends ScreenBase
 
 const BAR_HEIGHT := 18.0
 const TROPHY_SIZE := 96.0
+const MEDAL_COLUMNS := 3
 const LOCKED_ALPHA := 0.45
+
+
+func _max_width() -> float:
+	return WIDE_SHEET
 
 
 func _build(_container: VBoxContainer) -> void:
 	_add_header(UIKit.t("hud.rewards"))
-	var column := _add_scroll_body()
+	var column := _add_card_columns()
 	var track := Economy.rewards()
 	_add_track(UIKit.card(column), track)
 	_add_trophies(UIKit.card(column), track)
@@ -65,22 +70,31 @@ func _add_sources(card: VBoxContainer) -> void:
 
 func _add_achievements(card: VBoxContainer) -> void:
 	card.add_child(UIKit.section_title(UIKit.t("rewards.achievements")))
+	var grid := GridContainer.new()
+	grid.columns = MEDAL_COLUMNS
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 20)
+	card.add_child(grid)
 	for entry: Dictionary in Economy.achievements():
-		var row := UIKit.hbox(10)
-		row.add_child(UIKit.label(UIKit.t("ach." + entry["id"]), "", true))
-		row.add_child(UIKit.label(_achievement_state(entry), "MutedLabel"))
-		card.add_child(row)
-		var garden := Gardens.items_for_metric(Config.gardens, entry["metric"])
-		if not garden.is_empty():
-			var names := garden.map(func(item_id: String) -> String: return UIKit.t("item." + item_id))
-			card.add_child(UIKit.label(", ".join(names), "MutedLabel", true))
+		var medal := Medal.new().setup(entry)
+		medal.chosen.connect(_show_medal.bind(entry))
+		grid.add_child(medal)
 
 
-func _achievement_state(entry: Dictionary) -> String:
-	if entry["earned"]:
-		return UIKit.t("rewards.earned")
-	var progress := UIKit.progress_text(int(entry["current"]), int(entry["target"]))
-	return progress + " min" if entry["metric"] == "focus_minutes_total" else progress
+func _show_medal(entry: Dictionary) -> void:
+	var dialog := ModalDialog.open(self, UIKit.t("ach." + entry["id"]))
+	dialog.body.add_child(Medal.art(entry))
+	var garden := Gardens.items_for_metric(Config.gardens, entry["metric"])
+	var names := garden.map(func(item_id: String) -> String: return UIKit.t("item." + item_id))
+	for text: String in [Medal.progress_of(entry), ", ".join(names)]:
+		if text != "":
+			var line := UIKit.label(text, "", true)
+			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			dialog.body.add_child(line)
+	var prize := UIKit.cost_row(entry["reward"])
+	prize.alignment = BoxContainer.ALIGNMENT_CENTER
+	dialog.body.add_child(prize)
+	dialog.add_button(UIKit.t("ui.close"), true)
 
 
 func _claim() -> void:

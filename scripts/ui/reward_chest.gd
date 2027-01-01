@@ -5,6 +5,7 @@ signal opened
 
 const CHEST_SIZE := 250.0
 const TIER_COLORS := {"common": ThemeFactory.INK, "rare": Color("2F7F9E"), "epic": Color("9A4FB5")}
+const FIND_SIZE := 150.0
 const WOBBLE_PAUSE := 1.1
 
 var _dialog: ModalDialog
@@ -72,6 +73,8 @@ func _reveal(surprise: Dictionary) -> void:
 	var lines: Array[Control] = [_gains_row(_rewards)]
 	if not surprise.is_empty():
 		lines.append_array(_surprise_lines(surprise))
+	for find: String in surprise.get("finds", []):
+		lines.append_array(_find_lines(find))
 	for index in lines.size():
 		add_child(lines[index])
 		Juice.enter(lines[index], index)
@@ -95,6 +98,16 @@ func _surprise_lines(surprise: Dictionary) -> Array[Control]:
 	var title := _centered(UIKit.t("surprise.tier_" + surprise["tier"]), "TitleLabel")
 	title.add_theme_color_override("font_color", TIER_COLORS[surprise["tier"]])
 	return [title, _gains_row(_positive(surprise["reward"])), _centered(_next_text(), "MutedLabel")]
+
+
+func _find_lines(find: String) -> Array[Control]:
+	var is_item := Config.catalog.has(find)
+	var species: String = "" if is_item else GameState.park.animals[find]["species_id"]
+	var picture := UIKit.picture(ArtRegistry.item_thumbnail(find) if is_item else ArtRegistry.species_thumbnail(species), FIND_SIZE)
+	if not is_item:
+		picture.self_modulate = AnimalActor.GOLD
+	var text := UIKit.fmt("find.item", [UIKit.t("item." + find)]) if is_item else UIKit.fmt("find.golden", [UIKit.t("species." + species)])
+	return [picture, _centered(text, "HeaderLabel"), _centered(UIKit.t("find.where" if is_item else "find.golden_body"), "MutedLabel")]
 
 
 func _positive(amounts: Dictionary) -> Dictionary:
