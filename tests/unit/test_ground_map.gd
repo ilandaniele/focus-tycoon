@@ -45,3 +45,16 @@ func test_path_kind_spreads_to_neighbours_for_soft_edges() -> void:
 	assert_eq(kinds.get_pixel(12, 12).r8, GroundMap.Kind.PLANKS)
 	assert_eq(kinds.get_pixel(13, 12).r8, GroundMap.Kind.PLANKS)
 	assert_eq(kinds.get_pixel(15, 12).r8, GroundMap.Kind.NONE)
+
+
+func test_a_biome_colours_the_land_around_it_and_fades_out() -> void:
+	_place("enclosure_ice", Vector2i(14, 14))
+	var zones := GroundMap.new(_park).zones()
+	assert_true(zones.get_pixel(15, 15).a > zones.get_pixel(18, 15).a)
+	assert_true(zones.get_pixel(18, 15).a > 0.0)
+	assert_eq(zones.get_pixel(22, 15).a, 0.0)
+
+
+func test_the_meadow_leaves_the_grass_as_it_is() -> void:
+	_place("enclosure_meadow", Vector2i(14, 14))
+	assert_eq(GroundMap.new(_park).zones().get_pixel(15, 15).a, 0.0)

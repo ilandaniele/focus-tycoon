@@ -64,6 +64,7 @@
 		{"item": "river", "at": [11, 9]}
 	],
 	"tips": {"coins": 3, "daily_most": 15, "every_seconds": [18, 40], "stays_seconds": 25},
+	"biome_zones": {"reach": 3.5, "tints": {"ice": "EEF6FF", "desert": "EBCB8C", "savanna": "D9B65C", "forest": "4F7A3C", "water": "E6D6A0", "insect": "7FC45A"}},
 	"wild_life": {
 		"butterfly": {"near": "plant", "from": 2, "per": 5, "most": 3},
 		"dragonfly": {"near": "river", "from": 3, "per": 12, "most": 2},

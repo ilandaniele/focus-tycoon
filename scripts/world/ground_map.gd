@@ -23,6 +23,7 @@ const ENTRANCE_KIND := Kind.COBBLE
 
 var paths: Dictionary = {}
 var floors: Dictionary = {}
+var _zones: Dictionary = {}
 var _park: ParkModel
 
 
@@ -38,6 +39,7 @@ func _init(park: ParkModel) -> void:
 		elif item["category"] == "enclosure":
 			for cell in park.cells_of(uid):
 				floors[cell] = FLOOR_KINDS[item["biome"]]
+				_spread(cell, item["biome"])
 
 
 func coverage() -> Image:
@@ -45,13 +47,33 @@ func coverage() -> Image:
 		return Color(float(not _park.is_cell_unlocked(cell)), float(paths.has(cell)), float(floors.has(cell))))
 
 
+## Colour each biome lends to the land around its enclosures. Alpha is how strong it is and the colour comes multiplied by it.
+func zones() -> Image:
+	return _paint(func(cell: Vector2i) -> Color: return _zones.get(cell, Color.TRANSPARENT), Image.FORMAT_RGBA8)
+
+
+func _spread(from: Vector2i, biome: String) -> void:
+	var tuning: Dictionary = Config.economy["biome_zones"]
+	if not tuning["tints"].has(biome):
+		return
+	var tint := Color.html(tuning["tints"][biome])
+	var reach := float(tuning["reach"])
+	var edge := ceili(reach)
+	for x in range(-edge, edge + 1):
+		for y in range(-edge, edge + 1):
+			var strength := 1.0 - Vector2(x, y).length() / reach
+			var cell := from + Vector2i(x, y)
+			if strength > _zones.get(cell, Color.TRANSPARENT).a:
+				_zones[cell] = Color(tint.r * strength, tint.g * strength, tint.b * strength, strength)
+
+
 func kinds() -> Image:
 	return _paint(func(cell: Vector2i) -> Color:
 		return Color8(_nearest_path(cell), floors.get(cell, Kind.NONE), 0))
 
 
-func _paint(pick: Callable) -> Image:
-	var image := Image.create_empty(_park.map_size, _park.map_size, false, Image.FORMAT_RGB8)
+func _paint(pick: Callable, format: Image.Format = Image.FORMAT_RGB8) -> Image:
+	var image := Image.create_empty(_park.map_size, _park.map_size, false, format)
 	for x in _park.map_size:
 		for y in _park.map_size:
 			image.set_pixel(x, y, pick.call(Vector2i(x, y)))

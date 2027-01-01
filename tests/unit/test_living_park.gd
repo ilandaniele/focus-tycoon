@@ -64,3 +64,15 @@ func test_finds_are_rare_and_always_the_same_for_a_session() -> void:
 		hits += 1 if found != "" else 0
 	assert_true(hits > 40 and hits < 130, str(hits))
 	assert_eq(SurpriseChest.find(tuning.merged({"find_chance": 1.0}, true), {"id": "x", "ended_at": 1}, []), "")
+
+
+func test_one_short_session_always_buys_something_new() -> void:
+	var earned := 25 * int(Config.economy["focus"]["coins_per_min"])
+	var payable := Config.catalog.values().filter(func(item: Dictionary) -> bool:
+		return int(item["unlock_level"]) == 1 and not item["premium"] and not item.get("found", false) and not item.has("season") \
+			and int(item["cost"]["coins"]) <= earned and int(item["cost"]["nature"]) == 0)
+	var shelves := {}
+	for item: Dictionary in payable:
+		shelves[Config.shelf_of(item)] = true
+	assert_true(payable.size() >= 10, str(payable.size()))
+	assert_true(shelves.size() >= 3, str(shelves.keys()))

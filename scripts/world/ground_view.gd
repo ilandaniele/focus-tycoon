@@ -43,6 +43,7 @@ func refresh(layer: TileMapLayer, park: ParkModel, map: GroundMap) -> void:
 	var paint: ShaderMaterial = material
 	paint.set_shader_parameter("coverage", ImageTexture.create_from_image(map.coverage()))
 	paint.set_shader_parameter("kinds", ImageTexture.create_from_image(map.kinds()))
+	paint.set_shader_parameter("zones", ImageTexture.create_from_image(map.zones()))
 	paint.set_shader_parameter("origin", layer.map_to_local(Vector2i.ZERO))
 	paint.set_shader_parameter("map_size", float(park.map_size))
 	paint.set_shader_parameter("soft_floors", float(GameState.settings["park_style"] == "forest"))

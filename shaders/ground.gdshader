@@ -12,6 +12,7 @@ uniform sampler2DArray layers : source_color, filter_linear_mipmap, repeat_enabl
 uniform sampler2D variation : filter_linear_mipmap, repeat_enable;
 uniform sampler2D coverage : filter_linear, repeat_disable;
 uniform sampler2D kinds : filter_nearest, repeat_disable;
+uniform sampler2D zones : filter_linear, repeat_disable;
 uniform vec2 origin;
 uniform float map_size = 34.0;
 uniform float soft_floors = 0.0;
@@ -44,6 +45,11 @@ void fragment() {
 	turf *= 0.95 + 0.12 * detail.r;
 	float wild = smoothstep(0.4, 0.62, cover.r + (detail.g - 0.5) * 0.5 + blade * 0.4);
 	turf = mix(turf, turf * vec3(0.7, 0.83, 0.76), wild);
+
+	vec4 zone = texture(zones, cell / map_size);
+	float zoned = smoothstep(0.12, 0.5, zone.a + (detail.g - 0.5) * 0.35 + blade * 0.25) * step(0.01, zone.a);
+	float shade = clamp(dot(turf, vec3(0.3, 0.6, 0.1)) * 1.1 + 0.35, 0.0, 1.15);
+	turf = mix(turf, zone.rgb / max(zone.a, 0.01) * shade, zoned * 0.85);
 
 	float is_floor = step(0.5, kind.g);
 	float material = mix(kind.r, kind.g, is_floor);
