@@ -28,8 +28,9 @@ static func hour() -> float:
 	return DaySky.hour_of(GameState.now(), GameState.clock.tz_offset_seconds())
 
 
+## The first steps always happen on a clear day.
 static func is_enabled() -> bool:
-	return GameState.settings.get("sky_cycle", true)
+	return GameState.progress["tutorial_done"] and GameState.settings.get("sky_cycle", true)
 
 
 static func is_night() -> bool:

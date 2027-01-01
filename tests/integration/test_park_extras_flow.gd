@@ -79,3 +79,11 @@ func test_the_tree_of_hours_grows_with_focus() -> void:
 	var uid: String = _build("wisdom_tree", Vector2i(14, 14))["uid"]
 	assert_eq(ParkService.growth_scale(uid), ParkService.SAPLING_SCALE)
 	assert_true(ParkService.hours_growth(_build("bonfire", Vector2i(18, 18))["uid"]).is_empty())
+
+
+func test_the_tutorial_always_happens_by_day() -> void:
+	(GameState.clock as FakeClock).t = 1_798_761_600
+	assert_true(SkyView.is_night())
+	GameState.progress["tutorial_done"] = false
+	assert_false(SkyView.is_night())
+	assert_eq(SkyView.shade(), Color.WHITE)
