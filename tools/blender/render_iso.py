@@ -15,6 +15,7 @@ PROJECT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."
 ART_DIR = os.path.join(PROJECT_DIR, "art")
 TARGET_DIR = os.path.join(PROJECT_DIR, "assets")
 JOIN_MASKS = 16
+SPIN_FRAMES = 10
 FRAME_STEP = {"idle": 2, "eat": 2}
 STRIPS = (("idle", False), ("walk", False), ("walk", True), ("eat", False))
 STRIDES_DIR = os.path.join(PROJECT_DIR, "build", "strides")
@@ -49,14 +50,23 @@ def render_object(stage: dict, palette: dict, key: str, spec: dict) -> None:
     canvas = (base[0] * stage["asset_scale"], base[1] * stage["asset_scale"])
     anchor = (canvas[0] / 2.0, canvas[1] - (width + depth) * 16.0 * stage["asset_scale"])
     iso_scene.reset(stage)
-    parts.build(spec["parts"], palette, ART_DIR, stage["flat_materials"], stage["glow_materials"])
+    spin = spec.get("spin")
+    pivot = parts.build(spec["parts"], palette, ART_DIR, stage["flat_materials"], stage["glow_materials"], spin)
     if not spec.get("no_shadow", False):
         parts.add_shadow_catcher(width, depth)
     iso_scene.frame(stage, canvas, anchor)
-    pixels = iso_scene.fade_shadow_floor(iso_scene.capture(), stage["shadow_floor"])
+    frames = []
+    for index in range(SPIN_FRAMES if spin else 1):
+        if spin:
+            parts.turn(pivot, spin["axis"], spin["sector"] * index / SPIN_FRAMES)
+        frames.append(iso_scene.fade_shadow_floor(iso_scene.capture(), stage["shadow_floor"]))
     if not key.startswith(TILE_GROUPS):
-        pixels = _trimmed([pixels])[0]
-    iso_scene.save(pixels, _target(key))
+        iso_scene.save(_trimmed(frames[:1])[0], _target(key))
+        frames = _trimmed(frames)
+    else:
+        iso_scene.save(frames[0], _target(key))
+    if spin:
+        iso_scene.save(np.concatenate(frames, axis=1), _target(key + "_spin"))
 
 
 def render_actor(stage: dict, key: str, spec: dict) -> None:

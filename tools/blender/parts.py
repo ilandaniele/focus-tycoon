@@ -17,15 +17,36 @@ FULL_SPHERE = (32, 16)
 LOW_SPHERE = (12, 8)
 FENCE_JITTER = 0.004
 JOIN_TURNS = (0.0, 180.0, 90.0, -90.0)
+ANGULAR = ("box", "gable")
+SPIN_AXES = {"up": 2, "front": 1}
 
 
-def build(parts: list, palette: dict, art_dir: str, flat: list, glow: list) -> None:
+def build(parts: list, palette: dict, art_dir: str, flat: list, glow: list, hub: dict = None) -> bpy.types.Object:
+    """Returns the hub that turns every part marked with "spin", or None."""
+    pivot = _hub(hub) if hub else None
     for part in _expand(parts):
         root = _piece(part, palette, art_dir, flat, glow)
         at = [0.0, 0.0] if "flora" in part else part.get("at", [0.0, 0.0])
         root.location = (at[0], -at[1], float(part.get("y", 0.0)))
-        root.rotation_euler.z = math.radians(float(part.get("r", 0.0)))
+        lean = part.get("lean", [0.0, 0.0])
+        root.rotation_euler = (math.radians(lean[0]), math.radians(lean[1]), math.radians(float(part.get("r", 0.0))))
         root.scale = _scale(part.get("s", 1.0))
+        if part.get("spin", False):
+            root.parent = pivot
+            root.location -= pivot.location
+    return pivot
+
+
+def turn(pivot: bpy.types.Object, axis: str, degrees: float) -> None:
+    pivot.rotation_euler[SPIN_AXES[axis]] = math.radians(degrees)
+
+
+def _hub(hub: dict) -> bpy.types.Object:
+    pivot = bpy.data.objects.new("hub", None)
+    bpy.context.scene.collection.objects.link(pivot)
+    at = hub.get("at", [0.0, 0.0])
+    pivot.location = (at[0], -at[1], float(hub.get("y", 0.0)))
+    return pivot
 
 
 def _piece(part: dict, palette: dict, art_dir: str, flat: list, glow: list) -> bpy.types.Object:
@@ -174,15 +195,34 @@ def _shape(part: dict) -> bpy.types.Object:
         bpy.context.active_object.dimensions = (dims[0], dims[2], dims[1])
     elif kind == "cylinder":
         bpy.ops.mesh.primitive_cylinder_add(radius=dims[0], depth=dims[1], vertices=CYLINDER_SEGMENTS)
+    elif kind == "cone":
+        bpy.ops.mesh.primitive_cone_add(radius1=dims[0], radius2=dims[2], depth=dims[1], vertices=part.get("sides", CYLINDER_SEGMENTS))
+    elif kind == "ring":
+        bpy.ops.mesh.primitive_torus_add(major_radius=dims[0], minor_radius=dims[1], major_segments=48, minor_segments=8)
+    elif kind == "gable":
+        _add_gable(*dims)
     else:
         detail = LOW_SPHERE if part.get("low", False) else FULL_SPHERE
         bpy.ops.mesh.primitive_uv_sphere_add(radius=dims[0], segments=detail[0], ring_count=detail[1])
     body = bpy.context.active_object
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    if kind != "box":
+    if kind not in ANGULAR and "sides" not in part:
         bpy.ops.object.shade_smooth()
     body.data.materials.append(_flat_material(part))
     return body
+
+
+def _add_gable(width: float, height: float, depth: float) -> None:
+    """A roof with the ridge along the width."""
+    x, z = width / 2.0, depth / 2.0
+    corners = [(-x, -z, 0), (x, -z, 0), (x, z, 0), (-x, z, 0), (-x, 0, height), (x, 0, height)]
+    mesh = bpy.data.meshes.new("gable")
+    mesh.from_pydata(corners, [], [(3, 2, 1, 0), (0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)])
+    body = bpy.data.objects.new("gable", mesh)
+    bpy.context.scene.collection.objects.link(body)
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
 
 
 def _flat_material(part: dict) -> bpy.types.Material:
