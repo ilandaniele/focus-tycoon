@@ -18,6 +18,9 @@ const SHORTCUTS: Array[Dictionary] = [
 const NAV_HEIGHT := 112.0
 const NAV_ICON_SIDE := 56
 const SHORTCUT_ICON_WIDTH := 32
+const ROAM_REST_S := 0.9
+const ROAM_HIDE_S := 0.15
+const ROAM_SHOW_S := 0.25
 
 var launcher: SessionLauncher
 
@@ -34,6 +37,8 @@ var _quiet: Dictionary = {}
 var _nav: PanelContainer
 var _placement: PlacementBar
 var _buttons: Dictionary = {}
+var _roam_rest: Tween
+var _roam_fade: Tween
 
 
 func _ready() -> void:
@@ -55,6 +60,7 @@ func _ready() -> void:
 func bind_world(world: Variant) -> void:
 	_world = world
 	world.placement_changed.connect(_on_placement_changed)
+	world.roamed.connect(_on_roamed)
 
 
 func button_for(id: String) -> Control:
@@ -73,6 +79,27 @@ func set_quiet(reason: String, is_quiet: bool) -> void:
 		_quiet.erase(reason)
 	launcher.set_hidden(reason, is_quiet)
 	_refresh_quiet()
+
+
+## Moving around the park takes the cards out of the way until the camera rests.
+func _on_roamed() -> void:
+	if not _quiet.is_empty() or launcher.has_card() or _objectives.visible:
+		return
+	if _roam_rest != null and _roam_rest.is_valid():
+		_roam_rest.kill()
+	else:
+		_clear_view(true)
+	_roam_rest = create_tween()
+	_roam_rest.tween_callback(_clear_view.bind(false)).set_delay(ROAM_REST_S)
+
+
+func _clear_view(is_clear: bool) -> void:
+	if _roam_fade != null:
+		_roam_fade.kill()
+	_roam_fade = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	for cards: Control in [_extras, launcher]:
+		cards.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if is_clear else Control.MOUSE_BEHAVIOR_INHERITED
+		_roam_fade.tween_property(cards, "modulate:a", 0.0 if is_clear else 1.0, ROAM_HIDE_S if is_clear else ROAM_SHOW_S)
 
 
 func _refresh_quiet() -> void:

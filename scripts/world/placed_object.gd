@@ -2,7 +2,6 @@ class_name PlacedObject
 extends Sprite2D
 
 const SPIN_FPS := 6.0
-const GLOW_SIDE := 128.0
 const GLOW_COLOR := Color(1.0, 0.78, 0.4, 0.55)
 const SPIN_SHADER := preload("res://shaders/animal.gdshader")
 

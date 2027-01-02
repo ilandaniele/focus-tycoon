@@ -5,6 +5,7 @@ signal tapped(world_pos: Vector2)
 signal dragged(world_pos: Vector2)
 signal drag_ended
 signal drag_cancelled
+signal roamed
 
 const ZOOM_MIN := 0.5
 const ZOOM_MAX := 2.0
@@ -14,6 +15,11 @@ const TAP_MAX_MS := 300
 const PAN_GESTURE_SPEED := 8.0
 const FOCUS_SECONDS := 0.45
 const MOUSE_POINTER := -1
+const GLIDE_MIN_SPEED := 80.0
+const GLIDE_MAX_SPEED := 2600.0
+const GLIDE_FRICTION := 5.0
+const SPEED_MEMORY_S := 0.05
+const HELD_STILL_MS := 90
 
 var bounds := Rect2(-10000, -10000, 20000, 20000)
 var drag_filter := Callable()
@@ -26,9 +32,17 @@ var _dragging_ghost := false
 var _pinch_distance := 0.0
 var _pinch_zoom := 1.0
 var _tween: Tween
+var _speed := Vector2.ZERO
+var _last_move_ms := 0
+
+
+func _process(delta: float) -> void:
+	if _pointers.is_empty() and not _speed.is_zero_approx():
+		_glide(delta)
 
 
 func focus_to(world_pos: Vector2) -> void:
+	_speed = Vector2.ZERO
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
@@ -50,9 +64,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion:
 		_on_mouse_motion(event)
 	elif event is InputEventMagnifyGesture:
-		_set_zoom(zoom.x * event.factor)
+		_zoom_at(event.position, zoom.x * event.factor)
 	elif event is InputEventPanGesture:
-		position = _clamped(position + event.delta * PAN_GESTURE_SPEED / zoom.x)
+		_pan(event.delta * PAN_GESTURE_SPEED)
 
 
 func _on_touch(event: InputEventScreenTouch) -> void:
@@ -66,9 +80,9 @@ func _on_mouse_button(event: InputEventMouseButton) -> void:
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-		_set_zoom(zoom.x * WHEEL_STEP)
+		_zoom_at(event.position, zoom.x * WHEEL_STEP)
 	elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-		_set_zoom(zoom.x / WHEEL_STEP)
+		_zoom_at(event.position, zoom.x / WHEEL_STEP)
 	elif event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_MIDDLE:
 		if event.pressed:
 			_pointer_pressed(MOUSE_POINTER, event.position)
@@ -84,6 +98,7 @@ func _on_mouse_motion(event: InputEventMouseMotion) -> void:
 
 func _pointer_pressed(id: int, screen_pos: Vector2) -> void:
 	_pointers[id] = screen_pos
+	_speed = Vector2.ZERO
 	if _pointers.size() == 1:
 		_press_position = screen_pos
 		_press_ms = Time.get_ticks_msec()
@@ -105,6 +120,8 @@ func _pointer_released(id: int, screen_pos: Vector2) -> void:
 		and Time.get_ticks_msec() - _press_ms < TAP_MAX_MS \
 		and screen_pos.distance_to(_press_position) < TAP_MAX_MOVE
 	_pointers.erase(id)
+	if was_tap or Time.get_ticks_msec() - _last_move_ms > HELD_STILL_MS or UIKit.reduce_motion():
+		_speed = Vector2.ZERO
 	if _dragging_ghost:
 		drag_ended.emit()
 	_dragging_ghost = false
@@ -118,15 +135,43 @@ func _on_pointer_moved(id: int, screen_pos: Vector2, relative: Vector2) -> void:
 		return
 	_pointers[id] = screen_pos
 	if _pointers.size() >= 2:
-		_set_zoom(_pinch_zoom * _pointer_distance() / maxf(_pinch_distance, 1.0))
-		position = _clamped(position - relative / _pointers.size() / zoom.x)
+		_zoom_at(_pointer_center(), _pinch_zoom * _pointer_distance() / maxf(_pinch_distance, 1.0))
+		_pan(-relative / _pointers.size())
 		return
 	if screen_pos.distance_to(_press_position) >= TAP_MAX_MOVE:
 		_tap_possible = false
 	if _dragging_ghost:
 		dragged.emit(_to_world(screen_pos))
 	else:
-		position = _clamped(position - relative / zoom.x)
+		_pan(-relative)
+		if not _tap_possible:
+			_track_speed(-relative)
+
+
+func _pan(screen_offset: Vector2) -> void:
+	position = _clamped(position + screen_offset / zoom.x)
+	if not _tap_possible:
+		roamed.emit()
+
+
+func _track_speed(screen_offset: Vector2) -> void:
+	var now := Time.get_ticks_msec()
+	var elapsed := clampf((now - _last_move_ms) / 1000.0, 0.004, SPEED_MEMORY_S)
+	_last_move_ms = now
+	_speed = _speed.lerp(screen_offset / elapsed, elapsed / SPEED_MEMORY_S).limit_length(GLIDE_MAX_SPEED)
+
+
+func _glide(delta: float) -> void:
+	_speed *= exp(-GLIDE_FRICTION * delta)
+	if _speed.length() < GLIDE_MIN_SPEED:
+		_speed = Vector2.ZERO
+		return
+	_pan(_speed * delta)
+
+
+func _pointer_center() -> Vector2:
+	var points: Array = _pointers.values()
+	return ((points[0] as Vector2) + points[1]) / 2.0
 
 
 func _pointer_distance() -> float:
@@ -134,10 +179,13 @@ func _pointer_distance() -> float:
 	return (points[0] as Vector2).distance_to(points[1])
 
 
-func _set_zoom(value: float) -> void:
-	var clamped := clampf(value, ZOOM_MIN, ZOOM_MAX)
-	zoom = Vector2(clamped, clamped)
-	position = _clamped(position)
+## Zooms while the land under that point of the screen stays where it is.
+func _zoom_at(screen_pos: Vector2, value: float) -> void:
+	var target := clampf(value, ZOOM_MIN, ZOOM_MAX)
+	var from_center := screen_pos - get_viewport_rect().size / 2.0
+	position = _clamped(position + from_center * (1.0 / zoom.x - 1.0 / target))
+	zoom = Vector2.ONE * target
+	roamed.emit()
 
 
 func _clamped(world_pos: Vector2) -> Vector2:

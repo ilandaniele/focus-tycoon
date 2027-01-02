@@ -58,6 +58,10 @@ func _explain_locked() -> void:
 	dialog.add_button(UIKit.t("ui.close"), true)
 
 
+func has_card() -> bool:
+	return _card != null
+
+
 func close_card() -> bool:
 	if _card == null:
 		return false

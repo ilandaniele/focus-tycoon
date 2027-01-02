@@ -20,9 +20,11 @@ const FLOOR_KINDS := {
 	"insect": Kind.SOIL,
 }
 const ENTRANCE_KIND := Kind.COBBLE
+const WATER_BED := "water"
 
 var paths: Dictionary = {}
 var floors: Dictionary = {}
+var streams: Dictionary = {}
 var _zones: Dictionary = {}
 var _park: ParkModel
 
@@ -40,11 +42,13 @@ func _init(park: ParkModel) -> void:
 			for cell in park.cells_of(uid):
 				floors[cell] = FLOOR_KINDS[item["biome"]]
 				_spread(cell, item["biome"])
+		elif item.get("bed", "") == WATER_BED:
+			streams[entry["cell"]] = true
 
 
 func coverage() -> Image:
 	return _paint(func(cell: Vector2i) -> Color:
-		return Color(float(not _park.is_cell_unlocked(cell)), float(paths.has(cell)), float(floors.has(cell))))
+		return Color(float(not _park.is_cell_unlocked(cell)), float(paths.has(cell)), float(floors.has(cell)), float(streams.has(cell))), Image.FORMAT_RGBA8)
 
 
 ## Colour each biome lends to the land around its enclosures. Alpha is how strong it is and the colour comes multiplied by it.

@@ -5,7 +5,7 @@ const SOURCE_ID := 0
 const COLUMNS := 8
 const GAP := 2
 const TILE := IsoGrid.TILE * ArtRegistry.ASSET_SCALE
-const BED_TYPES: Array[String] = ["soil", "water", "sand"]
+const BED_TYPES: Array[String] = ["soil", "sand"]
 const EDGE_PAINT_ORDER: Array[int] = [1, 3, 0, 2]
 
 static var _coords: Dictionary = {}

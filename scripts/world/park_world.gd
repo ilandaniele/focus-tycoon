@@ -8,6 +8,7 @@ signal tap_resolved(result: Dictionary)
 signal nothing_tapped
 signal carry_placed
 signal edit_started
+signal roamed
 signal edit_finished(result: Dictionary)
 
 const SHEET_GAP := 40.0
@@ -65,6 +66,7 @@ func _ready() -> void:
 	_editor.started.connect(edit_started.emit)
 	_editor.finished.connect(_on_edit_finished)
 	_camera.tapped.connect(_on_tapped)
+	_camera.roamed.connect(roamed.emit)
 	_camera.dragged.connect(_on_dragged)
 	_camera.drag_ended.connect(_editor.release)
 	_camera.drag_cancelled.connect(_editor.cancel)
@@ -228,10 +230,6 @@ func cancel_placement() -> void:
 	_placement.cancel()
 
 
-func focus_cell(cell: Vector2i) -> void:
-	_camera.focus_to(_ground.map_to_local(cell))
-
-
 func rebuild() -> void:
 	var park := GameState.park
 	_editor.clear()
@@ -276,6 +274,8 @@ func _refresh_ground(park: ParkModel = GameState.park) -> void:
 	_beds.clear()
 	var beds := CellJoin.groups(park, Config.catalog, "bed")
 	for cell: Vector2i in beds:
+		if map.streams.has(cell):
+			continue
 		BedTiles.paint(_beds, cell, BedTiles.bed_key(beds[cell], CellJoin.mask(cell, beds)))
 
 

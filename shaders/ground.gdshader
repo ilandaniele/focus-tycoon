@@ -2,6 +2,7 @@ shader_type canvas_item;
 
 const float GRASS = 0.0;
 const float PLANKS = 3.0;
+const float COBBLE = 2.0;
 const float STEPPING = 4.0;
 const float MEADOW = 9.0;
 const float SAVANNA = 10.0;
@@ -31,6 +32,22 @@ vec3 water(vec2 at, float shore) {
 	float fast = texture(variation, at * 0.31 - TIME * vec2(0.009, 0.013)).a;
 	vec3 body = mix(vec3(0.42, 0.78, 0.86), vec3(0.16, 0.52, 0.73), smoothstep(0.5, 0.95, shore));
 	return body + vec3(0.42, 0.42, 0.36) * slow * fast + vec3(0.05) * fast;
+}
+
+vec3 stream(vec3 land, vec2 at) {
+	vec2 bend = texture(variation, at * 0.11).rg - 0.5;
+	vec2 ripple = texture(variation, at * 0.83).gb - 0.5;
+	float depth = texture(coverage, (at + bend * 0.7 + ripple * 0.22) / map_size).a;
+	float lapping = 0.012 * sin(TIME * 1.3 + (at.x - at.y) * 2.4);
+	vec3 stones = texture(layers, vec3(at * 0.9, COBBLE)).rgb;
+	float bank = smoothstep(0.2, 0.3, depth + ripple.x * 0.16);
+	vec3 shore = mix(land * mix(1.0, 0.78, smoothstep(0.08, 0.24, depth)), stones * vec3(0.98, 0.95, 0.9), bank);
+	shore *= mix(1.0, 0.66, smoothstep(0.34, 0.44, depth));
+	float wet = smoothstep(0.42, 0.46, depth + lapping);
+	vec3 body = water(at, smoothstep(0.44, 0.95, depth));
+	body = mix(vec3(dot(body, vec3(0.3, 0.6, 0.1))), body, 0.68) * vec3(0.98, 0.97, 0.93);
+	float foam = wet * (1.0 - smoothstep(0.47, 0.54, depth + lapping + ripple.y * 0.06));
+	return mix(shore, body + foam * 0.2, wet);
 }
 
 void fragment() {
@@ -76,5 +93,8 @@ void fragment() {
 		vec3 edged = base * mix(0.74, 1.0, smoothstep(0.5, 0.78, cover.b));
 		vec3 blended = mix(turf, base, smoothstep(0.58, 0.82, cover.b + rough * 0.6));
 		COLOR.rgb = mix(edged, blended, material == WATER ? 0.0 : soft_floors);
+	}
+	if (cover.a > 0.01) {
+		COLOR.rgb = stream(COLOR.rgb, cell);
 	}
 }

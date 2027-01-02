@@ -32,11 +32,15 @@ func test_ground_textures_share_one_size() -> void:
 func test_coverage_marks_wild_path_and_floor_cells() -> void:
 	_place("path_dirt", Vector2i(12, 12))
 	_place("enclosure_meadow", Vector2i(15, 15))
+	_place("river", Vector2i(20, 20))
+	_place("water_reeds", Vector2i(21, 20))
 	var coverage := GroundMap.new(_park).coverage()
-	assert_eq(coverage.get_pixel(0, 0), Color.RED)
-	assert_eq(coverage.get_pixel(12, 12), Color.GREEN)
-	assert_eq(coverage.get_pixel(17, 17), Color.BLUE)
-	assert_eq(coverage.get_pixel(13, 13), Color.BLACK)
+	assert_eq(coverage.get_pixel(0, 0), Color(1, 0, 0, 0))
+	assert_eq(coverage.get_pixel(12, 12), Color(0, 1, 0, 0))
+	assert_eq(coverage.get_pixel(17, 17), Color(0, 0, 1, 0))
+	assert_eq(coverage.get_pixel(13, 13), Color(0, 0, 0, 0))
+	assert_eq(coverage.get_pixel(20, 20), Color(0, 0, 0, 1))
+	assert_eq(coverage.get_pixel(21, 20), Color(0, 0, 0, 1))
 
 
 func test_path_kind_spreads_to_neighbours_for_soft_edges() -> void:
