@@ -710,7 +710,7 @@
 	"item.pergola": "Pergola à glycines",
 	"item.tree_cherry_giant": "Cerisier géant",
 	"error.gift_locked": "Cela se débloque avec les points de tes sessions.",
-	"rewards.points": "%d points",
+	"rewards.points": "%s points",
 	"rewards.next": "Encore %d points avant la récompense %d",
 	"rewards.open": "Ouvrir les récompenses : %d",
 	"rewards.received": "Tu as reçu %s.",

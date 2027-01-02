@@ -1,7 +1,7 @@
 class_name DailyGiftDialog
 extends RefCounted
 
-const COLUMNS := 4
+const COLUMNS := 3
 const ICON_SIDE := 44.0
 const PAST_ALPHA := 0.45
 
@@ -17,12 +17,14 @@ static func show_card(from: Node) -> ModalDialog:
 	dialog.body.add_child(grid)
 	var today := Economy.daily_gift_number()
 	var gifts: Array = Config.rewards["daily_gift"]
+	var days: Array[Control] = []
 	for index in gifts.size():
-		grid.add_child(_day(gifts[index], index, today))
+		days.append(_day(gifts[index], index, today))
+		(grid if index < gifts.size() - 1 else dialog.body).add_child(days[index])
 	dialog.body.add_child(_note())
 	var go_on := dialog.add_button(UIKit.t("ui.continue"), true)
 	go_on.hide()
-	var take := UIKit.primary_button(UIKit.t("daily.take"), _claim.bind(dialog, wallet, grid.get_child(today), go_on))
+	var take := UIKit.primary_button(UIKit.t("daily.take"), _claim.bind(dialog, wallet, days[today], go_on))
 	take.pressed.connect(take.hide)
 	dialog.body.add_child(take)
 	return dialog
@@ -45,12 +47,14 @@ static func _day(gift: Dictionary, index: int, today: int) -> PanelContainer:
 	var column := UIKit.vbox(4)
 	cell.add_child(column)
 	column.add_child(_centered(UIKit.fmt("daily.visit", [index + 1]), "MutedLabel"))
+	var amounts := UIKit.hbox(20)
+	amounts.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(amounts)
 	for resource: String in gift:
 		var row := UIKit.hbox(4)
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_child(UIKit.icon_rect(resource, ICON_SIDE))
 		row.add_child(UIKit.label(str(int(gift[resource])), "HeaderLabel"))
-		column.add_child(row)
+		amounts.add_child(row)
 	return cell
 
 

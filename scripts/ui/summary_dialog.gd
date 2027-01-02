@@ -48,5 +48,5 @@ static func _reward_line(kind: String, amount: int) -> Label:
 	var format := "+%d " + UIKit.t("ui.res." + kind)
 	var line := _centered(format % amount, "HeaderLabel")
 	if not UIKit.reduce_motion():
-		line.ready.connect(UIKit.count_up.bind(line, 0, amount, format))
+		line.ready.connect(UIKit.count_up.bind(line, 0, amount, func(value: int) -> String: return format % value))
 	return line

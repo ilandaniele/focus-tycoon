@@ -63,10 +63,6 @@ func step() -> String:
 	return PRACTICE
 
 
-func is_card_visible() -> bool:
-	return _card != null and _card.is_visible_in_tree()
-
-
 func refresh() -> void:
 	if not visible:
 		return

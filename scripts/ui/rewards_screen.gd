@@ -22,7 +22,7 @@ func _build(_container: VBoxContainer) -> void:
 
 
 func _add_track(card: VBoxContainer, track: Dictionary) -> void:
-	card.add_child(UIKit.label(UIKit.fmt("rewards.points", [track["points"]]), "TitleLabel", true))
+	card.add_child(UIKit.label(UIKit.fmt("rewards.points", [UIKit.number(track["points"])]), "TitleLabel", true))
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	bar.max_value = track["step"]

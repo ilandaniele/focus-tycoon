@@ -1,9 +1,10 @@
 class_name UIKit
 extends RefCounted
 
+const GROUPED_FROM := 10000
+const THOUSANDS_MARKS := {"de": ".", "es": "\u00a0", "fr": "\u00a0"}
 const ICON_SIZE := 40.0
 const FADE_SECONDS := 0.15
-const FLASH_COLOR := Color(1.25, 1.2, 1.05)
 const PRESS_SCALE := 0.97
 const PRESS_SECONDS := 0.12
 const COUNT_SECONDS := 0.6
@@ -194,12 +195,21 @@ static func gap_bar(value: float, height: float) -> ProgressBar:
 	return bar
 
 
+## Groups thousands the way each language does, from five digits on.
+static func number(value: int) -> String:
+	if absi(value) < GROUPED_FROM:
+		return str(value)
+	var mark: String = THOUSANDS_MARKS.get(I18n.locale(), ",")
+	return "%d%s%03d" % [value / 1000, mark, absi(value) % 1000] if absi(value) < 1000000 \
+		else "%d%s%03d%s%03d" % [value / 1000000, mark, absi(value) / 1000 % 1000, mark, absi(value) % 1000]
+
+
 static func resource_pill(kind: String, value: int) -> PanelContainer:
 	var pill := PanelContainer.new()
 	pill.theme_type_variation = "PillPanel"
 	var row := hbox(8)
 	row.add_child(icon_rect(kind, 32.0))
-	var amount := label(str(value))
+	var amount := label(number(value))
 	amount.name = "Value"
 	row.add_child(amount)
 	pill.add_child(row)
@@ -211,33 +221,25 @@ static func set_pill_value(pill: PanelContainer, value: int) -> void:
 	var previous: int = pill.get_meta("value", value)
 	pill.set_meta("value", value)
 	if value == previous or reduce_motion() or not pill.is_visible_in_tree():
-		amount.text = str(value)
+		amount.text = number(value)
 		return
-	count_up(amount, previous, value, "%d")
+	count_up(amount, previous, value, number)
 	if value > previous:
 		Juice.bump(pill)
 		Juice.float_gain(pill, value - previous)
 
 
-static func count_up(target: Label, from: int, to: int, format: String) -> void:
+static func count_up(target: Label, from: int, to: int, show: Callable) -> void:
 	if target.has_meta("count_tween"):
 		(target.get_meta("count_tween") as Tween).kill()
 	var tween := target.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_method(func(value: float) -> void: target.text = format % roundi(value), float(from), float(to), COUNT_SECONDS)
+	tween.tween_method(func(value: float) -> void: target.text = show.call(roundi(value)), float(from), float(to), COUNT_SECONDS)
 	target.set_meta("count_tween", tween)
 
 
 static func fade_in(item: CanvasItem) -> void:
 	item.modulate.a = 0.0
 	item.create_tween().tween_property(item, "modulate:a", 1.0, FADE_SECONDS)
-
-
-static func flash(item: CanvasItem) -> void:
-	if not item.is_inside_tree():
-		return
-	var tween := item.create_tween()
-	tween.tween_property(item, "modulate", FLASH_COLOR, FADE_SECONDS)
-	tween.tween_property(item, "modulate", Color.WHITE, FADE_SECONDS * 2.0)
 
 
 static func labeled_slider(text: String, value: float, on_change: Callable) -> VBoxContainer:

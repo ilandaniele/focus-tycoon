@@ -9,7 +9,6 @@ const SUN := Color("FFB936")
 const LAVENDER := Color("BBA9F2")
 const VIOLET := Color("6A58B8")
 const DAY_INK := Color("4A2606")
-const COIN := Color("E8B64C")
 const LEAF := Color("5FAF7A")
 const BASE_FONT := 26
 const MIN_TOUCH := 56

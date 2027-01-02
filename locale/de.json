@@ -710,7 +710,7 @@
 	"item.pergola": "Glyzinien-Pergola",
 	"item.tree_cherry_giant": "Riesiger Kirschbaum",
 	"error.gift_locked": "Das schaltest du mit den Punkten deiner Sitzungen frei.",
-	"rewards.points": "%d Punkte",
+	"rewards.points": "%s Punkte",
 	"rewards.next": "Noch %d Punkte bis Belohnung %d",
 	"rewards.open": "Belohnungen öffnen: %d",
 	"rewards.received": "Du hast %s erhalten.",

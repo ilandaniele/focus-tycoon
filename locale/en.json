@@ -710,7 +710,7 @@
 	"item.pergola": "Wisteria pergola",
 	"item.tree_cherry_giant": "Giant cherry tree",
 	"error.gift_locked": "You unlock this with points from your sessions.",
-	"rewards.points": "%d points",
+	"rewards.points": "%s points",
 	"rewards.next": "%d points to gift %d",
 	"rewards.open": "Open gifts: %d",
 	"rewards.received": "You received %s.",
