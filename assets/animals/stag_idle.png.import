@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/stag_idle.png-1de0174ee8ff773e0e9bcc110019ac0
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

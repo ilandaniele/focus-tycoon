@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/elephant_walk.png-5e8ea42e30d158a3edbf189fae3
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

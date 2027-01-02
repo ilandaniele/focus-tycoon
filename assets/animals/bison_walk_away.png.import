@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/bison_walk_away.png-19c2e9500f2752d77c1a98cc4
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

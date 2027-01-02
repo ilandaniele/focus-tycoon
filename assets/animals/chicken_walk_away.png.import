@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/chicken_walk_away.png-b1747b3ba2b8b25d1c5c08f
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

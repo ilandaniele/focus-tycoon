@@ -1,4 +1,4 @@
-import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,6 +11,8 @@ function split(file) {
 	const path = join(buildDir, file);
 	const content = readFileSync(path);
 	const [name, extension] = file.split(".");
+	const isOldPart = new RegExp(`^${name}\\.part\\d+\\.${extension}$`);
+	readdirSync(buildDir).filter((entry) => isOldPart.test(entry)).forEach((entry) => rmSync(join(buildDir, entry)));
 	const parts = [];
 	for (let offset = 0; offset < content.length; offset += PART_BYTES) {
 		const part = `${name}.part${parts.length}.${extension}`;

@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/caterpillar_idle.png-128a0dd00a2f045dde1fa049
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

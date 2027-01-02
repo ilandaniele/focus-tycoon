@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/tree_oak.png-d5394ca210eb59c94b0fe5d00af7a37c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

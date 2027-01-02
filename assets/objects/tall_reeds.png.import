@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/tall_reeds.png-2ed7533ad2092680056383781b65bc
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/kelp.png-74e7e44aa9c8ac4109dcde94d4e63219.cte
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/penguin.png-72d194d2f94d669cdc8e4ec8693fa950.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
